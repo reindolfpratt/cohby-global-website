@@ -8,6 +8,7 @@ import {
   Phone,
   RotateCcw,
   ShieldCheck,
+  TriangleAlert,
   XCircle,
 } from "lucide-react";
 import {
@@ -23,17 +24,221 @@ export type PathwayId = "rcip" | "aip" | "pnp" | "education" | "french-ee" | "st
 interface EligibilityOption {
   value: string;
   label: string;
+  /** false = hard gap that blocks eligibility today */
   passes: boolean;
+  /** Shown when the option is a hard gap */
   gapNote?: string;
+  /** Option passes, but there is a task to finish before filing */
+  actionNote?: string;
 }
+
+type QuestionGroup = "core" | "admissibility";
 
 interface EligibilityQuestion {
   id: string;
   criterion: string;
   prompt: string;
   hint: string;
+  group?: QuestionGroup;
   options: EligibilityOption[];
 }
+
+type CriterionStatus = "met" | "action" | "gap";
+
+const optionStatus = (opt?: EligibilityOption): CriterionStatus => {
+  if (!opt || !opt.passes) return "gap";
+  return opt.actionNote ? "action" : "met";
+};
+
+/* ------------------------------------------------------------------ */
+/* Shared admissibility & document-readiness questions                 */
+/* IRCC checks these for every pathway, on top of the core criteria.   */
+/* ------------------------------------------------------------------ */
+
+const policeQuestion = (hint?: string): EligibilityQuestion => ({
+  id: "police",
+  criterion: "Police Clearance Certificates",
+  group: "admissibility",
+  prompt: "Do you have a clean criminal record, and can you obtain police certificates?",
+  hint:
+    hint ??
+    "IRCC asks for a police certificate from Ghana (Ghana Police Service CID clearance, fingerprint-based) and from every country where you lived 6+ months in a row since age 18. Your spouse and any family member aged 18+ need one too.",
+  options: [
+    {
+      value: "clean_have",
+      label: "Clean record, and I already hold a recent Ghana Police CID clearance certificate",
+      passes: true,
+    },
+    {
+      value: "clean_pending",
+      label: "Clean record, but I have not applied for my police certificate(s) yet",
+      passes: true,
+      actionNote:
+        "Apply for your Ghana Police CID clearance (plus a certificate from any country you lived in for 6+ months since age 18, e.g. the UK, Nigeria or the UAE). Allow several weeks so they are ready when IRCC asks.",
+    },
+    {
+      value: "record",
+      label: "I have a conviction, pending charge, or arrest in Ghana or any other country",
+      passes: false,
+      gapNote:
+        "A criminal record can make you inadmissible to Canada. Some applicants overcome this through criminal rehabilitation or a legal assessment, so get a case review before you apply.",
+    },
+  ],
+});
+
+const medicalQuestion = (hint?: string, readyNote?: string): EligibilityQuestion => ({
+  id: "medical",
+  criterion: "Immigration Medical Exam (IME)",
+  group: "admissibility",
+  prompt: "Are you and your family ready to complete IRCC's immigration medical exam?",
+  hint:
+    hint ??
+    "The exam is done by an IRCC-approved panel physician in Ghana and includes a physical check, chest X-ray, and blood and urine tests. Your spouse and dependent children must be examined even if they are not moving with you. Results are valid for 12 months.",
+  options: [
+    {
+      value: "done",
+      label: "Already completed an IRCC medical exam within the last 12 months",
+      passes: true,
+    },
+    {
+      value: "ready",
+      label: "No known serious health conditions; we will book the exam when required",
+      passes: true,
+      actionNote:
+        readyNote ??
+        "Book your medical with an IRCC panel physician when IRCC instructs you, and include every family member, including any who are staying in Ghana. Skipping a non-accompanying dependant can block sponsoring them later.",
+    },
+    {
+      value: "condition",
+      label: "Someone in my family has a serious health condition that needs ongoing treatment",
+      passes: true,
+      actionNote:
+        "A health condition does not automatically lead to refusal, but IRCC may assess 'excessive demand' on Canadian health or social services. Gather specialist reports and get advice before filing.",
+    },
+  ],
+});
+
+const historyQuestion = (): EligibilityQuestion => ({
+  id: "history",
+  criterion: "Passport & Immigration History",
+  group: "admissibility",
+  prompt: "Which best describes your passport and past visa history?",
+  hint:
+    "You need a valid passport throughout the process. Past refusals are not a bar, but they must be declared honestly. Misrepresentation (false documents or hiding facts) brings a 5-year ban.",
+  options: [
+    {
+      value: "clean",
+      label: "Valid Ghana passport and no previous visa refusals or overstays",
+      passes: true,
+    },
+    {
+      value: "renew",
+      label: "No refusals, but my passport has expired or expires within the next 2 years",
+      passes: true,
+      actionNote:
+        "Renew your passport early through the Ghana Passport Office. IRCC cannot issue a visa beyond your passport's expiry, and a new passport mid-process means updating your file.",
+    },
+    {
+      value: "refused",
+      label: "Previous visa refusal (Canada, UK, US, Schengen, etc.) or a past overstay that I will declare",
+      passes: true,
+      actionNote:
+        "Declare every previous refusal and overstay on your forms and address the earlier refusal reasons in your new file. Leaving one out is treated as misrepresentation.",
+    },
+    {
+      value: "banned",
+      label: "Found to have misrepresented in the last 5 years, or previously removed/deported from Canada",
+      passes: false,
+      gapNote:
+        "A misrepresentation finding bars new applications for 5 years, and a past removal may require an Authorization to Return to Canada (ARC). Get a case review first.",
+    },
+  ],
+});
+
+interface LicensingCopy {
+  hint: string;
+  notStartedNote: string;
+  notRegulatedLabel?: string;
+}
+
+const licensingQuestion = ({
+  hint,
+  notStartedNote,
+  notRegulatedLabel,
+}: LicensingCopy): EligibilityQuestion => ({
+  id: "licensing",
+  criterion: "Professional Licence / Trade Certification",
+  group: "admissibility",
+  prompt: "Is your occupation regulated in Canada, and where are you with Canadian licensing?",
+  hint,
+  options: [
+    {
+      value: "not_regulated",
+      label:
+        notRegulatedLabel ??
+        "Not regulated in Canada (e.g., cook, food service supervisor, food processing worker, software developer)",
+      passes: true,
+    },
+    {
+      value: "started",
+      label:
+        "Regulated, and I have started or completed Canadian licensing (e.g., NNAS for nurses, provincial teacher/ECE certification, Red Seal or trade assessment, P.Eng)",
+      passes: true,
+    },
+    {
+      value: "not_started",
+      label: "Regulated, but I have not started Canadian licensing yet",
+      passes: true,
+      actionNote: notStartedNote,
+    },
+    {
+      value: "unsure",
+      label: "I am not sure whether my occupation is regulated",
+      passes: true,
+      actionNote:
+        "Look up your NOC code on Job Bank (Requirements tab) or contact the provincial regulator. We confirm this, and the exact licensing body, during your assessment.",
+    },
+  ],
+});
+
+const workEvidenceQuestion = (): EligibilityQuestion => ({
+  id: "work_evidence",
+  criterion: "Proof of Work Experience",
+  group: "admissibility",
+  prompt: "Can you prove your work experience with official documents?",
+  hint:
+    "IRCC expects reference letters on company letterhead with your job title, main duties (matching your NOC), hours per week, salary, and dates, backed by payslips, SSNIT contribution statements, or bank statements showing salary payments.",
+  options: [
+    {
+      value: "full",
+      label: "Yes: reference letters plus payslips, SSNIT records, or salary bank statements",
+      passes: true,
+    },
+    {
+      value: "partial",
+      label: "Partly: I can get letters, but payslips/SSNIT records are incomplete or I was paid in cash",
+      passes: true,
+      actionNote:
+        "Build alternative proof (bank statements, GRA tax records, appointment, promotion or contract letters) and make sure the duties in each letter match your NOC. Weak proof of experience is a leading refusal reason.",
+    },
+    {
+      value: "none",
+      label: "No: I cannot get reference letters or any proof of paid work",
+      passes: false,
+      gapNote:
+        "Qualifying work experience must be verifiable. Without reference letters and supporting payment records, IRCC is likely to refuse the application.",
+    },
+  ],
+});
+
+/** Admissibility block used by every worker / PR pathway */
+const workerAdmissibility = (licensing: LicensingCopy): EligibilityQuestion[] => [
+  licensingQuestion(licensing),
+  workEvidenceQuestion(),
+  policeQuestion(),
+  medicalQuestion(),
+  historyQuestion(),
+];
 
 interface PathwayCheckerConfig {
   id: PathwayId;
@@ -181,6 +386,11 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
           },
         ],
       },
+      ...workerAdmissibility({
+        hint: "Regulated jobs such as nurses, teachers, early childhood educators, electricians and plumbers need provincial licensing or certification. Designated RCIP employers usually expect you to be licensed, or clearly eligible, before they hire you.",
+        notStartedNote:
+          "Start Canadian licensing now (e.g., NNAS for nurses, provincial teacher or ECE certification, a trade assessment for electricians and plumbers). The designated employer and the visa officer both check that you can legally do the job.",
+      }),
     ],
   },
 
@@ -313,6 +523,11 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
           },
         ],
       },
+      ...workerAdmissibility({
+        hint: "Regulated jobs (nurses, teachers, early childhood educators, compulsory trades) need certification from the Atlantic province where you will work. Designated employers typically require you to be licensed, or eligible for licensing, before making an offer.",
+        notStartedNote:
+          "Begin licensing with the regulator in your target Atlantic province (e.g., NNAS and the provincial nursing college, provincial teacher or ECE certification, apprenticeship/trade certification). Designated employers rarely offer regulated roles to candidates with no licensing in progress.",
+      }),
     ],
   },
 
@@ -442,6 +657,11 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
           },
         ],
       },
+      ...workerAdmissibility({
+        hint: "Many provincial streams ask for proof that you are licensed, or eligible for licensing, before nominating you for a regulated occupation such as nursing, teaching, engineering or a compulsory trade.",
+        notStartedNote:
+          "Start Canadian licensing or a credential assessment with the regulator in your target province. Without it, many provincial worker streams will not nominate you for a regulated occupation.",
+      }),
     ],
   },
 
@@ -571,6 +791,13 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
           },
         ],
       },
+      ...workerAdmissibility({
+        hint: "You do NOT need a Canadian teaching licence to receive an Express Entry invitation. To be hired as a teacher or ECE, though, you must be certified by the province (e.g., Ontario College of Teachers, BC Teacher Certification Branch, Ontario College of Early Childhood Educators). Keep your Ghana NTC licence and B.Ed transcripts ready.",
+        notRegulatedLabel:
+          "My role is not licensed in my target province (e.g., teacher assistant, NOC 43100)",
+        notStartedNote:
+          "This will not stop your Express Entry invitation, but start provincial teacher or ECE certification early (it often takes several months) so you can work in your field soon after landing. Request sealed transcripts and an NTC letter of good standing.",
+      }),
     ],
   },
 
@@ -692,6 +919,11 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
           },
         ],
       },
+      ...workerAdmissibility({
+        hint: "A Canadian licence is not needed for an Express Entry invitation, but regulated jobs (nursing, teaching, engineering, compulsory trades) require provincial licensing before you can work in them.",
+        notStartedNote:
+          "Not required to receive an invitation, but begin licensing or a credential assessment early so you can work in your field after landing. Being licensed also strengthens job-offer and provincial nomination options.",
+      }),
     ],
   },
 
@@ -774,7 +1006,7 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         criterion: "Tuition & Proof of Funds",
         prompt:
           "Do you (or your sponsor) have funding for first-year tuition plus IRCC living expenses?",
-        hint: "IRCC requires proof of first-year tuition plus living costs (CAD 20,635+ for a single student outside Quebec).",
+        hint: "IRCC requires proof of first-year tuition plus living costs (CAD 22,895+ for a single student outside Quebec, plus travel costs).",
         options: [
           {
             value: "funded",
@@ -813,6 +1045,14 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
           },
         ],
       },
+      policeQuestion(
+        "A police certificate is not always requested for a study permit, but IRCC can ask for one, and you will need certificates (Ghana Police CID clearance plus any country lived in 6+ months since age 18) later for permanent residence."
+      ),
+      medicalQuestion(
+        "Ghana is on IRCC's list of countries that require a medical exam for stays over 6 months, so most Ghanaian students complete an upfront medical with an IRCC-approved panel physician before applying. Results are valid for 12 months.",
+        "Book an upfront medical with an IRCC panel physician in Ghana shortly before you submit your study permit, so the results are on file and do not delay a decision."
+      ),
+      historyQuestion(),
     ],
   },
 };
@@ -891,10 +1131,18 @@ const CanadaEligibilityChecker = ({
 
     const emailName = email.split("@")[0]?.replace(/[^a-zA-Z0-9._-]/g, " ").trim() || "Applicant";
 
+    const statusTag: Record<CriterionStatus, string> = {
+      met: "PASS",
+      action: "ACTION",
+      gap: "GAP",
+    };
+    let actionCount = 0;
     const qaSummary = targetConfig.questions
       .map((q) => {
         const chosen = q.options.find((o) => o.value === finalAnswers[q.id]);
-        return `${q.criterion}: ${chosen ? `${chosen.label} [${chosen.passes ? "PASS" : "GAP"}]` : "N/A"}`;
+        const status = optionStatus(chosen);
+        if (chosen && status === "action") actionCount += 1;
+        return `${q.criterion}: ${chosen ? `${chosen.label} [${statusTag[status]}]` : "N/A"}`;
       })
       .join(" | ");
 
@@ -908,7 +1156,7 @@ const CanadaEligibilityChecker = ({
     appendField("00NSj000002uvor", targetConfig.title);
     appendField(
       "00NSj000002uvyXMAQ",
-      `[Eligibility: ${isEligible ? "ELIGIBLE" : "NOT ELIGIBLE"} (${passedCount}/${targetConfig.questions.length})] Pathway: ${targetConfig.title}. ${qaSummary}`
+      `[Eligibility: ${isEligible ? "ELIGIBLE" : "NOT ELIGIBLE"} (${passedCount}/${targetConfig.questions.length}) | Action items: ${actionCount}] Pathway: ${targetConfig.title}. ${qaSummary}`
     );
     appendField("recordType", "012Sj000002A1o6");
     appendField("RecordTypeId", "012Sj000002A1o6");
@@ -973,15 +1221,25 @@ const CanadaEligibilityChecker = ({
     return {
       id: q.id,
       criterion: q.criterion,
+      group: q.group ?? "core",
       selectedLabel: selected?.label ?? "",
-      passes: Boolean(selected?.passes),
+      status: optionStatus(selected),
       gapNote: selected?.gapNote,
+      actionNote: selected?.actionNote,
     };
   });
 
-  const passedCount = evaluationRows.filter((r) => r.passes).length;
+  const passedCount = evaluationRows.filter((r) => r.status !== "gap").length;
+  const actionCount = evaluationRows.filter((r) => r.status === "action").length;
   const totalCount = config.questions.length;
   const isEligible = passedCount === totalCount;
+  const coreCount = config.questions.filter((q) => (q.group ?? "core") === "core").length;
+  const admissibilityCount = totalCount - coreCount;
+
+  const ROW_GROUPS: { id: QuestionGroup; label: string }[] = [
+    { id: "core", label: "Core pathway criteria" },
+    { id: "admissibility", label: "Admissibility, licensing & documents" },
+  ];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -1109,8 +1367,10 @@ const CanadaEligibilityChecker = ({
               <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
                 <ShieldCheck className="w-4 h-4 text-[#EA7C01] flex-shrink-0" />
                 <span>
-                  5 quick questions tailored to 2027 IRCC criteria. Instant Eligible /
-                  Not Eligible result.
+                  {totalCount} quick questions: {coreCount} core 2027 IRCC criteria
+                  plus {admissibilityCount} checks on police clearance, medicals,
+                  {pathwayId === "study-pr" ? " and" : " licensing, proof of work and"}{" "}
+                  passport history. Instant result with your action items.
                 </span>
               </div>
 
@@ -1135,6 +1395,9 @@ const CanadaEligibilityChecker = ({
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-heading font-semibold uppercase tracking-wider text-primary">
                     Question {questionIndex + 1} of {totalCount} |{" "}
+                    {currentQuestion.group === "admissibility"
+                      ? "Admissibility: "
+                      : ""}
                     {currentQuestion.criterion}
                   </span>
                   <button
@@ -1263,47 +1526,89 @@ const CanadaEligibilityChecker = ({
                         ? config.nextStepEligible
                         : config.nextStepIneligible}
                     </p>
+                    {actionCount > 0 && (
+                      <p
+                        className={`text-sm font-medium flex items-start gap-2 pt-1 ${
+                          isEligible ? "text-[#EA7C01]" : "text-foreground"
+                        }`}
+                      >
+                        <TriangleAlert className="w-4 h-4 mt-0.5 flex-shrink-0 text-[#EA7C01]" />
+                        <span>
+                          {actionCount} action item{actionCount > 1 ? "s" : ""} to
+                          complete before you file (police clearance, medicals,
+                          licensing or documents). See the details below.
+                        </span>
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
 
-              {/* Criterion-by-Criterion Breakdown */}
-              <div className="border-t border-border">
-                {evaluationRows.map((row) => (
-                  <div
-                    key={row.id}
-                    className="py-3.5 border-b border-border flex items-start gap-3"
-                  >
-                    {row.passes ? (
-                      <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                    ) : (
-                      <XCircle className="w-4 h-4 text-destructive flex-shrink-0 mt-0.5" />
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-heading font-semibold uppercase tracking-wider text-foreground">
-                          {row.criterion}
-                        </span>
-                        <span
-                          className={`text-[11px] font-heading font-semibold uppercase tracking-wider ${
-                            row.passes ? "text-primary" : "text-destructive"
-                          }`}
+              {/* Criterion-by-Criterion Breakdown, grouped */}
+              {ROW_GROUPS.map((group) => {
+                const rows = evaluationRows.filter((r) => r.group === group.id);
+                if (rows.length === 0) return null;
+                return (
+                  <div key={group.id} className="space-y-1.5">
+                    <p className="text-xs font-heading font-semibold uppercase tracking-wider text-muted-foreground">
+                      {group.label}
+                    </p>
+                    <div className="border-t border-border">
+                      {rows.map((row) => (
+                        <div
+                          key={row.id}
+                          className="py-3.5 border-b border-border flex items-start gap-3"
                         >
-                          {row.passes ? "Met" : "Gap"}
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {row.selectedLabel}
-                      </p>
-                      {!row.passes && row.gapNote && (
-                        <p className="text-xs text-destructive mt-1 leading-relaxed">
-                          {row.gapNote}
-                        </p>
-                      )}
+                          {row.status === "met" && (
+                            <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                          )}
+                          {row.status === "action" && (
+                            <TriangleAlert className="w-4 h-4 text-[#EA7C01] flex-shrink-0 mt-0.5" />
+                          )}
+                          {row.status === "gap" && (
+                            <XCircle className="w-4 h-4 text-destructive flex-shrink-0 mt-0.5" />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-heading font-semibold uppercase tracking-wider text-foreground">
+                                {row.criterion}
+                              </span>
+                              <span
+                                className={`text-[11px] font-heading font-semibold uppercase tracking-wider flex-shrink-0 ${
+                                  row.status === "met"
+                                    ? "text-primary"
+                                    : row.status === "action"
+                                      ? "text-[#EA7C01]"
+                                      : "text-destructive"
+                                }`}
+                              >
+                                {row.status === "met"
+                                  ? "Met"
+                                  : row.status === "action"
+                                    ? "Action needed"
+                                    : "Gap"}
+                              </span>
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              {row.selectedLabel}
+                            </p>
+                            {row.status === "gap" && row.gapNote && (
+                              <p className="text-xs text-destructive mt-1 leading-relaxed">
+                                {row.gapNote}
+                              </p>
+                            )}
+                            {row.status === "action" && row.actionNote && (
+                              <p className="text-xs text-foreground/80 mt-1 leading-relaxed">
+                                {row.actionNote}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                ))}
-              </div>
+                );
+              })}
 
               {/* Alternative Pathways (especially useful if Not Eligible) */}
               {!isEligible && config.alternatives.length > 0 && (

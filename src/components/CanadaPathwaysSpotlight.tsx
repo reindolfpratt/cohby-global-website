@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import CanadaEligibilityChecker, {
   type PathwayId,
 } from "@/components/CanadaEligibilityChecker";
+import CanadaOccupationsGuide from "@/components/CanadaOccupationsGuide";
 
 interface CanadaPathwaysSpotlightProps {
   onOpenForm: () => void;
@@ -22,6 +23,8 @@ interface PathwayItem {
   summary: string;
   fitFor: string;
   keyFact: string;
+  /** Admissibility, licensing & document requirements beyond the core criteria */
+  alsoRequired: string;
 }
 
 const PATHWAYS: PathwayItem[] = [
@@ -39,6 +42,8 @@ const PATHWAYS: PathwayItem[] = [
       "Teachers & early childhood educators, nurses, care aides (NOC 33102/44101), skilled trades, cooks, food processing, and WASSCE-level TEER 4–5 roles.",
     keyFact:
       "Rises from 5,500 places in 2027 to 6,500 by 2029. Watch town job lists opening early 2027.",
+    alsoRequired:
+      "A community recommendation from the town, a WES/ECA report, police certificates from Ghana and every country you lived in 6+ months since age 18, an IRCC medical exam for every family member, and provincial licensing if your job is regulated (nurses, teachers, ECEs, electricians, plumbers).",
   },
   {
     id: "aip",
@@ -54,6 +59,8 @@ const PATHWAYS: PathwayItem[] = [
       "Registered nurses, care workers, early childhood educators & teachers, construction, manufacturing, and skilled graduates with 1,560+ hours paid work in the last 5 years.",
     keyFact:
       "Requires a full-time offer from a designated Atlantic employer, an online settlement plan, and provincial endorsement.",
+    alsoRequired:
+      "Provincial endorsement, a WES/ECA report, police certificates, IRCC medicals for all family members, and licensing in your Atlantic province for regulated roles, which most designated employers expect before they hire.",
   },
   {
     id: "pnp",
@@ -69,6 +76,8 @@ const PATHWAYS: PathwayItem[] = [
       "Teachers & early childhood educators, Saskatchewan Health & Tech Talent, New Brunswick recruitment missions, Manitoba Skilled Worker Overseas (with close relative), and Ontario & Alberta trades.",
     keyFact:
       "An Express Entry-aligned provincial nomination adds +600 CRS points, effectively guaranteeing an invitation.",
+    alsoRequired:
+      "A provincial nomination first, then the federal PR file: police certificates, IRCC medicals, a WES/ECA report, reference letters backed by payslips or SSNIT records, and proof of licensing eligibility for regulated occupations.",
   },
   {
     id: "education",
@@ -84,6 +93,8 @@ const PATHWAYS: PathwayItem[] = [
       "Secondary teachers (NOC 41220), elementary & kindergarten teachers (41221), early childhood educators (42202), instructors of persons with disabilities (42203), and teacher assistants (43100) with 12+ months paid work in the last 3 years.",
     keyFact:
       "You do not need a Canadian provincial teaching licence to enter Express Entry or receive a PR invitation; provincial teacher certification can be completed separately.",
+    alsoRequired:
+      "No Canadian teaching licence is needed for the invitation, but you need provincial teacher or ECE certification to be hired. After the invitation: police certificates, IRCC medicals, and school reference letters listing duties, hours and salary. Keep your NTC licence and sealed transcripts ready.",
   },
   {
     id: "french-ee",
@@ -99,6 +110,8 @@ const PATHWAYS: PathwayItem[] = [
       "Applicants ready to sit TEF Canada or TCF Canada at Alliance Française Accra (or TCF Kumasi), plus healthcare, trades, and education specialists.",
     keyFact:
       "Even NCLC 5 opens the Francophone Community Pilot; NCLC 7 unlocks high-volume French Express Entry draws.",
+    alsoRequired:
+      "TEF/TCF or IELTS/PTE results (valid 2 years) and an ECA (valid 5 years) to enter the pool, then police certificates and IRCC medicals after your invitation. Licensing is not needed for the invitation but is required to work in a regulated job.",
   },
   {
     id: "study-pr",
@@ -114,6 +127,8 @@ const PATHWAYS: PathwayItem[] = [
       "Graduates and families planning a master's or strategic degree with end-to-end admissions, WES/transcript verification, and proof-of-funds planning.",
     keyFact:
       "IRCC PR application fee is CAD 1,590 per adult (CAD 270 per child); biometrics at VFS Global Accra (CAD 85).",
+    alsoRequired:
+      "A letter of acceptance, a Provincial Attestation Letter for most college and undergraduate programs, an upfront IRCC medical (Ghana residents studying 6+ months), and proof of funds. Police certificates and medicals are needed again later for PR.",
   },
 ];
 
@@ -126,12 +141,12 @@ const HIGHLIGHTS = [
 
 const READINESS_STEPS = [
   {
-    title: "School & Route Matching",
-    detail: "Public institutions and provincial streams aligned with your NOC and career.",
+    title: "NOC & Route Matching",
+    detail: "Your duties matched to the right NOC code, then to the pathway, province or school that recruits it.",
   },
   {
     title: "WES & Document Readiness",
-    detail: "Transcript workflows, WAEC checks, and name-consistency audits before filing.",
+    detail: "Transcript workflows, WAEC checks, and name-consistency audits across passport and certificates.",
   },
   {
     title: "Test Score Strategy",
@@ -140,6 +155,22 @@ const READINESS_STEPS = [
   {
     title: "Proof-of-Funds Planning",
     detail: "Clear CAD & GHS budgeting with steady bank-statement timelines.",
+  },
+  {
+    title: "Licensing & Certification",
+    detail: "NNAS for nurses, provincial teacher and ECE certification, Red Seal trade assessments, P.Eng and other regulators.",
+  },
+  {
+    title: "Proof of Work",
+    detail: "NOC-aligned reference letters on letterhead, backed by payslips, SSNIT records or salary bank statements.",
+  },
+  {
+    title: "Police Clearance",
+    detail: "Ghana Police CID clearance plus certificates from any country lived in 6+ months since age 18, for every adult.",
+  },
+  {
+    title: "Immigration Medicals",
+    detail: "IRCC panel physician exam for you, your spouse and children (even if they stay in Ghana), valid 12 months.",
   },
 ];
 
@@ -233,7 +264,7 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
             ))}
           </div>
 
-          {/* Kinetic Horizontal Rows for the 5 Pathways */}
+          {/* Kinetic Horizontal Rows for the 6 Pathways */}
           <div className="mt-10">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <h3 className="text-xs font-heading font-semibold uppercase tracking-widest text-muted-foreground">
@@ -394,6 +425,15 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
                                 <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0 text-secondary" />
                                 <span>{pathway.keyFact}</span>
                               </p>
+                              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed flex items-start gap-2">
+                                <ShieldCheck className="w-4 h-4 mt-0.5 flex-shrink-0 text-[#EA7C01]" />
+                                <span>
+                                  <strong className="text-foreground font-semibold">
+                                    Also required:{" "}
+                                  </strong>
+                                  {pathway.alsoRequired}
+                                </span>
+                              </p>
                             </div>
 
                             <div className="lg:col-span-5 bg-muted/50 border border-border rounded-xl p-5 flex flex-col justify-between gap-4">
@@ -442,6 +482,9 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
             </div>
           </div>
 
+          {/* Qualifying Professions: NOC, TEER, pathways, licensing */}
+          <CanadaOccupationsGuide onCheckPathway={openChecker} />
+
           {/* Ghana File-Readiness Band + Legal Safeguard */}
           <div className="mt-12 rounded-2xl bg-[#0B1E36] text-white p-7 md:p-9 border border-white/10">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-7 border-b border-white/15">
@@ -450,9 +493,10 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
                   How Cohby Global Prepares Your Ghana-to-Canada File
                 </h3>
                 <p className="text-sm text-white/75 mt-1.5 max-w-2xl">
-                  Start risk-free today with IELTS General or PTE Core, WES
-                  degree verification, employer reference letters, and steady
-                  proof-of-funds planning.
+                  Beyond the core criteria, IRCC checks admissibility and
+                  documents: police certificates, medicals, licensing for
+                  regulated jobs, and verifiable work history. We prepare all
+                  of it in the right order.
                 </p>
               </div>
               <Button
