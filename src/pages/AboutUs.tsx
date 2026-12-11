@@ -94,7 +94,7 @@ const AboutUs = () => {
                       key={index}
                       className="bg-card border border-border rounded-xl p-6 shadow-custom-sm hover:shadow-custom-md transition-all duration-300 hover:-translate-y-1"
                     >
-                      <div className="w-14 h-14 bg-gradient-cta rounded-lg flex items-center justify-center mb-4">
+                      <div className="w-14 h-14 bg-[#EA7C01] hover:bg-[#D16E00] rounded-lg flex items-center justify-center mb-4">
                         <Icon className="w-7 h-7 text-white" />
                       </div>
                       <h3 className="text-xl font-heading font-bold mb-3">{value.title}</h3>
@@ -114,7 +114,7 @@ const AboutUs = () => {
               <Button
                 onClick={() => setIsFormOpen(true)}
                 size="lg"
-                className="bg-gradient-cta hover:shadow-custom-glow transition-all duration-300 font-heading font-semibold"
+                className="bg-[#EA7C01] hover:bg-[#D16E00] hover:shadow-custom-glow transition-all duration-300 font-heading font-semibold"
               >
                 Get Started Today
               </Button>

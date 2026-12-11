@@ -152,7 +152,7 @@ export const FlightAnimation: React.FC = () => {
               <circle cx="55" cy="9" r="3" fill="#EF4444" className="animate-ping" />
               <rect x="70" y="56" width="18" height="8" rx="4" fill="#334155" stroke="#94A3B8" strokeWidth="0.5" />
               <rect x="84" y="57" width="4" height="6" rx="2" fill="#F59E0B" />
-              <path d="M 28 46 C 60 46 120 45 142 46 C 134 48 60 49 28 48 Z" fill="hsl(32, 76%, 60%)" />
+              <path d="M 28 46 C 60 46 120 45 142 46 C 134 48 60 49 28 48 Z" fill="hsl(32, 99%, 46%)" />
               <defs>
                 <linearGradient id="fuseGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="#CBD5E1" />
@@ -164,7 +164,7 @@ export const FlightAnimation: React.FC = () => {
                   <stop offset="100%" stopColor="#64748B" />
                 </linearGradient>
                 <linearGradient id="tailGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="hsl(32, 76%, 60%)" />
+                  <stop offset="0%" stopColor="hsl(32, 99%, 46%)" />
                   <stop offset="100%" stopColor="hsl(207, 53%, 36%)" />
                 </linearGradient>
               </defs>

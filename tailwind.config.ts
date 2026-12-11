@@ -97,8 +97,8 @@ export default {
           to: { opacity: "1", transform: "translateX(0)" },
         },
         "glow": {
-          "0%, 100%": { boxShadow: "0 0 20px hsl(32 76% 60% / 0.3)" },
-          "50%": { boxShadow: "0 0 40px hsl(32 76% 60% / 0.6)" },
+          "0%, 100%": { boxShadow: "0 0 20px hsl(32 99% 46% / 0.3)" },
+          "50%": { boxShadow: "0 0 40px hsl(32 99% 46% / 0.55)" },
         },
       },
       animation: {

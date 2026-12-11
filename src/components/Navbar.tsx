@@ -47,7 +47,7 @@ const Navbar = ({ onOpenForm }: NavbarProps) => {
             ))}
             <Button 
               onClick={onOpenForm}
-              className="ml-3 lg:ml-4 whitespace-nowrap bg-gradient-cta hover:shadow-custom-glow transition-all duration-300 font-heading font-semibold"
+              className="ml-3 lg:ml-4 whitespace-nowrap bg-[#EA7C01] hover:bg-[#D16E00] hover:shadow-custom-glow transition-all duration-300 font-heading font-semibold"
             >
               Register Now
             </Button>
@@ -82,7 +82,7 @@ const Navbar = ({ onOpenForm }: NavbarProps) => {
                   onOpenForm();
                   setIsOpen(false);
                 }}
-                className="w-full bg-gradient-cta font-heading font-semibold"
+                className="w-full bg-[#EA7C01] hover:bg-[#D16E00] font-heading font-semibold"
               >
                 Register Now
               </Button>

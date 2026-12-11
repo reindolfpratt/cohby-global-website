@@ -37,7 +37,7 @@ const DestinationCard = ({
         <div className="absolute inset-0 bg-gradient-to-t from-[#0B1E36]/85 via-[#0B1E36]/25 to-transparent" />
 
         {highlight && (
-          <span className="absolute top-4 left-5 text-xs font-heading font-semibold uppercase tracking-[0.14em] text-[#EDB678] drop-shadow-[0_2px_6px_rgba(11,30,54,0.85)]">
+          <span className="absolute top-4 left-5 text-xs font-heading font-semibold uppercase tracking-[0.14em] text-[#EA7C01] drop-shadow-[0_2px_6px_rgba(11,30,54,0.85)]">
             {highlight}
           </span>
         )}
@@ -56,7 +56,7 @@ const DestinationCard = ({
         <p className="text-sm md:text-base text-muted-foreground leading-relaxed line-clamp-2">
           {description}
         </p>
-        <span className="inline-flex items-center gap-1.5 text-sm text-secondary-dark font-heading font-semibold group-hover:text-primary transition-colors">
+        <span className="inline-flex items-center gap-1.5 text-sm text-[#EA7C01] font-heading font-semibold group-hover:text-primary transition-colors">
           Explore {country}
           <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>

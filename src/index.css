@@ -22,15 +22,15 @@ All colors MUST be HSL.
     --primary-light: 207 53% 50%;
     --primary-dark: 207 53% 25%;
 
-    --secondary: 32 76% 60%;
+    --secondary: 32 99% 46%;
     --secondary-foreground: 0 0% 100%;
-    --secondary-light: 32 76% 70%;
-    --secondary-dark: 32 76% 50%;
+    --secondary-light: 32 99% 50%;
+    --secondary-dark: 32 99% 40%;
 
     --muted: 210 40% 96.1%;
     --muted-foreground: 207 20% 50%;
 
-    --accent: 32 76% 60%;
+    --accent: 32 99% 46%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84.2% 60.2%;
@@ -44,14 +44,14 @@ All colors MUST be HSL.
     
     /* Gradients */
     --gradient-hero: linear-gradient(135deg, hsl(207, 53%, 36%) 0%, hsl(207, 53%, 50%) 100%);
-    --gradient-cta: linear-gradient(135deg, hsl(32, 76%, 60%) 0%, hsl(32, 76%, 70%) 100%);
+    --gradient-cta: linear-gradient(135deg, hsl(32, 99%, 46%) 0%, hsl(32, 99%, 46%) 100%);
     --gradient-card: linear-gradient(to bottom, hsl(0, 0%, 100%) 0%, hsl(210, 40%, 98%) 100%);
     
     /* Shadows */
     --shadow-sm: 0 2px 8px hsl(207 53% 36% / 0.08);
     --shadow-md: 0 4px 16px hsl(207 53% 36% / 0.12);
     --shadow-lg: 0 8px 32px hsl(207 53% 36% / 0.16);
-    --shadow-glow: 0 0 40px hsl(32 76% 60% / 0.3);
+    --shadow-glow: 0 0 36px hsl(32 99% 46% / 0.35);
     
     /* Transitions */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -91,15 +91,15 @@ All colors MUST be HSL.
     --primary-light: 207 53% 60%;
     --primary-dark: 207 53% 30%;
 
-    --secondary: 32 76% 60%;
+    --secondary: 32 99% 46%;
     --secondary-foreground: 0 0% 100%;
-    --secondary-light: 32 76% 70%;
-    --secondary-dark: 32 76% 50%;
+    --secondary-light: 32 99% 50%;
+    --secondary-dark: 32 99% 40%;
 
     --muted: 207 53% 20%;
     --muted-foreground: 210 40% 70%;
 
-    --accent: 32 76% 60%;
+    --accent: 32 99% 46%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 62.8% 50%;
@@ -110,7 +110,7 @@ All colors MUST be HSL.
     --ring: 207 53% 50%;
     
     --gradient-hero: linear-gradient(135deg, hsl(207, 53%, 20%) 0%, hsl(207, 53%, 35%) 100%);
-    --gradient-cta: linear-gradient(135deg, hsl(32, 76%, 55%) 0%, hsl(32, 76%, 65%) 100%);
+    --gradient-cta: linear-gradient(135deg, hsl(32, 99%, 46%) 0%, hsl(32, 99%, 46%) 100%);
     --gradient-card: linear-gradient(to bottom, hsl(207, 53%, 15%) 0%, hsl(207, 53%, 18%) 100%);
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
@@ -260,7 +260,7 @@ All colors MUST be HSL.
   }
 
   .sf-btn-submit {
-    @apply flex items-center gap-2 px-8 py-3 bg-gradient-cta text-white font-bold rounded-lg hover:shadow-custom-glow transition-all duration-300 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply flex items-center gap-2 px-8 py-3 bg-[#EA7C01] hover:bg-[#D16E00] text-white font-bold rounded-lg hover:shadow-custom-glow transition-all duration-300 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .sf-btn-ghost {

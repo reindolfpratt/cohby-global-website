@@ -189,7 +189,7 @@ const Index = () => {
           <div className="max-w-6xl mx-auto">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
               <div>
-                <p className="text-xs font-heading font-semibold uppercase tracking-widest text-secondary-dark mb-3">
+                <p className="text-xs font-heading font-semibold uppercase tracking-widest text-[#EA7C01] mb-3">
                   Most Popular
                 </p>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-foreground tracking-tight">
@@ -203,7 +203,7 @@ const Index = () => {
                 </p>
                 <Link
                   to="/programs"
-                  className="inline-flex items-center gap-1.5 text-sm font-heading font-semibold text-primary hover:text-secondary-dark transition-colors"
+                  className="inline-flex items-center gap-1.5 text-sm font-heading font-semibold text-primary hover:text-[#EA7C01] transition-colors"
                 >
                   View all admission guides
                   <ArrowUpRight className="w-4 h-4" />
@@ -317,7 +317,7 @@ const Index = () => {
           aria-hidden="true"
         >
           <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[320px] rounded-full bg-[#2B618C]/25 blur-[120px]" />
-          <div className="absolute bottom-0 right-1/4 w-[420px] h-[220px] rounded-full bg-[#E79E4B]/10 blur-[110px]" />
+          <div className="absolute bottom-0 right-1/4 w-[420px] h-[220px] rounded-full bg-[#EA7C01]/10 blur-[110px]" />
         </div>
         <div className="container mx-auto px-4 text-center relative z-10">
           <div className="max-w-3xl mx-auto">
@@ -333,7 +333,7 @@ const Index = () => {
               <Button
                 onClick={() => setIsFormOpen(true)}
                 size="lg"
-                className="bg-gradient-cta text-white hover:shadow-custom-glow hover:scale-[1.02] transition-all duration-300 font-heading font-bold text-base md:text-lg px-9 py-6 rounded-xl"
+                className="bg-[#EA7C01] hover:bg-[#D16E00] text-white hover:shadow-custom-glow hover:scale-[1.02] transition-all duration-300 font-heading font-bold text-base md:text-lg px-9 py-6 rounded-xl"
               >
                 Apply Now
                 <ArrowRight className="ml-2 w-4 h-4" />

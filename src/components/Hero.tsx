@@ -28,13 +28,13 @@ const Hero = ({ onOpenForm }: HeroProps) => {
       id="home"
       className="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-x-clip bg-gradient-to-b from-[#0B1E36] via-[#102A4C] to-[#1E3A5F]"
     >
-      {/* Subtle architectural brand atmosphere strictly in #2B618C and #E79E4B */}
+      {/* Subtle architectural brand atmosphere strictly in #2B618C and #EA7C01 */}
       <div
         className="pointer-events-none absolute inset-0 overflow-hidden"
         aria-hidden="true"
       >
         <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[960px] h-[420px] rounded-full bg-[#2B618C]/25 blur-[120px]" />
-        <div className="absolute bottom-12 right-1/4 w-[480px] h-[260px] rounded-full bg-[#E79E4B]/10 blur-[120px]" />
+        <div className="absolute bottom-12 right-1/4 w-[480px] h-[260px] rounded-full bg-[#EA7C01]/10 blur-[120px]" />
         <div className="absolute inset-x-0 bottom-0 h-px bg-white/15" />
       </div>
 
@@ -46,7 +46,7 @@ const Hero = ({ onOpenForm }: HeroProps) => {
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="text-[#EDB678] font-heading font-semibold text-xs md:text-sm uppercase tracking-[0.18em] mb-6"
+            className="text-[#EA7C01] font-heading font-semibold text-xs md:text-sm uppercase tracking-[0.18em] mb-6"
           >
             2026–2027 Intake Open | Canada 2027 Pathways Live
           </motion.p>
@@ -148,7 +148,7 @@ const Hero = ({ onOpenForm }: HeroProps) => {
             <Button
               onClick={onOpenForm}
               size="lg"
-              className="bg-gradient-cta text-white hover:shadow-custom-glow hover:scale-[1.02] transition-all duration-300 font-heading font-semibold text-base px-8 py-6 rounded-xl"
+              className="bg-[#EA7C01] hover:bg-[#D16E00] text-white hover:shadow-custom-glow hover:scale-[1.02] transition-all duration-300 font-heading font-semibold text-base px-8 py-6 rounded-xl"
             >
               Register Online
               <ArrowRight className="ml-2 w-4 h-4" />

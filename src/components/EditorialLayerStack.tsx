@@ -272,7 +272,7 @@ const EditorialLayerStack = () => {
             goPrev();
           }}
           aria-label="Previous Canada 2027 opportunity"
-          className="hidden sm:flex absolute left-1 md:left-3 top-1/2 -translate-y-1/2 z-40 h-11 w-11 rounded-full border border-white/20 bg-[#0B1E36]/70 text-white/85 hover:text-white hover:border-[#E79E4B]/70 hover:bg-[#102A4C] transition-colors items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B]"
+          className="hidden sm:flex absolute left-1 md:left-3 top-1/2 -translate-y-1/2 z-40 h-11 w-11 rounded-full border border-white/20 bg-[#0B1E36]/70 text-white/85 hover:text-white hover:border-[#EA7C01]/70 hover:bg-[#102A4C] transition-colors items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EA7C01]"
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
@@ -284,7 +284,7 @@ const EditorialLayerStack = () => {
             goNext();
           }}
           aria-label="Next Canada 2027 opportunity"
-          className="hidden sm:flex absolute right-1 md:right-3 top-1/2 -translate-y-1/2 z-40 h-11 w-11 rounded-full border border-white/20 bg-[#0B1E36]/70 text-white/85 hover:text-white hover:border-[#E79E4B]/70 hover:bg-[#102A4C] transition-colors items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B]"
+          className="hidden sm:flex absolute right-1 md:right-3 top-1/2 -translate-y-1/2 z-40 h-11 w-11 rounded-full border border-white/20 bg-[#0B1E36]/70 text-white/85 hover:text-white hover:border-[#EA7C01]/70 hover:bg-[#102A4C] transition-colors items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EA7C01]"
         >
           <ChevronRight className="w-5 h-5" />
         </button>
@@ -334,7 +334,7 @@ const EditorialLayerStack = () => {
                 onClick={() => handleDiscClick(idx)}
                 aria-label={`${item.title}: ${item.metricValue}`}
                 aria-pressed={isFront && isLocked}
-                className={`pointer-events-auto absolute rounded-full overflow-hidden cursor-pointer flex flex-col items-center justify-center text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B] ${
+                className={`pointer-events-auto absolute rounded-full overflow-hidden cursor-pointer flex flex-col items-center justify-center text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EA7C01] ${
                   isDark
                     ? "bg-[#0B1E36] text-white border border-white/15 shadow-[0_28px_68px_rgba(4,12,24,0.62)]"
                     : "bg-[#FFFFFF] text-[#18364E] border border-[#E2E8F0] shadow-[0_28px_68px_rgba(11,30,54,0.36)]"
@@ -402,7 +402,7 @@ const EditorialLayerStack = () => {
                         cy={diameter / 2}
                         r={ringRadius}
                         fill="none"
-                        stroke={isDark ? "#E79E4B" : "#2B618C"}
+                        stroke={isDark ? "#EA7C01" : "#2B618C"}
                         strokeWidth="2.5"
                         strokeLinecap="round"
                         strokeDasharray={ringCircumference}
@@ -443,7 +443,7 @@ const EditorialLayerStack = () => {
 
                   <span
                     className={`text-[10px] sm:text-[11px] font-heading font-semibold uppercase tracking-[0.18em] mb-1.5 ${
-                      isDark ? "text-[#EDB678]" : "text-[#2B618C]"
+                      isDark ? "text-[#EA7C01]" : "text-[#2B618C]"
                     }`}
                   >
                     {item.eyebrow}
@@ -459,7 +459,7 @@ const EditorialLayerStack = () => {
 
                   <div
                     className={`font-heading font-bold text-xl sm:text-2xl tracking-tight leading-none mb-1 ${
-                      isDark ? "text-[#E79E4B]" : "text-[#2B618C]"
+                      isDark ? "text-[#EA7C01]" : "text-[#2B618C]"
                     }`}
                   >
                     {item.metricValue}

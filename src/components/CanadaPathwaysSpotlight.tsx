@@ -140,7 +140,7 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
           {/* Editorial Top Header (Asymmetric 12-Col Split) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pb-12 border-b border-border">
             <div className="lg:col-span-7">
-              <p className="text-secondary-dark font-heading font-semibold text-xs uppercase tracking-[0.16em] mb-4">
+              <p className="text-[#EA7C01] font-heading font-semibold text-xs uppercase tracking-[0.16em] mb-4">
                 Featured Package | Updated December 2026
               </p>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-foreground tracking-tight leading-[1.12]">
@@ -160,7 +160,7 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
                 <Button
                   onClick={onOpenForm}
                   size="lg"
-                  className="bg-gradient-cta text-white hover:shadow-custom-glow transition-all duration-300 font-heading font-semibold rounded-xl px-6"
+                  className="bg-[#EA7C01] hover:bg-[#D16E00] text-white hover:shadow-custom-glow transition-all duration-300 font-heading font-semibold rounded-xl px-6"
                 >
                   Book Canada Assessment
                   <ArrowRight className="ml-2 w-4 h-4" />
@@ -389,7 +389,7 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
                                 <button
                                   type="button"
                                   onClick={onOpenForm}
-                                  className="inline-flex items-center gap-1.5 text-xs font-heading font-semibold text-secondary-dark hover:text-primary transition-colors"
+                                  className="inline-flex items-center gap-1.5 text-xs font-heading font-semibold text-[#EA7C01] hover:text-primary transition-colors"
                                 >
                                   Check my eligibility
                                   <ArrowRight className="w-3.5 h-3.5" />
@@ -421,7 +421,7 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
               </div>
               <Button
                 onClick={onOpenForm}
-                className="bg-gradient-cta text-white hover:shadow-custom-glow font-heading font-semibold rounded-xl px-6 py-5 self-start lg:self-center flex-shrink-0"
+                className="bg-[#EA7C01] hover:bg-[#D16E00] text-white hover:shadow-custom-glow font-heading font-semibold rounded-xl px-6 py-5 self-start lg:self-center flex-shrink-0"
               >
                 Start My Action Plan
                 <ArrowRight className="ml-2 w-4 h-4" />
@@ -431,7 +431,7 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-7">
               {READINESS_STEPS.map((step) => (
                 <div key={step.title} className="space-y-1.5">
-                  <div className="font-heading font-semibold text-sm text-[#EDB678]">
+                  <div className="font-heading font-semibold text-sm text-[#EA7C01]">
                     {step.title}
                   </div>
                   <p className="text-xs text-white/75 leading-relaxed">
@@ -443,7 +443,7 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
 
             <div className="mt-7 pt-5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-white/70">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#E79E4B] flex-shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-[#EA7C01] flex-shrink-0" />
                 <span>
                   Transparent guidance: employers pay LMIA and job-offer costs—it
                   is illegal under Canadian law to charge a worker for a job

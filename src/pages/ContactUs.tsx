@@ -125,7 +125,7 @@ const ContactUs = () => {
               <Button
                 onClick={() => setIsFormOpen(true)}
                 size="lg"
-                className="bg-gradient-cta hover:shadow-custom-glow transition-all duration-300 font-heading font-semibold"
+                className="bg-[#EA7C01] hover:bg-[#D16E00] hover:shadow-custom-glow transition-all duration-300 font-heading font-semibold"
               >
                 Apply Now
               </Button>

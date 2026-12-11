@@ -150,7 +150,7 @@ const StudyInUSA = () => {
                 <Button 
                   onClick={() => setIsFormOpen(true)}
                   size="lg" 
-                  className="bg-gradient-cta hover:shadow-custom-glow transition-all duration-300 font-heading font-bold text-base md:text-lg px-10 py-6"
+                  className="bg-[#EA7C01] hover:bg-[#D16E00] hover:shadow-custom-glow transition-all duration-300 font-heading font-bold text-base md:text-lg px-10 py-6"
                 >
                   Apply Now
                 </Button>
