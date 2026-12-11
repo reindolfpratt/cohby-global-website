@@ -71,12 +71,12 @@ const ContactUs = () => {
                   Chat with us directly on WhatsApp for quick responses
                 </p>
                 <a 
-                  href="https://api.whatsapp.com/send/?phone=%2B447424742415&text&type=phone_number&app_absent=0"
+                  href="https://api.whatsapp.com/send/?phone=%2B447700183557&text&type=phone_number&app_absent=0"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center text-secondary hover:text-secondary/80 font-semibold transition-colors"
                 >
-                  +44 7424 742415
+                  +44 7700183557
                 </a>
               </div>
 
@@ -92,10 +92,10 @@ const ContactUs = () => {
                   Speak directly with our team during business hours
                 </p>
                 <a 
-                  href="tel:+447424742415"
+                  href="tel:+447700183557"
                   className="inline-flex items-center text-primary hover:text-primary/80 font-semibold transition-colors"
                 >
-                  +44 7424 742415
+                  +44 7700183557
                 </a>
               </div>
 
