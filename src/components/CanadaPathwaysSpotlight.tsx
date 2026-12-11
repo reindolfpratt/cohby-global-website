@@ -3,13 +3,16 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import CanadaEligibilityChecker, {
+  type PathwayId,
+} from "@/components/CanadaEligibilityChecker";
 
 interface CanadaPathwaysSpotlightProps {
   onOpenForm: () => void;
 }
 
 interface PathwayItem {
-  id: string;
+  id: PathwayId;
   title: string;
   tag: string;
   seats: string;
@@ -129,6 +132,13 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
   const prefersReducedMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string>("rcip");
+  const [checkerOpen, setCheckerOpen] = useState(false);
+  const [checkerPathway, setCheckerPathway] = useState<PathwayId>("rcip");
+
+  const openChecker = (id: PathwayId) => {
+    setCheckerPathway(id);
+    setCheckerOpen(true);
+  };
 
   return (
     <section
@@ -209,13 +219,23 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
 
           {/* Kinetic Horizontal Rows for the 5 Pathways */}
           <div className="mt-10">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <h3 className="text-xs font-heading font-semibold uppercase tracking-widest text-muted-foreground">
                 Active 2027 Pathways & Requirements
               </h3>
-              <span className="text-xs text-muted-foreground hidden sm:inline">
-                IRCC 2027–2029 Levels Plan · 380,000 PR / yr
-              </span>
+              <div className="flex items-center gap-4">
+                <span className="text-xs text-muted-foreground hidden sm:inline">
+                  IRCC 2027–2029 Levels Plan | 380,000 PR / yr
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openChecker((expandedId as PathwayId) || "rcip")}
+                  className="inline-flex items-center gap-1.5 text-xs font-heading font-semibold text-[#EA7C01] hover:text-primary transition-colors"
+                >
+                  Run Eligibility Checker
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
 
             <div
@@ -388,8 +408,8 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
                                 </span>
                                 <button
                                   type="button"
-                                  onClick={onOpenForm}
-                                  className="inline-flex items-center gap-1.5 text-xs font-heading font-semibold text-[#EA7C01] hover:text-primary transition-colors"
+                                  onClick={() => openChecker(pathway.id)}
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EA7C01] hover:bg-[#D16E00] text-white text-xs font-heading font-semibold transition-colors"
                                 >
                                   Check my eligibility
                                   <ArrowRight className="w-3.5 h-3.5" />
@@ -457,6 +477,13 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
           </div>
         </div>
       </div>
+
+      <CanadaEligibilityChecker
+        open={checkerOpen}
+        onOpenChange={setCheckerOpen}
+        initialPathwayId={checkerPathway}
+        onOpenFullApplication={onOpenForm}
+      />
     </section>
   );
 };
