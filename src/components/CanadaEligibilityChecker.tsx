@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
-export type PathwayId = "rcip" | "aip" | "pnp" | "french-ee" | "study-pr";
+export type PathwayId = "rcip" | "aip" | "pnp" | "education" | "french-ee" | "study-pr";
 
 interface EligibilityOption {
   value: string;
@@ -87,11 +87,11 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         criterion: "Paid Work Experience",
         prompt:
           "Do you have at least 1 year (1,560+ hours) of paid full-time work in the last 3 years?",
-        hint: "Priority rural town sectors include nurses, care aides (NOC 33102/44101), early childhood educators, skilled trades, cooks, and food processing.",
+        hint: "Priority rural town sectors include nurses, care aides (NOC 33102/44101), teachers & early childhood educators, skilled trades, cooks, and food processing.",
         options: [
           {
             value: "yes_priority",
-            label: "Yes, 1+ year in healthcare, trades, childcare, hospitality, or food processing",
+            label: "Yes, 1+ year in healthcare, teaching/ECE, trades, hospitality, or food processing",
             passes: true,
           },
           {
@@ -200,7 +200,7 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         criterion: "Paid Work Experience (Last 5 Years)",
         prompt:
           "Do you have at least 1 year (1,560+ hours) of paid work in the past 5 years in a TEER 0–4 occupation?",
-        hint: "Includes healthcare, care aides, construction, manufacturing, skilled trades, and administrative/technical roles.",
+        hint: "Includes healthcare, care aides, teachers & early childhood educators, construction, manufacturing, and skilled trades.",
         options: [
           {
             value: "yes_1yr",
@@ -331,11 +331,11 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         id: "sector",
         criterion: "In-Demand Sector Alignment",
         prompt: "Is your career in a high-demand provincial priority sector?",
-        hint: "Provinces prioritize healthcare, skilled trades, construction, education, agriculture, and software/tech.",
+        hint: "Provinces prioritize teachers & early childhood educators, healthcare, skilled trades, construction, agriculture, and tech.",
         options: [
           {
             value: "priority",
-            label: "Yes — Healthcare, Skilled Trades, Construction, Education, or Tech",
+            label: "Yes — Teaching / Education, Healthcare, Skilled Trades, Construction, or Tech",
             passes: true,
           },
           {
@@ -445,6 +445,135 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
     ],
   },
 
+  education: {
+    id: "education",
+    title: "Teachers & Educators (Express Entry Education Draws)",
+    shortTitle: "Teachers & Educators",
+    subtitle:
+      "IRCC Express Entry Education category—no Canadian job offer or Canadian teaching licence needed to receive an invitation.",
+    nextStepEligible:
+      "You meet the 2026–2027 IRCC Education Category baseline. Next steps: lock in IELTS General / PTE Core at CLB 7+, complete your WES ECA, and get NOC-aligned reference letters from your school.",
+    nextStepIneligible:
+      "You have one or more gaps for federal Express Entry Education draws right now—check the notes below or test PNP, RCIP, or Study-to-PR.",
+    alternatives: ["pnp", "rcip"],
+    questions: [
+      {
+        id: "teaching_noc",
+        criterion: "Eligible Education NOC Role",
+        prompt: "Which IRCC-eligible teaching or education role matches your job duties?",
+        hint: "IRCC matches your actual daily duties—not just your job title—against the 5 official NOC 2021 Education occupations.",
+        options: [
+          {
+            value: "k12_teacher",
+            label: "Secondary (NOC 41220) or Elementary / Kindergarten Teacher (NOC 41221)",
+            passes: true,
+          },
+          {
+            value: "ece_special_ta",
+            label: "Early Childhood Educator (42202), Special-Needs Instructor (42203), or Teacher Assistant (43100)",
+            passes: true,
+          },
+          {
+            value: "other_role",
+            label: "None of the 5 occupations above (e.g., university lecturer or non-teaching admin)",
+            passes: false,
+            gapNote: "Only NOC 41220, 41221, 42202, 42203, and 43100 qualify for overseas Education Category draws (university lecturers require Canadian work experience).",
+          },
+        ],
+      },
+      {
+        id: "experience_12m",
+        criterion: "12 Months Experience (Past 3 Years)",
+        prompt:
+          "Have you completed at least 12 months of full-time (or equal part-time) paid work in that single teaching role within the past 3 years?",
+        hint: "IRCC raised the Education category threshold to 12 months in 2026. Experience can be in Ghana or abroad—no Canadian experience required.",
+        options: [
+          {
+            value: "yes_12m",
+            label: "Yes, 12+ months paid experience in the past 3 years",
+            passes: true,
+          },
+          {
+            value: "under_12m",
+            label: "No, less than 12 months in the past 3 years",
+            passes: false,
+            gapNote: "IRCC requires at least 12 months (1,560 hours) in a single eligible education occupation within the last 3 years.",
+          },
+        ],
+      },
+      {
+        id: "language",
+        criterion: "Language Benchmark (CLB 7+)",
+        prompt:
+          "Can you achieve at least CLB 7 in English (IELTS General 6.0+ each band / PTE Core) or French?",
+        hint: "Federal Skilled Worker Express Entry requires CLB 7 minimum across speaking, listening, reading, and writing—CLB 9+ boosts CRS points significantly.",
+        options: [
+          {
+            value: "has_clb7",
+            label: "Yes, I already hold CLB 7+ (valid within 2 years)",
+            passes: true,
+          },
+          {
+            value: "ready_clb7",
+            label: "Yes, I am ready to sit IELTS General, PTE Core, or TEF/TCF for CLB 7+",
+            passes: true,
+          },
+          {
+            value: "below_clb7",
+            label: "No, I cannot currently meet CLB 7",
+            passes: false,
+            gapNote: "CLB 7 minimum in all four skills is mandatory for overseas Express Entry Education draws. RCIP and AIP start at CLB 4–5.",
+          },
+        ],
+      },
+      {
+        id: "education_credential",
+        criterion: "Education Credential (WES / ECA)",
+        prompt:
+          "Do you hold a Bachelor of Education, Bachelor's degree, HND, Diploma in Education, or higher for ECA verification?",
+        hint: "You do not need a Canadian provincial teaching licence to enter Express Entry—only a WES/ECA verification of your transcripts.",
+        options: [
+          {
+            value: "masters_plus",
+            label: "Master's degree or two+ post-secondary credentials (e.g., B.Ed + Diploma)",
+            passes: true,
+          },
+          {
+            value: "degree_diploma",
+            label: "Bachelor's degree, Diploma in Basic Education, or HND",
+            passes: true,
+          },
+          {
+            value: "no_postsec",
+            label: "Secondary school only (no post-secondary credential)",
+            passes: false,
+            gapNote: "Competitive Express Entry teacher profiles require a verified post-secondary degree or education diploma.",
+          },
+        ],
+      },
+      {
+        id: "funds",
+        criterion: "Express Entry Settlement Funds",
+        prompt:
+          "Can you show CAD 15,263 (~GHS 125,200) single or CAD 28,362 (~GHS 232,600) for a family of 4?",
+        hint: "Required for outland Express Entry applicants without a valid Canadian job offer and work permit.",
+        options: [
+          {
+            value: "ready",
+            label: "Yes, I have (or am building toward) these settlement funds",
+            passes: true,
+          },
+          {
+            value: "no",
+            label: "No, I cannot meet the Express Entry funds threshold",
+            passes: false,
+            gapNote: "Express Entry requires CAD 15,263 single / CAD 28,362 family of 4. Atlantic Immigration (CAD 3,815) is a lower-fund route.",
+          },
+        ],
+      },
+    ],
+  },
+
   "french-ee": {
     id: "french-ee",
     title: "French & Express Entry Category Draws",
@@ -454,7 +583,7 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
       "You are strongly positioned for French Category Draws or the Francophone Community Pilot. Next steps: schedule TEF/TCF Canada at Alliance Française Accra or Kumasi and start WES.",
     nextStepIneligible:
       "You are missing one or more core Express Entry / French draw requirements right now. Check the gaps below or explore employer-driven / study routes.",
-    alternatives: ["pnp", "aip"],
+    alternatives: ["education", "pnp"],
     questions: [
       {
         id: "french_level",
@@ -692,6 +821,7 @@ const PATHWAY_ORDER: PathwayId[] = [
   "rcip",
   "aip",
   "pnp",
+  "education",
   "french-ee",
   "study-pr",
 ];

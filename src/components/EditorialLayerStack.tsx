@@ -80,6 +80,17 @@ const CANADA_OPPORTUNITIES: OrbitDiscData[] = [
     layerImage: globalAdmissionsLayer,
     layerAlt: "3D architectural university colonnade sculpture",
   },
+  {
+    id: "education-2027",
+    theme: "light",
+    eyebrow: "EDUCATION CATEGORY",
+    title: "Teachers & Educators",
+    metricValue: "5 Teaching NOCs",
+    metricSub: "No Job Offer Required",
+    detail: "K–12 teachers, ECEs & assistants | 12+ mos exp",
+    layerImage: documentReadinessLayer,
+    layerAlt: "3D translucent credential folios and academic mortarboard sculpture",
+  },
 ];
 
 const AUTO_ADVANCE_MS = 3800;

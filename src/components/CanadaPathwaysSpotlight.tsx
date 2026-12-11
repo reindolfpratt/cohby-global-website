@@ -36,7 +36,7 @@ const PATHWAYS: PathwayItem[] = [
     summary:
       "14 small towns across Nova Scotia, Ontario, Manitoba, Saskatchewan, Alberta, and BC can recommend foreign workers with a designated employer offer for permanent residence.",
     fitFor:
-      "Nurses, care aides (NOC 33102/44101), early childhood educators, skilled trades, cooks, food processing, and WASSCE-level TEER 4–5 roles.",
+      "Teachers & early childhood educators, nurses, care aides (NOC 33102/44101), skilled trades, cooks, food processing, and WASSCE-level TEER 4–5 roles.",
     keyFact:
       "Rises from 5,500 places in 2027 to 6,500 by 2029. Watch town job lists opening early 2027.",
   },
@@ -51,7 +51,7 @@ const PATHWAYS: PathwayItem[] = [
     summary:
       "The most accessible employer-driven route to permanent residence across Nova Scotia, New Brunswick, Prince Edward Island, and Newfoundland & Labrador—with no LMIA needed.",
     fitFor:
-      "Registered nurses, care workers, healthcare, construction, manufacturing, and skilled graduates with 1,560+ hours paid work in the last 5 years.",
+      "Registered nurses, care workers, early childhood educators & teachers, construction, manufacturing, and skilled graduates with 1,560+ hours paid work in the last 5 years.",
     keyFact:
       "Requires a full-time offer from a designated Atlantic employer, an online settlement plan, and provincial endorsement.",
   },
@@ -66,9 +66,24 @@ const PATHWAYS: PathwayItem[] = [
     summary:
       "Provinces now hold the largest share of economic permanent residence seats, prioritizing local employers in healthcare, skilled trades, construction, education, and tech.",
     fitFor:
-      "Saskatchewan Health & Tech Talent, New Brunswick recruitment missions, Manitoba Skilled Worker Overseas (with close relative), Ontario & Alberta trades.",
+      "Teachers & early childhood educators, Saskatchewan Health & Tech Talent, New Brunswick recruitment missions, Manitoba Skilled Worker Overseas (with close relative), and Ontario & Alberta trades.",
     keyFact:
       "An Express Entry-aligned provincial nomination adds +600 CRS points—effectively guaranteeing an invitation.",
+  },
+  {
+    id: "education",
+    title: "Teachers & Educators (Education Draws)",
+    tag: "5 Eligible Teaching NOCs",
+    seats: "Express Entry · Overseas Eligible",
+    language: "CLB 7+",
+    fundsSingle: "CAD 15,263 (~GHS 125,200)",
+    fundsFamily: "CAD 28,362 (~GHS 232,600)",
+    summary:
+      "IRCC's dedicated Express Entry Education category invites qualified teachers, early childhood educators, special-needs instructors, and teacher assistants with overseas experience—no Canadian job offer required.",
+    fitFor:
+      "Secondary teachers (NOC 41220), elementary & kindergarten teachers (41221), early childhood educators (42202), instructors of persons with disabilities (42203), and teacher assistants (43100) with 12+ months paid work in the last 3 years.",
+    keyFact:
+      "You do not need a Canadian provincial teaching licence to enter Express Entry or receive a PR invitation—provincial teacher certification can be completed separately.",
   },
   {
     id: "french-ee",
@@ -162,7 +177,8 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
             <div className="lg:col-span-5 flex flex-col items-start lg:items-end lg:text-right gap-5">
               <p className="text-base text-muted-foreground leading-relaxed">
                 Canada is shifting permanent residence seats toward rural towns,
-                Atlantic provinces, provincial nominees, and French speakers.
+                Atlantic provinces, provincial nominees, teachers & educators, and
+                French speakers.
                 Explore every active route—and prepare your file in the right
                 order.
               </p>
