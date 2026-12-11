@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionValue,
@@ -7,6 +7,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import canadaPathwayLayer from "@/assets/layers/canada-pathway.png";
 import globalAdmissionsLayer from "@/assets/layers/global-admissions.png";
 import documentReadinessLayer from "@/assets/layers/document-readiness.png";
@@ -96,26 +97,57 @@ const STACK_CARDS: StackCardData[] = [
   },
 ];
 
+const AUTO_ADVANCE_MS = 5200;
+
+type OrbitRole = "front" | "right" | "back" | "left";
+
+const getOrbitRole = (index: number, activeIndex: number, count: number): OrbitRole => {
+  const diff = (index - activeIndex + count) % count;
+  if (diff === 0) return "front";
+  if (diff === 1) return "right";
+  if (diff === count - 1) return "left";
+  return "back";
+};
+
 const EditorialLayerStack = () => {
   const stageRef = useRef<HTMLDivElement>(null);
+  const swipeStartX = useRef<number | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [fanned, setFanned] = useState(Boolean(prefersReducedMotion));
+  const [isPaused, setIsPaused] = useState(false);
+  const [stageReady, setStageReady] = useState(Boolean(prefersReducedMotion));
   const [stageWidth, setStageWidth] = useState(1120);
 
-  // Start flat briefly on mount (~480ms), then smoothly tilt and fan wide
+  const count = STACK_CARDS.length;
+
+  const goNext = useCallback(() => {
+    setActiveIndex((prev) => (prev + 1) % count);
+  }, [count]);
+
+  const goPrev = useCallback(() => {
+    setActiveIndex((prev) => (prev - 1 + count) % count);
+  }, [count]);
+
+  // Brief settle on mount before opening the circular orbital stage
   useEffect(() => {
     if (prefersReducedMotion) {
-      setFanned(true);
+      setStageReady(true);
       return;
     }
-    const timer = window.setTimeout(() => setFanned(true), 480);
+    const timer = window.setTimeout(() => setStageReady(true), 360);
     return () => window.clearTimeout(timer);
   }, [prefersReducedMotion]);
 
-  // Responsive geometry via ResizeObserver so the stack fills width cleanly without overflow
+  // Netflix-style revolving auto-advance (pauses on hover, focus, or reduced motion)
+  useEffect(() => {
+    if (prefersReducedMotion || isPaused || !stageReady) return;
+    const interval = window.setInterval(goNext, AUTO_ADVANCE_MS);
+    return () => window.clearInterval(interval);
+  }, [prefersReducedMotion, isPaused, stageReady, goNext, activeIndex]);
+
+  // Responsive stage measurements via ResizeObserver
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -131,18 +163,14 @@ const EditorialLayerStack = () => {
     return () => observer.disconnect();
   }, []);
 
-  // Scroll-linked 3D rotation & scale
+  // Scroll-linked subtle 3D elevation & scale
   const { scrollYProgress } = useScroll({
     target: stageRef,
     offset: ["start end", "end start"],
   });
 
-  const scrollRotateY = useSpring(
-    useTransform(scrollYProgress, [0, 0.5, 1], [-5, 0, 5]),
-    { stiffness: 120, damping: 24 }
-  );
   const scrollRotateX = useSpring(
-    useTransform(scrollYProgress, [0, 0.5, 1], [3, 0, -3]),
+    useTransform(scrollYProgress, [0, 0.5, 1], [4, 0, -4]),
     { stiffness: 120, damping: 24 }
   );
   const scrollScale = useSpring(
@@ -150,24 +178,19 @@ const EditorialLayerStack = () => {
     { stiffness: 120, damping: 24 }
   );
 
-  // Pointer-tracked spring tilt (zero useState on pointer moves: ±13° Y / ±9° X)
+  // Pointer-tracked spring tilt (zero useState on pointer moves)
   const pointerNormX = useMotionValue(0);
   const pointerNormY = useMotionValue(0);
 
   const pointerRotateY = useSpring(
-    useTransform(pointerNormX, [-0.5, 0.5], [-13, 13]),
-    { stiffness: 150, damping: 22 }
+    useTransform(pointerNormX, [-0.5, 0.5], [-8, 8]),
+    { stiffness: 140, damping: 22 }
   );
   const pointerRotateX = useSpring(
-    useTransform(pointerNormY, [-0.5, 0.5], [9, -9]),
-    { stiffness: 150, damping: 22 }
+    useTransform(pointerNormY, [-0.5, 0.5], [5, -5]),
+    { stiffness: 140, damping: 22 }
   );
 
-  // Combined 3D tilt (scroll + pointer)
-  const combinedRotateY = useTransform(
-    [scrollRotateY, pointerRotateY],
-    ([sy, py]: number[]) => sy + py
-  );
   const combinedRotateX = useTransform(
     [scrollRotateX, pointerRotateX],
     ([sx, px]: number[]) => sx + px
@@ -182,108 +205,179 @@ const EditorialLayerStack = () => {
     pointerNormY.set(Math.max(-0.5, Math.min(0.5, ny)));
   };
 
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    swipeStartX.current = e.clientX;
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (swipeStartX.current === null) return;
+    const delta = e.clientX - swipeStartX.current;
+    swipeStartX.current = null;
+    if (Math.abs(delta) > 54) {
+      if (delta < 0) goNext();
+      else goPrev();
+    }
+  };
+
   const handlePointerLeave = () => {
     pointerNormX.set(0);
     pointerNormY.set(0);
+    swipeStartX.current = null;
     setHoveredId(null);
+    setIsPaused(false);
   };
 
-  const count = STACK_CARDS.length;
   const isCompact = stageWidth < 680;
   const cardW = isCompact
-    ? Math.max(250, Math.min(340, stageWidth * 0.72))
-    : Math.max(360, Math.min(520, stageWidth * 0.45));
-  const cardH = isCompact ? 340 : 390;
+    ? Math.max(270, Math.min(350, stageWidth - 32))
+    : Math.max(400, Math.min(540, stageWidth * 0.48));
+  const cardH = isCompact ? 345 : 376;
 
-  // Keep total fanned span comfortably inside stageWidth with safety margin for 3D perspective
-  const horizontalMargin = isCompact ? 28 : 56;
-  const availableSpread = Math.max(84, stageWidth - cardW - horizontalMargin);
-  const stepX = Math.min(isCompact ? 46 : 215, availableSpread / (count - 1));
-  const stepY = isCompact ? -12 : -18;
-  const stepZ = isCompact ? 34 : 52;
+  // Circular horizontal orbit radius bounded strictly inside stageWidth so side cards never clip
+  const sideScale = isCompact ? 0.76 : 0.8;
+  const maxSafeRadius = Math.max(
+    isCompact ? 68 : 160,
+    stageWidth / 2 - (cardW * sideScale) / 2 - (isCompact ? 8 : 20)
+  );
+  const orbitRadiusX = Math.min(cardW * (isCompact ? 0.44 : 0.7), maxSafeRadius);
 
-  // Exposed right strip width on back cards (~0.78 of stepX) so zero words clip mid-word
-  const stripWidth = Math.max(108, Math.round(stepX * 0.78));
-  const totalFanW = cardW + stepX * (count - 1);
-  const startLeftOffset = -(totalFanW / 2) + cardW / 2;
+  // Exposed wing width on side cards so text aligns cleanly into the visible arc
+  const exposedWingWidth = Math.max(
+    118,
+    Math.min(188, Math.round(orbitRadiusX * 0.58))
+  );
 
-  const isAnyHovered = hoveredId !== null;
+  const stageHeight = isCompact ? cardH + 56 : cardH + 84;
 
   return (
     <div
-      ref={stageRef}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
       className="relative w-full mx-auto select-none"
-      style={{
-        perspective: "1600px",
-        height: isCompact ? `${cardH + 72}px` : `${cardH + 108}px`,
-      }}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={handlePointerLeave}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
     >
-      {/* Scroll + Pointer 3D Pivot Layer */}
-      <motion.div
-        className="relative w-full h-full flex items-center justify-center pointer-events-none"
+      <div
+        ref={stageRef}
+        onPointerMove={handlePointerMove}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        className="relative w-full mx-auto"
         style={{
-          transformStyle: "preserve-3d",
-          rotateY: prefersReducedMotion ? 0 : combinedRotateY,
-          rotateX: prefersReducedMotion ? 0 : combinedRotateX,
-          scale: prefersReducedMotion ? 1 : scrollScale,
+          perspective: "1800px",
+          height: `${stageHeight}px`,
         }}
       >
-        {/* Base Mount Fan-Out Tilt Layer (starts flat for 480ms, then tilts to 18deg Y / 4deg X) */}
+        {/* Subtle elliptical orbital ring grounded in brand palette */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 bottom-4 -translate-x-1/2 rounded-full border border-white/10"
+          style={{
+            width: `${Math.min(stageWidth - 24, orbitRadiusX * 2 + cardW * 0.72)}px`,
+            height: isCompact ? "68px" : "96px",
+            background:
+              "radial-gradient(ellipse at center, rgba(43,97,140,0.22) 0%, rgba(11,30,54,0) 72%)",
+          }}
+        />
+
+        {/* Scroll + Pointer 3D Pivot Layer */}
         <motion.div
           className="relative w-full h-full flex items-center justify-center pointer-events-none"
-          style={{ transformStyle: "preserve-3d" }}
-          initial={false}
-          animate={{
-            rotateY: fanned ? (isCompact ? 10 : 18) : 0,
-            rotateX: fanned ? (isCompact ? 2 : 4) : 0,
-          }}
-          transition={{
-            duration: prefersReducedMotion ? 0 : 0.95,
-            ease: [0.22, 1, 0.36, 1],
+          style={{
+            transformStyle: "preserve-3d",
+            rotateY: prefersReducedMotion ? 0 : pointerRotateY,
+            rotateX: prefersReducedMotion ? 0 : combinedRotateX,
+            scale: prefersReducedMotion ? 1 : scrollScale,
           }}
         >
           {STACK_CARDS.map((card, idx) => {
-            // Circular slot: 0 = front active card, 1..3 = back fanned cards
-            const slot = (idx - activeIndex + count) % count;
-            const isFront = slot === 0;
+            const role = getOrbitRole(idx, activeIndex, count);
+            const isFront = role === "front";
+            const isLeft = role === "left";
+            const isRight = role === "right";
+            const isBack = role === "back";
             const isHovered = hoveredId === card.id;
             const isDark = card.theme === "dark";
 
-            const extraSpread =
-              !prefersReducedMotion && isAnyHovered && fanned ? slot * 10 : 0;
-            const targetX = fanned
-              ? startLeftOffset + slot * stepX + extraSpread
-              : 0;
-            const targetY = fanned
-              ? slot * stepY + 24 + (isHovered ? -12 : 0)
-              : 0;
-            // Positive Z values keep every fanned card in front of the z=0 stage plane for reliable mouse hit-testing
-            const targetZ = fanned
-              ? (count - 1 - slot) * stepZ + 18 + (isHovered ? 32 : 0)
-              : (count - 1 - slot) * 6 + 12;
+            let targetX = 0;
+            let targetY = 0;
+            let targetZ = 140;
+            let targetRotateY = 0;
+            let targetScale = 1;
+            let targetOpacity = 1;
+            let zIndex = 30;
+
+            if (!stageReady) {
+              targetX = 0;
+              targetY = 0;
+              targetZ = isFront ? 120 : 20;
+              targetRotateY = 0;
+              targetScale = isFront ? 0.96 : 0.84;
+              targetOpacity = isFront ? 1 : 0;
+              zIndex = isFront ? 30 : 10;
+            } else if (isFront) {
+              targetX = 0;
+              targetY = isHovered ? -6 : 0;
+              targetZ = isHovered ? 165 : 140;
+              targetRotateY = 0;
+              targetScale = 1;
+              targetOpacity = 1;
+              zIndex = 30;
+            } else if (isRight) {
+              targetX = orbitRadiusX + (isHovered ? 8 : 0);
+              targetY = isHovered ? 4 : 14;
+              targetZ = isHovered ? -40 : -90;
+              targetRotateY = isCompact ? -22 : -30;
+              targetScale = isHovered ? sideScale + 0.03 : sideScale;
+              targetOpacity = isCompact ? 0.42 : isHovered ? 0.92 : 0.74;
+              zIndex = 20;
+            } else if (isLeft) {
+              targetX = -orbitRadiusX - (isHovered ? 8 : 0);
+              targetY = isHovered ? 4 : 14;
+              targetZ = isHovered ? -40 : -90;
+              targetRotateY = isCompact ? 22 : 30;
+              targetScale = isHovered ? sideScale + 0.03 : sideScale;
+              targetOpacity = isCompact ? 0.42 : isHovered ? 0.92 : 0.74;
+              zIndex = 20;
+            } else {
+              // Back of the circular orbit
+              targetX = 0;
+              targetY = -20;
+              targetZ = -260;
+              targetRotateY = 0;
+              targetScale = 0.62;
+              targetOpacity = isCompact ? 0 : 0.24;
+              zIndex = 10;
+            }
 
             return (
               <motion.button
                 key={card.id}
                 type="button"
-                onClick={() => setActiveIndex(idx)}
-                onMouseEnter={() => setHoveredId(card.id)}
+                tabIndex={isBack ? -1 : 0}
+                onClick={() => {
+                  if (!isBack) setActiveIndex(idx);
+                }}
+                onMouseEnter={() => {
+                  if (!isBack) setHoveredId(card.id);
+                }}
                 onMouseLeave={() =>
                   setHoveredId((prev) => (prev === card.id ? null : prev))
                 }
                 aria-label={`${card.badge}: ${card.title}`}
                 aria-pressed={isFront}
-                className={`pointer-events-auto absolute rounded-2xl text-left overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B] ${
+                aria-hidden={isBack}
+                className={`absolute rounded-2xl text-left overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B] ${
+                  isBack ? "pointer-events-none" : "pointer-events-auto cursor-pointer"
+                } ${
                   isDark
-                    ? "bg-[#0B1E36] text-white border border-white/15 shadow-[0_24px_60px_rgba(6,16,30,0.52)]"
-                    : "bg-[#FFFFFF] text-[#18364E] border border-[#E2E8F0] shadow-[0_24px_60px_rgba(11,30,54,0.28)]"
+                    ? "bg-[#0B1E36] text-white border border-white/15 shadow-[0_28px_68px_rgba(6,16,30,0.58)]"
+                    : "bg-[#FFFFFF] text-[#18364E] border border-[#E2E8F0] shadow-[0_28px_68px_rgba(11,30,54,0.34)]"
                 }`}
                 style={{
                   width: `${cardW}px`,
                   height: `${cardH}px`,
-                  zIndex: count - slot + (isHovered ? 10 : 0),
+                  zIndex,
                   transformStyle: "preserve-3d",
                   backfaceVisibility: "hidden",
                 }}
@@ -292,16 +386,22 @@ const EditorialLayerStack = () => {
                   x: targetX,
                   y: targetY,
                   z: targetZ,
-                  scale: isHovered && !isFront ? 1.02 : 1,
+                  rotateY: targetRotateY,
+                  scale: targetScale,
+                  opacity: targetOpacity,
                 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 190,
-                  damping: 25,
-                  mass: 0.9,
-                }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : {
+                        type: "spring",
+                        stiffness: 155,
+                        damping: 24,
+                        mass: 0.95,
+                      }
+                }
               >
-                {/* Subtle editorial top hairline accent strictly in brand colors */}
+                {/* Top editorial hairline */}
                 <div
                   className={`absolute top-0 inset-x-0 h-[1px] ${
                     isDark ? "bg-white/20" : "bg-[#2B618C]/20"
@@ -309,14 +409,14 @@ const EditorialLayerStack = () => {
                 />
 
                 {isFront ? (
-                  /* FRONT CARD: Full spacious editorial showcase */
+                  /* CENTER SPOTLIGHT CARD */
                   <div className="relative h-full w-full p-6 md:p-7 flex flex-col justify-between">
-                    {/* Header row: badge + clean 4-dot progress indicator */}
+                    {/* Header row: badge + circular orbit indicator */}
                     <div className="flex items-center justify-between gap-3 relative z-10">
                       <span
                         className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-heading font-semibold tracking-wide border ${
                           isDark
-                            ? "border-[#E79E4B]/50 text-[#EDB678] bg-[#102A4C]"
+                            ? "border-[#E79E4B]/55 text-[#EDB678] bg-[#102A4C]"
                             : "border-[#2B618C]/25 text-[#2B618C] bg-[#F1F5F9]"
                         }`}
                       >
@@ -324,27 +424,24 @@ const EditorialLayerStack = () => {
                       </span>
 
                       <div className="flex items-center gap-1.5" aria-hidden="true">
-                        {STACK_CARDS.map((dotCard, dotIdx) => {
-                          const activeDot = dotIdx === idx;
-                          return (
-                            <span
-                              key={dotCard.id}
-                              className={`h-1.5 rounded-full transition-all duration-300 ${
-                                activeDot
-                                  ? isDark
-                                    ? "w-5 bg-[#E79E4B]"
-                                    : "w-5 bg-[#2B618C]"
-                                  : isDark
-                                  ? "w-1.5 bg-white/25"
-                                  : "w-1.5 bg-[#18364E]/20"
-                              }`}
-                            />
-                          );
-                        })}
+                        {STACK_CARDS.map((dotCard, dotIdx) => (
+                          <span
+                            key={dotCard.id}
+                            className={`h-1.5 rounded-full transition-all duration-300 ${
+                              dotIdx === idx
+                                ? isDark
+                                  ? "w-5 bg-[#E79E4B]"
+                                  : "w-5 bg-[#2B618C]"
+                                : isDark
+                                ? "w-1.5 bg-white/25"
+                                : "w-1.5 bg-[#18364E]/20"
+                            }`}
+                          />
+                        ))}
                       </div>
                     </div>
 
-                    {/* Middle Visual + Copy split */}
+                    {/* Middle copy + floating 3D visual layer */}
                     <div className="grid grid-cols-12 items-center gap-4 my-auto relative z-10">
                       <div className="col-span-7 flex flex-col justify-center pr-1">
                         <h3
@@ -368,11 +465,9 @@ const EditorialLayerStack = () => {
                           <motion.img
                             src={card.layerImage}
                             alt={card.layerAlt || card.title}
-                            className="w-full max-w-[175px] max-h-[175px] object-contain drop-shadow-[0_14px_24px_rgba(11,30,54,0.28)]"
+                            className="w-full max-w-[180px] max-h-[180px] object-contain drop-shadow-[0_16px_26px_rgba(11,30,54,0.3)]"
                             animate={
-                              prefersReducedMotion
-                                ? undefined
-                                : { y: [0, -6, 0] }
+                              prefersReducedMotion ? undefined : { y: [0, -6, 0] }
                             }
                             transition={{
                               duration: 5.5,
@@ -397,7 +492,7 @@ const EditorialLayerStack = () => {
                       </div>
                     </div>
 
-                    {/* Footer metric row */}
+                    {/* Footer metric & highlights */}
                     <div
                       className={`pt-4 border-t flex items-baseline justify-between gap-4 relative z-10 ${
                         isDark ? "border-white/15" : "border-[#E2E8F0]"
@@ -419,7 +514,7 @@ const EditorialLayerStack = () => {
                           {card.metricLabel}
                         </div>
                       </div>
-                      <div className="flex flex-wrap justify-end gap-1.5 max-w-[55%]">
+                      <div className="flex flex-wrap justify-end gap-1.5 max-w-[56%]">
                         {card.stripLines.slice(0, 2).map((item) => (
                           <span
                             key={item}
@@ -434,12 +529,43 @@ const EditorialLayerStack = () => {
                         ))}
                       </div>
                     </div>
+
+                    {/* Active spotlight hairline progress bar (resets on each orbit step) */}
+                    {!prefersReducedMotion && stageReady && (
+                      <div
+                        aria-hidden="true"
+                        className={`absolute bottom-0 inset-x-0 h-[2px] overflow-hidden ${
+                          isDark ? "bg-white/10" : "bg-[#E2E8F0]"
+                        }`}
+                      >
+                        <motion.div
+                          key={`${card.id}-${activeIndex}-${isPaused ? "paused" : "run"}`}
+                          className={`h-full origin-left ${
+                            isDark ? "bg-[#E79E4B]" : "bg-[#2B618C]"
+                          }`}
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: isPaused ? 0 : 1 }}
+                          transition={{
+                            duration: isPaused ? 0.2 : AUTO_ADVANCE_MS / 1000,
+                            ease: "linear",
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                 ) : (
-                  /* BACK CARD: Cleanly readable exposed right strip (width ≈ stepX * 0.78) so zero words clip */
-                  <div className="relative h-full w-full flex justify-end">
-                    {/* Subtle visual preview tucked on the left side behind the front card */}
-                    <div className="absolute inset-y-0 left-0 right-1/3 flex items-center justify-center opacity-20 pointer-events-none p-6">
+                  /* ORBITING SIDE / BACK CARD: Content aligned to the exposed outer wing */
+                  <div
+                    className={`relative h-full w-full flex ${
+                      isLeft ? "justify-start" : "justify-end"
+                    }`}
+                  >
+                    {/* Softly recessed visual layer tucked toward the center */}
+                    <div
+                      className={`absolute inset-y-0 flex items-center justify-center opacity-30 pointer-events-none p-6 ${
+                        isLeft ? "right-0 left-1/3" : "left-0 right-1/3"
+                      }`}
+                    >
                       {card.layerImage ? (
                         <img
                           src={card.layerImage}
@@ -457,33 +583,28 @@ const EditorialLayerStack = () => {
                       ) : null}
                     </div>
 
-                    {/* Right-aligned exposed editorial strip */}
+                    {/* Exposed outer wing strip (left-aligned on left card, right-aligned on right card) */}
                     <div
-                      className={`relative z-10 h-full py-6 pr-5 pl-3 flex flex-col justify-between items-end text-right ${
-                        isDark
-                          ? "bg-gradient-to-l from-[#0B1E36] via-[#0B1E36]/95 to-transparent"
-                          : "bg-gradient-to-l from-[#FFFFFF] via-[#FFFFFF]/95 to-transparent"
+                      className={`relative z-10 h-full py-6 flex flex-col justify-between ${
+                        isLeft
+                          ? `pl-5 pr-3 items-start text-left ${
+                              isDark
+                                ? "bg-gradient-to-r from-[#0B1E36] via-[#0B1E36]/95 to-transparent"
+                                : "bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF]/95 to-transparent"
+                            }`
+                          : `pr-5 pl-3 items-end text-right ${
+                              isDark
+                                ? "bg-gradient-to-l from-[#0B1E36] via-[#0B1E36]/95 to-transparent"
+                                : "bg-gradient-to-l from-[#FFFFFF] via-[#FFFFFF]/95 to-transparent"
+                            }`
                       }`}
-                      style={{ width: `${stripWidth}px` }}
+                      style={{ width: `${exposedWingWidth}px` }}
                     >
-                      {/* Top badge + dot indicators */}
-                      <div className="flex flex-col items-end gap-2.5 w-full">
-                        <div className="flex items-center gap-1" aria-hidden="true">
-                          {STACK_CARDS.map((dotCard, dotIdx) => (
-                            <span
-                              key={dotCard.id}
-                              className={`h-1.5 rounded-full ${
-                                dotIdx === idx
-                                  ? isDark
-                                    ? "w-4 bg-[#E79E4B]"
-                                    : "w-4 bg-[#2B618C]"
-                                  : isDark
-                                  ? "w-1.5 bg-white/25"
-                                  : "w-1.5 bg-[#18364E]/20"
-                              }`}
-                            />
-                          ))}
-                        </div>
+                      <div
+                        className={`flex flex-col gap-2 w-full ${
+                          isLeft ? "items-start" : "items-end"
+                        }`}
+                      >
                         <span
                           className={`text-[11px] font-heading font-semibold uppercase tracking-wider ${
                             isDark ? "text-[#EDB678]" : "text-[#2B618C]"
@@ -491,20 +612,25 @@ const EditorialLayerStack = () => {
                         >
                           {card.badge}
                         </span>
-                      </div>
-
-                      {/* Middle concise title */}
-                      <div className="my-auto w-full">
-                        <h3
-                          className={`font-heading font-bold text-base leading-tight break-words ${
+                        <div
+                          className={`font-heading font-bold text-base leading-tight ${
                             isDark ? "text-white" : "text-[#18364E]"
                           }`}
                         >
                           {card.stripTitle}
-                        </h3>
+                        </div>
                       </div>
 
-                      {/* Bottom short 3-line stack */}
+                      <div className="my-auto">
+                        <div
+                          className={`font-heading font-bold text-lg tracking-tight ${
+                            isDark ? "text-[#E79E4B]" : "text-[#2B618C]"
+                          }`}
+                        >
+                          {card.metricValue}
+                        </div>
+                      </div>
+
                       <ul
                         className={`w-full space-y-1.5 pt-3 border-t text-[11px] font-medium leading-tight ${
                           isDark
@@ -525,7 +651,49 @@ const EditorialLayerStack = () => {
             );
           })}
         </motion.div>
-      </motion.div>
+      </div>
+
+      {/* Minimalist circular orbit controls */}
+      <div className="mt-2 flex items-center justify-center gap-4">
+        <button
+          type="button"
+          onClick={goPrev}
+          aria-label="Previous highlight"
+          className="h-9 w-9 rounded-full border border-white/20 bg-[#0B1E36]/60 text-white/80 hover:text-white hover:border-[#E79E4B]/70 hover:bg-[#102A4C] transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B]"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+
+        <div className="flex items-center gap-2" role="tablist" aria-label="Featured pathways">
+          {STACK_CARDS.map((card, idx) => {
+            const isActive = idx === activeIndex;
+            return (
+              <button
+                key={card.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={card.badge}
+                onClick={() => setActiveIndex(idx)}
+                className={`h-2 rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B] ${
+                  isActive
+                    ? "w-8 bg-[#E79E4B]"
+                    : "w-2 bg-white/30 hover:bg-white/55"
+                }`}
+              />
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={goNext}
+          aria-label="Next highlight"
+          className="h-9 w-9 rounded-full border border-white/20 bg-[#0B1E36]/60 text-white/80 hover:text-white hover:border-[#E79E4B]/70 hover:bg-[#102A4C] transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B]"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
     </div>
   );
 };
