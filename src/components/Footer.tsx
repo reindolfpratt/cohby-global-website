@@ -9,8 +9,10 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
           {/* Brand */}
           <div>
-            <img src={logo} alt="Cohby Global" className="h-20 w-auto mb-4" />
-            <p className="text-primary-foreground/80 text-sm">
+            <div className="inline-block bg-white rounded-xl px-3.5 py-2 mb-4 shadow-custom-sm">
+              <img src={logo} alt="Cohby Global" className="h-14 w-auto" />
+            </div>
+            <p className="text-primary-foreground/80 text-sm leading-relaxed">
               Your trusted partner in achieving global education excellence. Transforming academic dreams into reality since inception.
             </p>
           </div>

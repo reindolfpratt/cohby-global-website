@@ -1,81 +1,198 @@
-import { GraduationCap, Globe, Award } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FlightAnimation } from "./FlightAnimation";
+import EditorialLayerStack from "./EditorialLayerStack";
 
 interface HeroProps {
   onOpenForm: () => void;
 }
 
+const HEADLINE_TOP_WORDS = ["Your", "Gateway", "to", "Global"];
+const FOCUS_WORDS = ["Education", "Pathways", "Admissions", "Relocation"];
+
 const Hero = ({ onOpenForm }: HeroProps) => {
+  const prefersReducedMotion = useReducedMotion();
+  const [wordIndex, setWordIndex] = useState(0);
+
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const interval = window.setInterval(() => {
+      setWordIndex((prev) => (prev + 1) % FOCUS_WORDS.length);
+    }, 2900);
+    return () => window.clearInterval(interval);
+  }, [prefersReducedMotion]);
+
   return (
-    <section id="home" className="relative pt-28 pb-20 md:pt-36 md:pb-32 overflow-hidden min-h-[90vh] flex items-center justify-center">
-      {/* Animated Sky Canvas & Dual Aeroplane Motion (Background Layer) */}
-      <FlightAnimation />
+    <section
+      id="home"
+      className="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-x-clip bg-gradient-to-b from-[#0B1E36] via-[#102A4C] to-[#1E3A5F]"
+    >
+      {/* Subtle architectural brand atmosphere strictly in #2B618C and #E79E4B */}
+      <div
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[960px] h-[420px] rounded-full bg-[#2B618C]/25 blur-[120px]" />
+        <div className="absolute bottom-12 right-1/4 w-[480px] h-[260px] rounded-full bg-[#E79E4B]/10 blur-[120px]" />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-white/15" />
+      </div>
 
-      {/* Subtle Vignette Overlay for Crisp Contrast */}
-      <div className="absolute inset-0 bg-radial-vignette pointer-events-none z-10 opacity-30" />
-
-      <div className="container mx-auto px-4 relative z-20">
-        <div className="max-w-3xl mx-auto text-center">
-          {/* Badge */}
-          <div className="inline-flex items-center space-x-3 bg-secondary/30 backdrop-blur-md border-2 border-secondary px-7 py-2.5 rounded-full mb-6 animate-fade-in shadow-custom-glow">
-            <span className="text-secondary-light font-heading font-bold text-sm md:text-base tracking-wide drop-shadow-sm">
-              2026-2027 INTAKE OPEN
+      <div className="container mx-auto px-4 relative z-10">
+        {/* Centered Editorial Hero Copy */}
+        <div className="max-w-4xl mx-auto text-center">
+          {/* Clean Brand Intake Pill */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="inline-flex items-center gap-2.5 bg-[#102A4C]/80 border border-[#E79E4B]/55 px-5 py-2 rounded-full mb-7"
+          >
+            <span className="h-2 w-2 rounded-full bg-[#E79E4B]" />
+            <span className="text-[#EDB678] font-heading font-semibold text-xs md:text-sm tracking-wide">
+              2026–2027 Intake Open · Canada 2027 Pathways Live
             </span>
-          </div>
+          </motion.div>
 
-          {/* Main Heading (Scaled down slightly to reveal sky nodes) */}
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-white mb-6 leading-tight animate-fade-in-up drop-shadow-[0_4px_16px_rgba(0,0,0,0.7)]">
-            Your Gateway to
-            <span className="block text-secondary mt-1 text-shadow-glow">
-              Global Education Excellence
+          {/* Large Centered Masked Word-by-Word Kinetic Headline + Cycling Italic Word */}
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-heading font-bold text-white tracking-tight leading-[1.08] mb-6">
+            <span className="inline-flex flex-wrap items-baseline justify-center gap-x-[0.28em]">
+              {HEADLINE_TOP_WORDS.map((word, idx) => (
+                <span
+                  key={word}
+                  className="inline-block overflow-hidden align-bottom py-[0.06em]"
+                >
+                  <motion.span
+                    className="inline-block"
+                    initial={
+                      prefersReducedMotion
+                        ? false
+                        : { y: "110%", opacity: 0 }
+                    }
+                    animate={{ y: "0%", opacity: 1 }}
+                    transition={{
+                      duration: 0.65,
+                      delay: 0.06 + idx * 0.075,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    {word}
+                  </motion.span>
+                </span>
+              ))}
+            </span>
+
+            <span className="mt-1.5 flex flex-wrap items-baseline justify-center gap-x-[0.26em]">
+              {/* Smoothly cycling italic focus word strictly in primary white text color */}
+              <span className="relative inline-flex justify-center overflow-hidden align-bottom py-[0.06em] min-w-[5.8ch]">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={FOCUS_WORDS[wordIndex]}
+                    className="inline-block italic font-medium text-white"
+                    initial={
+                      prefersReducedMotion
+                        ? false
+                        : { y: "105%", opacity: 0, filter: "blur(5px)" }
+                    }
+                    animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
+                    exit={
+                      prefersReducedMotion
+                        ? undefined
+                        : { y: "-105%", opacity: 0, filter: "blur(5px)" }
+                    }
+                    transition={{
+                      duration: 0.48,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    {FOCUS_WORDS[wordIndex]}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+
+              <span className="inline-block overflow-hidden align-bottom py-[0.06em]">
+                <motion.span
+                  className="inline-block"
+                  initial={
+                    prefersReducedMotion ? false : { y: "110%", opacity: 0 }
+                  }
+                  animate={{ y: "0%", opacity: 1 }}
+                  transition={{
+                    duration: 0.65,
+                    delay: 0.38,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  Excellence
+                </motion.span>
+              </span>
             </span>
           </h1>
 
-          {/* Subheading */}
-          <p className="text-base md:text-lg text-slate-100 mb-8 max-w-xl mx-auto animate-fade-in-up drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] font-medium leading-relaxed" style={{ animationDelay: "0.1s" }}>
-            Transform your academic dreams into reality with expert guidance. We help students secure admissions to top universities across USA, UK, Austria, Denmark, Canada, and Finland.
-          </p>
+          {/* Crisp Subheading */}
+          <motion.p
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            className="text-base md:text-lg text-white/80 max-w-2xl mx-auto mb-9 leading-relaxed font-normal"
+          >
+            International study admissions and verified 2027 Canada relocation
+            guidance for students and families across USA, UK, Canada, Austria,
+            Denmark, and Finland.
+          </motion.p>
 
           {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14 animate-fade-in-up" style={{ animationDelay: "0.2s" }}>
-            <Button 
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10"
+          >
+            <Button
               onClick={onOpenForm}
-              size="lg" 
-              className="bg-gradient-cta hover:shadow-custom-glow hover:scale-105 transition-all duration-300 font-heading font-bold text-base md:text-lg px-9 py-6 shadow-2xl border border-white/20"
+              size="lg"
+              className="bg-gradient-cta text-white hover:shadow-custom-glow hover:scale-[1.02] transition-all duration-300 font-heading font-semibold text-base px-8 py-6 rounded-xl"
             >
               Register Online
+              <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
-            <Button 
-              asChild 
-              size="lg" 
-              variant="outline" 
-              className="bg-slate-900/50 backdrop-blur-md border-2 border-white/60 text-white hover:bg-slate-800/80 hover:scale-105 transition-all duration-300 font-heading font-semibold text-base md:text-lg px-9 py-6 shadow-2xl"
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="bg-white/5 border border-white/30 text-white hover:bg-white/15 hover:text-white transition-all duration-300 font-heading font-semibold text-base px-8 py-6 rounded-xl"
             >
-              <a href="#destinations">
-                Explore Destinations
-              </a>
+              <a href="#canada-pathways">Explore Canada 2027</a>
             </Button>
-          </div>
+          </motion.div>
 
-          {/* Stats Cards with Frosted Glass Backdrop */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto animate-scale-in" style={{ animationDelay: "0.3s" }}>
-            <div className="bg-slate-900/60 backdrop-blur-lg rounded-2xl p-6 border-2 border-white/20 hover:border-secondary/70 transition-all duration-300 hover:scale-105 hover:shadow-custom-glow group">
-              <GraduationCap className="w-10 h-10 text-secondary mx-auto mb-3 group-hover:scale-110 transition-transform duration-300 drop-shadow-md" />
-              <div className="text-3xl font-heading font-bold text-white mb-1 drop-shadow-md">20+</div>
-              <div className="text-xs text-slate-200 font-medium">Partner Universities</div>
-            </div>
-            <div className="bg-slate-900/60 backdrop-blur-lg rounded-2xl p-6 border-2 border-white/20 hover:border-secondary/70 transition-all duration-300 hover:scale-105 hover:shadow-custom-glow group">
-              <Globe className="w-10 h-10 text-secondary mx-auto mb-3 group-hover:scale-110 transition-transform duration-300 drop-shadow-md" />
-              <div className="text-3xl font-heading font-bold text-white mb-1 drop-shadow-md">6</div>
-              <div className="text-xs text-slate-200 font-medium">Countries</div>
-            </div>
-            <div className="bg-slate-900/60 backdrop-blur-lg rounded-2xl p-6 border-2 border-white/20 hover:border-secondary/70 transition-all duration-300 hover:scale-105 hover:shadow-custom-glow group">
-              <Award className="w-10 h-10 text-secondary mx-auto mb-3 group-hover:scale-110 transition-transform duration-300 drop-shadow-md" />
-              <div className="text-3xl font-heading font-bold text-white mb-1 drop-shadow-md">100+</div>
-              <div className="text-xs text-slate-200 font-medium">Successful Placements</div>
-            </div>
-          </div>
+          {/* Clean Hairline Metric Strip */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.48 }}
+            className="inline-flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs md:text-sm text-white/75 mb-8 md:mb-10"
+          >
+            <span className="flex items-center gap-2">
+              <strong className="font-heading font-semibold text-white">20+</strong>
+              Partner Universities
+            </span>
+            <span className="h-1 w-1 rounded-full bg-[#E79E4B]" aria-hidden="true" />
+            <span className="flex items-center gap-2">
+              <strong className="font-heading font-semibold text-white">6</strong>
+              Destinations
+            </span>
+            <span className="h-1 w-1 rounded-full bg-[#E79E4B]" aria-hidden="true" />
+            <span className="flex items-center gap-2">
+              <strong className="font-heading font-semibold text-white">100+</strong>
+              Successful Placements
+            </span>
+          </motion.div>
+        </div>
+
+        {/* Dedicated Full-Width 3D Fanned Editorial Card Stage Beneath Hero Copy */}
+        <div className="w-full max-w-6xl mx-auto pt-2 md:pt-4">
+          <EditorialLayerStack />
         </div>
       </div>
     </section>

@@ -39,7 +39,7 @@ const Navbar = ({ onOpenForm }: NavbarProps) => {
               <Link
                 key={link.name}
                 to={link.href}
-                className="px-4 py-2 text-foreground font-medium hover:text-primary transition-colors duration-200 relative group"
+                className="px-2.5 lg:px-4 py-2 text-sm lg:text-base whitespace-nowrap text-foreground font-medium hover:text-primary transition-colors duration-200 relative group"
               >
                 {link.name}
                 <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-secondary group-hover:w-full transition-all duration-300" />
@@ -47,7 +47,7 @@ const Navbar = ({ onOpenForm }: NavbarProps) => {
             ))}
             <Button 
               onClick={onOpenForm}
-              className="ml-4 bg-gradient-cta hover:shadow-custom-glow transition-all duration-300 font-heading font-semibold"
+              className="ml-3 lg:ml-4 whitespace-nowrap bg-gradient-cta hover:shadow-custom-glow transition-all duration-300 font-heading font-semibold"
             >
               Register Now
             </Button>
