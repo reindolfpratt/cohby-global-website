@@ -164,7 +164,7 @@ const SelectInput = ({
     required={required}
     className="sf-select"
   >
-    <option value="">— Select —</option>
+    <option value="">Select</option>
     {options.map((o) => (
       <option key={o.value} value={o.value}>
         {o.label}

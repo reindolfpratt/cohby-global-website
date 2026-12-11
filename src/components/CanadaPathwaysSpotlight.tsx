@@ -49,7 +49,7 @@ const PATHWAYS: PathwayItem[] = [
     fundsSingle: "CAD 3,815 (~GHS 31,300)",
     fundsFamily: "CAD 7,090 (~GHS 58,100)",
     summary:
-      "The most accessible employer-driven route to permanent residence across Nova Scotia, New Brunswick, Prince Edward Island, and Newfoundland & Labrador—with no LMIA needed.",
+      "The most accessible employer-driven route to permanent residence across Nova Scotia, New Brunswick, Prince Edward Island, and Newfoundland & Labrador, with no LMIA needed.",
     fitFor:
       "Registered nurses, care workers, early childhood educators & teachers, construction, manufacturing, and skilled graduates with 1,560+ hours paid work in the last 5 years.",
     keyFact:
@@ -68,7 +68,7 @@ const PATHWAYS: PathwayItem[] = [
     fitFor:
       "Teachers & early childhood educators, Saskatchewan Health & Tech Talent, New Brunswick recruitment missions, Manitoba Skilled Worker Overseas (with close relative), and Ontario & Alberta trades.",
     keyFact:
-      "An Express Entry-aligned provincial nomination adds +600 CRS points—effectively guaranteeing an invitation.",
+      "An Express Entry-aligned provincial nomination adds +600 CRS points, effectively guaranteeing an invitation.",
   },
   {
     id: "education",
@@ -79,11 +79,11 @@ const PATHWAYS: PathwayItem[] = [
     fundsSingle: "CAD 15,263 (~GHS 125,200)",
     fundsFamily: "CAD 28,362 (~GHS 232,600)",
     summary:
-      "IRCC's dedicated Express Entry Education category invites qualified teachers, early childhood educators, special-needs instructors, and teacher assistants with overseas experience—no Canadian job offer required.",
+      "IRCC's dedicated Express Entry Education category invites qualified teachers, early childhood educators, special-needs instructors, and teacher assistants with overseas experience, with no Canadian job offer required.",
     fitFor:
       "Secondary teachers (NOC 41220), elementary & kindergarten teachers (41221), early childhood educators (42202), instructors of persons with disabilities (42203), and teacher assistants (43100) with 12+ months paid work in the last 3 years.",
     keyFact:
-      "You do not need a Canadian provincial teaching licence to enter Express Entry or receive a PR invitation—provincial teacher certification can be completed separately.",
+      "You do not need a Canadian provincial teaching licence to enter Express Entry or receive a PR invitation; provincial teacher certification can be completed separately.",
   },
   {
     id: "french-ee",
@@ -179,7 +179,7 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
                 Canada is shifting permanent residence seats toward rural towns,
                 Atlantic provinces, provincial nominees, teachers & educators, and
                 French speakers.
-                Explore every active route—and prepare your file in the right
+                Explore every active route, and prepare your file in the right
                 order.
               </p>
               <div className="flex flex-wrap items-center gap-3">
@@ -481,7 +481,7 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#EA7C01] flex-shrink-0" />
                 <span>
-                  Transparent guidance: employers pay LMIA and job-offer costs—it
+                  Transparent guidance: employers pay LMIA and job-offer costs; it
                   is illegal under Canadian law to charge a worker for a job
                   offer.
                 </span>

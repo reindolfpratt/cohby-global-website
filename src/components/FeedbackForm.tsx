@@ -272,7 +272,7 @@ export default function FeedbackForm({ onClose }: FeedbackFormProps) {
         {/* Step 0: Basic Details */}
         {step === 0 && (
           <div className="space-y-4 animate-fade-in">
-            <h3 className="text-lg font-heading font-bold text-foreground border-b pb-2">Section 1 — Basic Details</h3>
+            <h3 className="text-lg font-heading font-bold text-foreground border-b pb-2">Section 1: Basic Details</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">First Name *</label>
@@ -398,7 +398,7 @@ export default function FeedbackForm({ onClose }: FeedbackFormProps) {
         {/* Step 1: Ratings */}
         {step === 1 && (
           <div className="space-y-6 animate-fade-in">
-            <h3 className="text-lg font-heading font-bold text-foreground border-b pb-2">Section 2 — Ratings (1–5)</h3>
+            <h3 className="text-lg font-heading font-bold text-foreground border-b pb-2">Section 2: Ratings (1–5)</h3>
             
             {[
               { label: "Overall Satisfaction", key: "overall_satisfaction" as const },
@@ -431,7 +431,7 @@ export default function FeedbackForm({ onClose }: FeedbackFormProps) {
         {/* Step 2: Outcome */}
         {step === 2 && (
           <div className="space-y-4 animate-fade-in">
-            <h3 className="text-lg font-heading font-bold text-foreground border-b pb-2">Section 3 — Outcome</h3>
+            <h3 className="text-lg font-heading font-bold text-foreground border-b pb-2">Section 3: Outcome</h3>
             
             <div>
               <label className="block text-sm font-medium text-foreground mb-1">Application / Visa Outcome</label>
@@ -463,7 +463,7 @@ export default function FeedbackForm({ onClose }: FeedbackFormProps) {
         {/* Step 3: Open Feedback */}
         {step === 3 && (
           <div className="space-y-4 animate-fade-in">
-            <h3 className="text-lg font-heading font-bold text-foreground border-b pb-2">Section 4 — Open Feedback</h3>
+            <h3 className="text-lg font-heading font-bold text-foreground border-b pb-2">Section 4: Open Feedback</h3>
             
             <div>
               <label className="block text-sm font-medium text-foreground mb-1">What Went Well?</label>
@@ -504,7 +504,7 @@ export default function FeedbackForm({ onClose }: FeedbackFormProps) {
         {/* Step 4: Advocacy & Permissions */}
         {step === 4 && (
           <div className="space-y-4 animate-fade-in">
-            <h3 className="text-lg font-heading font-bold text-foreground border-b pb-2">Section 5 — Advocacy & Permissions</h3>
+            <h3 className="text-lg font-heading font-bold text-foreground border-b pb-2">Section 5: Advocacy & Permissions</h3>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>

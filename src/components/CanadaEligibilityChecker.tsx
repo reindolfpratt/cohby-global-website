@@ -55,7 +55,7 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
     nextStepEligible:
       "You meet the core 2027 RCIP baseline. Next steps: lock in your IELTS General or PTE Core score, verify credentials via WES, and prepare for early-2027 designated town job lists.",
     nextStepIneligible:
-      "You do not currently meet all core RCIP requirements, but every gap below is fixable—or you may already qualify under Atlantic Immigration or Study-to-PR.",
+      "You do not currently meet all core RCIP requirements, but every gap below is fixable, or you may already qualify under Atlantic Immigration or Study-to-PR.",
     alternatives: ["aip", "study-pr"],
     questions: [
       {
@@ -298,7 +298,7 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         criterion: "Atlantic Employer & Settlement",
         prompt:
           "Are you ready to live in NS, NB, PEI, or NL and secure a designated Atlantic employer offer?",
-        hint: "No LMIA is needed—only an offer from a provincially designated Atlantic employer and a free settlement plan.",
+        hint: "No LMIA is needed, only an offer from a provincially designated Atlantic employer and a free settlement plan.",
         options: [
           {
             value: "yes",
@@ -320,7 +320,7 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
     id: "pnp",
     title: "Provincial Nominee Programs (PNP)",
     shortTitle: "Provincial Nominees",
-    subtitle: "95,000 places/yr from 2027—the largest share of Canadian economic PR seats.",
+    subtitle: "95,000 places/yr from 2027, the largest share of Canadian economic PR seats.",
     nextStepEligible:
       "You align well with 2027 Provincial Nominee streams. Next steps: match your exact NOC code to Saskatchewan, New Brunswick, Manitoba, Ontario, or Alberta priority lists.",
     nextStepIneligible:
@@ -335,7 +335,7 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         options: [
           {
             value: "priority",
-            label: "Yes — Teaching / Education, Healthcare, Skilled Trades, Construction, or Tech",
+            label: "Yes: Teaching / Education, Healthcare, Skilled Trades, Construction, or Tech",
             passes: true,
           },
           {
@@ -436,7 +436,7 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
           },
           {
             value: "none",
-            label: "None — I am not open to provincial recruitment or smaller provinces",
+            label: "None, I am not open to provincial recruitment or smaller provinces",
             passes: false,
             gapNote: "Winning a provincial nomination from abroad requires targeting a specific province's recruitment stream, family tie, or employer.",
           },
@@ -450,18 +450,18 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
     title: "Teachers & Educators (Express Entry Education Draws)",
     shortTitle: "Teachers & Educators",
     subtitle:
-      "IRCC Express Entry Education category—no Canadian job offer or Canadian teaching licence needed to receive an invitation.",
+      "IRCC Express Entry Education category, with no Canadian job offer or Canadian teaching licence needed to receive an invitation.",
     nextStepEligible:
       "You meet the 2026–2027 IRCC Education Category baseline. Next steps: lock in IELTS General / PTE Core at CLB 7+, complete your WES ECA, and get NOC-aligned reference letters from your school.",
     nextStepIneligible:
-      "You have one or more gaps for federal Express Entry Education draws right now—check the notes below or test PNP, RCIP, or Study-to-PR.",
+      "You have one or more gaps for federal Express Entry Education draws right now. Check the notes below or test PNP, RCIP, or Study-to-PR.",
     alternatives: ["pnp", "rcip"],
     questions: [
       {
         id: "teaching_noc",
         criterion: "Eligible Education NOC Role",
         prompt: "Which IRCC-eligible teaching or education role matches your job duties?",
-        hint: "IRCC matches your actual daily duties—not just your job title—against the 5 official NOC 2021 Education occupations.",
+        hint: "IRCC matches your actual daily duties, not just your job title, against the 5 official NOC 2021 Education occupations.",
         options: [
           {
             value: "k12_teacher",
@@ -486,7 +486,7 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         criterion: "12 Months Experience (Past 3 Years)",
         prompt:
           "Have you completed at least 12 months of full-time (or equal part-time) paid work in that single teaching role within the past 3 years?",
-        hint: "IRCC raised the Education category threshold to 12 months in 2026. Experience can be in Ghana or abroad—no Canadian experience required.",
+        hint: "IRCC raised the Education category threshold to 12 months in 2026. Experience can be in Ghana or abroad, with no Canadian experience required.",
         options: [
           {
             value: "yes_12m",
@@ -506,7 +506,7 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         criterion: "Language Benchmark (CLB 7+)",
         prompt:
           "Can you achieve at least CLB 7 in English (IELTS General 6.0+ each band / PTE Core) or French?",
-        hint: "Federal Skilled Worker Express Entry requires CLB 7 minimum across speaking, listening, reading, and writing—CLB 9+ boosts CRS points significantly.",
+        hint: "Federal Skilled Worker Express Entry requires CLB 7 minimum across speaking, listening, reading, and writing, and CLB 9+ boosts CRS points significantly.",
         options: [
           {
             value: "has_clb7",
@@ -531,7 +531,7 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         criterion: "Education Credential (WES / ECA)",
         prompt:
           "Do you hold a Bachelor of Education, Bachelor's degree, HND, Diploma in Education, or higher for ECA verification?",
-        hint: "You do not need a Canadian provincial teaching licence to enter Express Entry—only a WES/ECA verification of your transcripts.",
+        hint: "You do not need a Canadian provincial teaching licence to enter Express Entry, only a WES/ECA verification of your transcripts.",
         options: [
           {
             value: "masters_plus",
@@ -578,7 +578,7 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
     id: "french-ee",
     title: "French & Express Entry Category Draws",
     shortTitle: "French & Express Entry",
-    subtitle: "12% French PR target outside Quebec—no Canadian job offer required.",
+    subtitle: "12% French PR target outside Quebec, with no Canadian job offer required.",
     nextStepEligible:
       "You are strongly positioned for French Category Draws or the Francophone Community Pilot. Next steps: schedule TEF/TCF Canada at Alliance Française Accra or Kumasi and start WES.",
     nextStepIneligible:
@@ -783,14 +783,14 @@ const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
           },
           {
             value: "planning",
-            label: "Partially funded — planning savings, scholarships, or loan options",
+            label: "Partially funded, planning savings, scholarships, or loan options",
             passes: true,
           },
           {
             value: "no_funds",
             label: "No tuition or living-expense funding available at all",
             passes: false,
-            gapNote: "IRCC study permits require verifiable proof of first-year tuition and living funds—worker routes like AIP require far less upfront cash.",
+            gapNote: "IRCC study permits require verifiable proof of first-year tuition and living funds, while worker routes like AIP require far less upfront cash.",
           },
         ],
       },

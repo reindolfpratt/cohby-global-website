@@ -12,7 +12,7 @@ const FormDialog = ({ open, onOpenChange }: FormDialogProps) => {
       <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto p-0">
         <DialogHeader className="px-6 pt-6 pb-4 bg-gradient-to-r from-primary to-secondary sticky top-0 z-10">
           <DialogTitle className="text-2xl font-heading font-bold text-white">
-            Study Abroad — Application Form
+            Study Abroad Application Form
           </DialogTitle>
         </DialogHeader>
         <div className="px-6 pb-8 pt-2">

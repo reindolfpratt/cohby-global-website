@@ -183,7 +183,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Featured Programs — Clean Full-Width Editorial Kinetic Rows */}
+      {/* Featured Programs: Clean Full-Width Editorial Kinetic Rows */}
       <section id="courses" className="py-20 md:py-28 bg-background">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
@@ -310,7 +310,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* CTA Section — Dark Blue Palette Matching Hero */}
+      {/* CTA Section: Dark Blue Palette Matching Hero */}
       <section className="py-20 md:py-24 bg-gradient-to-b from-[#1E3A5F] via-[#102A4C] to-[#0B1E36] relative overflow-hidden">
         <div
           className="pointer-events-none absolute inset-0 overflow-hidden"
