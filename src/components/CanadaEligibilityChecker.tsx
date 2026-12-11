@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import {
   PATHWAY_CHECKERS,
   PATHWAY_ORDER,
+  buildCustomerChecklist,
   buildInternalRequirements,
   evaluateAnswers,
   type PathwayCheckerConfig,
@@ -116,7 +117,12 @@ const CanadaEligibilityChecker = ({
     const emailName = email.split("@")[0]?.replace(/[^a-zA-Z0-9._-]/g, " ").trim() || "Applicant";
 
     const qaSummary = rows
-      .map((r) => `${r.criterion}: ${r.answer} [${r.status === "gap" ? "GAP" : "OK"}]`)
+      .map(
+        (r) =>
+          `${r.technicalCriterion}: ${r.answer} [${
+            r.status === "gap" ? "BLOCKER" : r.status === "action" ? "ACTION NEEDED" : "MET"
+          }]`
+      )
       .join(" | ");
 
     appendField("first_name", "Canada 2027");
@@ -126,10 +132,10 @@ const CanadaEligibilityChecker = ({
     appendField("company", "Canada 2027 Eligibility Check");
     appendField("lead_source", "Canada 2027 Eligibility Checker");
     appendField("00NSj000002uvld", "Canada");
-    appendField("00NSj000002uvor", targetConfig.title);
+    appendField("00NSj000002uvor", targetConfig.internalTitle);
     appendField(
       "00NSj000002uvyXMAQ",
-      `[Eligibility: ${isEligibleResult ? "ELIGIBLE" : "NOT ELIGIBLE"} (${rows.length - gapCount}/${rows.length}) | Follow-ups: ${followUpCount}] Pathway: ${targetConfig.title}. ${qaSummary}`
+      `[Eligibility: ${isEligibleResult ? "ELIGIBLE" : "NOT ELIGIBLE"} (${rows.length - gapCount}/${rows.length}) | Action Items: ${followUpCount}] Pathway: ${targetConfig.internalTitle}. ${qaSummary}`
     );
     appendMultiline(
       SF_INTERNAL_REQUIREMENTS_FIELD,
@@ -192,13 +198,7 @@ const CanadaEligibilityChecker = ({
   const gapRows = evaluationRows.filter((r) => r.status === "gap");
   const totalCount = config.questions.length;
   const isEligible = gapRows.length === 0;
-  const requirements = Array.from(
-    new Set(
-      evaluationRows
-        .map((r) => r.requirement)
-        .filter((req): req is string => Boolean(req))
-    )
-  );
+  const requirements = buildCustomerChecklist(evaluationRows);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -471,16 +471,15 @@ const CanadaEligibilityChecker = ({
                 </div>
               </div>
 
-              {/* Eligible: personal requirements checklist */}
+              {/* Eligible: concise plain-English next-steps summary */}
               {isEligible && requirements.length > 0 && (
                 <div className="space-y-3">
                   <div>
                     <h4 className="font-heading font-bold text-base text-foreground">
-                      What your application will need
+                      What you will need next
                     </h4>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Based on your answers. Cohby Global prepares and checks
-                      every item with you, so nothing is missed.
+                      Our team checks and prepares every item with you step by step.
                     </p>
                   </div>
                   <ul className="border-t border-border">
