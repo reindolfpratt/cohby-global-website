@@ -140,10 +140,9 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
           {/* Editorial Top Header (Asymmetric 12-Col Split) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pb-12 border-b border-border">
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary/10 border border-secondary/40 text-secondary-dark font-heading font-semibold text-xs tracking-wide mb-5">
-                <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
-                Featured Package · Updated December 2026
-              </div>
+              <p className="text-secondary-dark font-heading font-semibold text-xs uppercase tracking-[0.16em] mb-4">
+                Featured Package | Updated December 2026
+              </p>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-foreground tracking-tight leading-[1.12]">
                 Moving to Canada from Ghana:{" "}
                 <span className="text-primary">2027 Pathways</span>

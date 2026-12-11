@@ -189,9 +189,9 @@ const Index = () => {
           <div className="max-w-6xl mx-auto">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
               <div>
-                <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-secondary/10 border border-secondary/40 text-secondary-dark font-heading font-semibold text-xs tracking-wide mb-4">
+                <p className="text-xs font-heading font-semibold uppercase tracking-widest text-secondary-dark mb-3">
                   Most Popular
-                </span>
+                </p>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-foreground tracking-tight">
                   Featured <span className="text-secondary">Programs</span>
                 </h2>
@@ -310,15 +310,21 @@ const Index = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 md:py-24 bg-gradient-hero relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDE4YzMuMzEzIDAgNiAyLjY4NyA2IDZzLTIuNjg3IDYtNiA2LTYtMi42ODctNi02IDIuNjg3LTYgNi02eiIvPjwvZz48L2c+PC9zdmc+')] opacity-30" />
+      {/* CTA Section — Dark Blue Palette Matching Hero */}
+      <section className="py-20 md:py-24 bg-gradient-to-b from-[#1E3A5F] via-[#102A4C] to-[#0B1E36] relative overflow-hidden">
+        <div
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+          aria-hidden="true"
+        >
+          <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[320px] rounded-full bg-[#2B618C]/25 blur-[120px]" />
+          <div className="absolute bottom-0 right-1/4 w-[420px] h-[220px] rounded-full bg-[#E79E4B]/10 blur-[110px]" />
+        </div>
         <div className="container mx-auto px-4 text-center relative z-10">
           <div className="max-w-3xl mx-auto">
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-primary-foreground tracking-tight mb-5">
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-white tracking-tight mb-5">
               Ready to Start Your Journey?
             </h2>
-            <p className="text-lg md:text-xl text-primary-foreground/90 mb-10 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-lg md:text-xl text-white/80 mb-10 max-w-2xl mx-auto leading-relaxed">
               Whether you are applying for the 2026–2027 study intake or mapping
               your 2027 Canada pathway from Ghana, our advisors are ready to
               guide your next step.
@@ -336,7 +342,7 @@ const Index = () => {
                 asChild
                 size="lg"
                 variant="outline"
-                className="bg-primary-foreground/10 backdrop-blur-sm border-primary-foreground/35 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground font-heading font-semibold text-base md:text-lg px-9 py-6 rounded-xl"
+                className="bg-white/5 border border-white/30 text-white hover:bg-white/15 hover:text-white font-heading font-semibold text-base md:text-lg px-9 py-6 rounded-xl"
               >
                 <Link to="/contact-us">Contact Us</Link>
               </Button>

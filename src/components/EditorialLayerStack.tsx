@@ -12,142 +12,124 @@ import canadaPathwayLayer from "@/assets/layers/canada-pathway.png";
 import globalAdmissionsLayer from "@/assets/layers/global-admissions.png";
 import documentReadinessLayer from "@/assets/layers/document-readiness.png";
 
-interface StackCardData {
+interface OrbitDiscData {
   id: string;
   theme: "dark" | "light";
-  badge: string;
+  eyebrow: string;
   title: string;
-  stripTitle: string;
-  stripLines: [string, string, string];
-  summary: string;
   metricValue: string;
-  metricLabel: string;
-  layerImage?: string;
-  layerAlt?: string;
-  editorialPhotos?: {
-    primary: string;
-    secondary: string;
-    primaryAlt: string;
-    secondaryAlt: string;
-  };
+  metricSub: string;
+  detail: string;
+  layerImage: string;
+  layerAlt: string;
 }
 
-const STACK_CARDS: StackCardData[] = [
+const CANADA_OPPORTUNITIES: OrbitDiscData[] = [
   {
-    id: "canada-2027",
+    id: "rcip-2027",
     theme: "dark",
-    badge: "Canada 2027",
-    title: "Rural & Atlantic Pathways",
-    stripTitle: "Canada 2027",
-    stripLines: ["14 RCIP Towns", "6,000 AIP Seats", "95,000 PNP Places"],
-    summary:
-      "RCIP becomes permanent Jan 1, 2027 and Atlantic places rise 50%—guided from Ghana with verified settlement-fund and employer strategy.",
-    metricValue: "CAD 3,815",
-    metricLabel: "Lowest single settlement fund (AIP)",
+    eyebrow: "PERMANENT JAN 2027",
+    title: "Rural Community Immigration",
+    metricValue: "5,500 Places",
+    metricSub: "14 Designated Rural Towns",
+    detail: "CLB 4–5 language | CAD 10,507 single fund",
     layerImage: canadaPathwayLayer,
     layerAlt: "3D architectural globe and compass pathway sculpture",
   },
   {
-    id: "global-admissions",
+    id: "aip-2027",
     theme: "light",
-    badge: "Admissions",
-    title: "Global Partner Universities",
-    stripTitle: "Global Campuses",
-    stripLines: ["20+ Universities", "6 Destinations", "Tailored Matching"],
-    summary:
-      "Direct study-abroad admissions across USA, UK, Canada, Austria, Denmark, and Finland aligned with long-term career pathways.",
-    metricValue: "20+",
-    metricLabel: "Partner institutions worldwide",
+    eyebrow: "LOWEST SETTLEMENT FUNDS",
+    title: "Atlantic Immigration",
+    metricValue: "6,000 Seats / Yr",
+    metricSub: "Up 50% | No LMIA Needed",
+    detail: "CAD 3,815 single fund (~GHS 31,300)",
     layerImage: globalAdmissionsLayer,
-    layerAlt: "3D architectural university colonnade arches sculpture",
+    layerAlt: "3D architectural colonnade arches sculpture",
   },
   {
-    id: "document-readiness",
+    id: "pnp-2027",
     theme: "dark",
-    badge: "Readiness",
-    title: "Credentials & Test Strategy",
-    stripTitle: "File Readiness",
-    stripLines: ["WES Assessment", "IELTS & PTE Core", "TEF / TCF French"],
-    summary:
-      "University transcript verification, name-consistency audits, NOC matching, and English or French score targets before you apply.",
-    metricValue: "CLB 5–7",
-    metricLabel: "Target language benchmarks",
+    eyebrow: "LARGEST ALLOCATION",
+    title: "Provincial Nominees",
+    metricValue: "95,000 Places",
+    metricSub: "+600 Express Entry CRS",
+    detail: "Healthcare, skilled trades, education & tech",
     layerImage: documentReadinessLayer,
-    layerAlt: "3D translucent credential folios and academic mortarboard sculpture",
+    layerAlt: "3D translucent credential folios sculpture",
   },
   {
-    id: "student-placements",
+    id: "french-ee-2027",
     theme: "light",
-    badge: "Placements",
-    title: "End-to-End Student Arrivals",
-    stripTitle: "100+ Arrivals",
-    stripLines: ["2026–2027 Intake", "Study-to-PR", "Family Guidance"],
-    summary:
-      "Over 100 successful student placements supported from course selection and statements of purpose through pre-departure readiness.",
-    metricValue: "100+",
-    metricLabel: "Successful student placements",
-    editorialPhotos: {
-      primary:
-        "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=720&q=80",
-      secondary:
-        "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&q=80",
-      primaryAlt: "Moraine Lake in Canada",
-      secondaryAlt: "London skyline in the United Kingdom",
-    },
+    eyebrow: "NO JOB OFFER REQUIRED",
+    title: "French Category Draws",
+    metricValue: "12% Target",
+    metricSub: "Outside Quebec | ~400 CRS",
+    detail: "NCLC 5–7 via TEF or TCF Accra & Kumasi",
+    layerImage: canadaPathwayLayer,
+    layerAlt: "3D architectural globe and compass pathway sculpture",
+  },
+  {
+    id: "study-pr-2027",
+    theme: "dark",
+    eyebrow: "2026–2027 INTAKE",
+    title: "Study-to-PR Pathways",
+    metricValue: "20+ Universities",
+    metricSub: "Smaller Provinces Focus",
+    detail: "Master's & degrees aligned to provincial PR",
+    layerImage: globalAdmissionsLayer,
+    layerAlt: "3D architectural university colonnade sculpture",
   },
 ];
 
-const AUTO_ADVANCE_MS = 5200;
-
-type OrbitRole = "front" | "right" | "back" | "left";
-
-const getOrbitRole = (index: number, activeIndex: number, count: number): OrbitRole => {
-  const diff = (index - activeIndex + count) % count;
-  if (diff === 0) return "front";
-  if (diff === 1) return "right";
-  if (diff === count - 1) return "left";
-  return "back";
-};
+const AUTO_ADVANCE_MS = 3800;
 
 const EditorialLayerStack = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const swipeStartX = useRef<number | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [isPaused, setIsPaused] = useState(false);
-  const [stageReady, setStageReady] = useState(Boolean(prefersReducedMotion));
+  const [step, setStep] = useState(0);
+  const [isLocked, setIsLocked] = useState(false);
   const [stageWidth, setStageWidth] = useState(1120);
 
-  const count = STACK_CARDS.length;
+  const count = CANADA_OPPORTUNITIES.length;
+  const activeIndex = ((step % count) + count) % count;
 
   const goNext = useCallback(() => {
-    setActiveIndex((prev) => (prev + 1) % count);
-  }, [count]);
+    setStep((prev) => prev + 1);
+  }, []);
 
   const goPrev = useCallback(() => {
-    setActiveIndex((prev) => (prev - 1 + count) % count);
-  }, [count]);
+    setStep((prev) => prev - 1);
+  }, []);
 
-  // Brief settle on mount before opening the circular orbital stage
+  // Revolve automatically on their own; pause ONLY when user explicitly clicked a circle
   useEffect(() => {
-    if (prefersReducedMotion) {
-      setStageReady(true);
-      return;
-    }
-    const timer = window.setTimeout(() => setStageReady(true), 360);
-    return () => window.clearTimeout(timer);
-  }, [prefersReducedMotion]);
+    if (prefersReducedMotion || isLocked) return;
+    const timer = window.setInterval(() => {
+      setStep((prev) => prev + 1);
+    }, AUTO_ADVANCE_MS);
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion, isLocked, step]);
 
-  // Netflix-style revolving auto-advance (pauses on hover, focus, or reduced motion)
+  // Clicking outside the carousel releases the click-lock so circles move again
   useEffect(() => {
-    if (prefersReducedMotion || isPaused || !stageReady) return;
-    const interval = window.setInterval(goNext, AUTO_ADVANCE_MS);
-    return () => window.clearInterval(interval);
-  }, [prefersReducedMotion, isPaused, stageReady, goNext, activeIndex]);
+    if (!isLocked) return;
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setIsLocked(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [isLocked]);
 
-  // Responsive stage measurements via ResizeObserver
+  // Responsive geometry via ResizeObserver
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -183,7 +165,7 @@ const EditorialLayerStack = () => {
   const pointerNormY = useMotionValue(0);
 
   const pointerRotateY = useSpring(
-    useTransform(pointerNormX, [-0.5, 0.5], [-8, 8]),
+    useTransform(pointerNormX, [-0.5, 0.5], [-7, 7]),
     { stiffness: 140, damping: 22 }
   );
   const pointerRotateX = useSpring(
@@ -223,64 +205,91 @@ const EditorialLayerStack = () => {
     pointerNormX.set(0);
     pointerNormY.set(0);
     swipeStartX.current = null;
-    setHoveredId(null);
-    setIsPaused(false);
+  };
+
+  const handleDiscClick = (idx: number) => {
+    if (idx === activeIndex) {
+      setIsLocked((prev) => !prev);
+      return;
+    }
+
+    let diff = (idx - activeIndex + count) % count;
+    if (diff > count / 2) diff -= count;
+    setStep((prev) => prev + diff);
+    setIsLocked(true);
   };
 
   const isCompact = stageWidth < 680;
-  const cardW = isCompact
-    ? Math.max(270, Math.min(350, stageWidth - 32))
-    : Math.max(400, Math.min(540, stageWidth * 0.48));
-  const cardH = isCompact ? 345 : 376;
+  const diameter = isCompact
+    ? Math.max(264, Math.min(312, Math.round(stageWidth - 40)))
+    : Math.max(324, Math.min(392, Math.round(stageWidth * 0.35)));
 
-  // Circular horizontal orbit radius bounded strictly inside stageWidth so side cards never clip
-  const sideScale = isCompact ? 0.76 : 0.8;
-  const maxSafeRadius = Math.max(
-    isCompact ? 68 : 160,
-    stageWidth / 2 - (cardW * sideScale) / 2 - (isCompact ? 8 : 20)
+  const maxSafeRadiusX = Math.max(
+    isCompact ? 90 : 180,
+    stageWidth / 2 - diameter * 0.42 - (isCompact ? 8 : 20)
   );
-  const orbitRadiusX = Math.min(cardW * (isCompact ? 0.44 : 0.7), maxSafeRadius);
-
-  // Exposed wing width on side cards so text aligns cleanly into the visible arc
-  const exposedWingWidth = Math.max(
-    118,
-    Math.min(188, Math.round(orbitRadiusX * 0.58))
+  const orbitRadiusX = Math.min(
+    diameter * (isCompact ? 0.56 : 0.98),
+    maxSafeRadiusX
   );
+  const orbitRadiusZ = isCompact ? 150 : 230;
+  const stageHeight = diameter + (isCompact ? 54 : 80);
 
-  const stageHeight = isCompact ? cardH + 56 : cardH + 84;
+  const ringRadius = diameter / 2 - 2;
+  const ringCircumference = 2 * Math.PI * ringRadius;
 
   return (
-    <div
-      className="relative w-full mx-auto select-none"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={handlePointerLeave}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
-    >
+    <div ref={containerRef} className="relative w-full mx-auto select-none">
       <div
         ref={stageRef}
         onPointerMove={handlePointerMove}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerLeave}
         className="relative w-full mx-auto"
         style={{
           perspective: "1800px",
           height: `${stageHeight}px`,
         }}
       >
-        {/* Subtle elliptical orbital ring grounded in brand palette */}
+        {/* Subtle circular orbital floor halo */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 bottom-4 -translate-x-1/2 rounded-full border border-white/10"
+          className="pointer-events-none absolute left-1/2 bottom-3 -translate-x-1/2 rounded-full border border-white/10"
           style={{
-            width: `${Math.min(stageWidth - 24, orbitRadiusX * 2 + cardW * 0.72)}px`,
-            height: isCompact ? "68px" : "96px",
+            width: `${Math.min(stageWidth - 16, orbitRadiusX * 2 + diameter * 0.65)}px`,
+            height: isCompact ? "64px" : "88px",
             background:
               "radial-gradient(ellipse at center, rgba(43,97,140,0.22) 0%, rgba(11,30,54,0) 72%)",
           }}
         />
 
-        {/* Scroll + Pointer 3D Pivot Layer */}
+        {/* Side orbital arrows (zero dots, zero oval pills) */}
+        <button
+          type="button"
+          onClick={() => {
+            setIsLocked(false);
+            goPrev();
+          }}
+          aria-label="Previous Canada 2027 opportunity"
+          className="hidden sm:flex absolute left-1 md:left-3 top-1/2 -translate-y-1/2 z-40 h-11 w-11 rounded-full border border-white/20 bg-[#0B1E36]/70 text-white/85 hover:text-white hover:border-[#E79E4B]/70 hover:bg-[#102A4C] transition-colors items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B]"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsLocked(false);
+            goNext();
+          }}
+          aria-label="Next Canada 2027 opportunity"
+          className="hidden sm:flex absolute right-1 md:right-3 top-1/2 -translate-y-1/2 z-40 h-11 w-11 rounded-full border border-white/20 bg-[#0B1E36]/70 text-white/85 hover:text-white hover:border-[#E79E4B]/70 hover:bg-[#102A4C] transition-colors items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B]"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+
+        {/* Scroll + Pointer 3D Orbit Plane */}
         <motion.div
           className="relative w-full h-full flex items-center justify-center pointer-events-none"
           style={{
@@ -290,93 +299,49 @@ const EditorialLayerStack = () => {
             scale: prefersReducedMotion ? 1 : scrollScale,
           }}
         >
-          {STACK_CARDS.map((card, idx) => {
-            const role = getOrbitRole(idx, activeIndex, count);
-            const isFront = role === "front";
-            const isLeft = role === "left";
-            const isRight = role === "right";
-            const isBack = role === "back";
-            const isHovered = hoveredId === card.id;
-            const isDark = card.theme === "dark";
+          {CANADA_OPPORTUNITIES.map((item, idx) => {
+            let relativeSlot = (idx - activeIndex + count) % count;
+            if (relativeSlot > count / 2) relativeSlot -= count;
 
-            let targetX = 0;
-            let targetY = 0;
-            let targetZ = 140;
-            let targetRotateY = 0;
-            let targetScale = 1;
-            let targetOpacity = 1;
-            let zIndex = 30;
+            const angle = (relativeSlot / count) * Math.PI * 2;
+            const depthNorm = (Math.cos(angle) + 1) / 2;
+            const isFront = relativeSlot === 0;
+            const isBackArc = Math.cos(angle) < -0.2;
+            const isDark = item.theme === "dark";
 
-            if (!stageReady) {
-              targetX = 0;
-              targetY = 0;
-              targetZ = isFront ? 120 : 20;
-              targetRotateY = 0;
-              targetScale = isFront ? 0.96 : 0.84;
-              targetOpacity = isFront ? 1 : 0;
-              zIndex = isFront ? 30 : 10;
-            } else if (isFront) {
-              targetX = 0;
-              targetY = isHovered ? -6 : 0;
-              targetZ = isHovered ? 165 : 140;
-              targetRotateY = 0;
-              targetScale = 1;
-              targetOpacity = 1;
-              zIndex = 30;
-            } else if (isRight) {
-              targetX = orbitRadiusX + (isHovered ? 8 : 0);
-              targetY = isHovered ? 4 : 14;
-              targetZ = isHovered ? -40 : -90;
-              targetRotateY = isCompact ? -22 : -30;
-              targetScale = isHovered ? sideScale + 0.03 : sideScale;
-              targetOpacity = isCompact ? 0.42 : isHovered ? 0.92 : 0.74;
-              zIndex = 20;
-            } else if (isLeft) {
-              targetX = -orbitRadiusX - (isHovered ? 8 : 0);
-              targetY = isHovered ? 4 : 14;
-              targetZ = isHovered ? -40 : -90;
-              targetRotateY = isCompact ? 22 : 30;
-              targetScale = isHovered ? sideScale + 0.03 : sideScale;
-              targetOpacity = isCompact ? 0.42 : isHovered ? 0.92 : 0.74;
-              zIndex = 20;
-            } else {
-              // Back of the circular orbit
-              targetX = 0;
-              targetY = -20;
-              targetZ = -260;
-              targetRotateY = 0;
-              targetScale = 0.62;
-              targetOpacity = isCompact ? 0 : 0.24;
-              zIndex = 10;
-            }
+            const targetX = Math.sin(angle) * orbitRadiusX;
+            const targetZ = Math.cos(angle) * orbitRadiusZ;
+            const targetY = (1 - depthNorm) * (isCompact ? 16 : 22);
+            const targetRotateY = -Math.sin(angle) * (isCompact ? 20 : 28);
+            const targetScale = isFront
+              ? 1
+              : (isCompact ? 0.58 : 0.64) + depthNorm * 0.26;
+            const targetOpacity = isFront
+              ? 1
+              : isCompact
+              ? isBackArc
+                ? 0
+                : 0.42
+              : isBackArc
+              ? 0.24
+              : 0.78;
+            const zIndex = isFront ? 35 : Math.round(depthNorm * 28) + 2;
 
             return (
               <motion.button
-                key={card.id}
+                key={item.id}
                 type="button"
-                tabIndex={isBack ? -1 : 0}
-                onClick={() => {
-                  if (!isBack) setActiveIndex(idx);
-                }}
-                onMouseEnter={() => {
-                  if (!isBack) setHoveredId(card.id);
-                }}
-                onMouseLeave={() =>
-                  setHoveredId((prev) => (prev === card.id ? null : prev))
-                }
-                aria-label={`${card.badge}: ${card.title}`}
-                aria-pressed={isFront}
-                aria-hidden={isBack}
-                className={`absolute rounded-2xl text-left overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B] ${
-                  isBack ? "pointer-events-none" : "pointer-events-auto cursor-pointer"
-                } ${
+                onClick={() => handleDiscClick(idx)}
+                aria-label={`${item.title}: ${item.metricValue}`}
+                aria-pressed={isFront && isLocked}
+                className={`pointer-events-auto absolute rounded-full overflow-hidden cursor-pointer flex flex-col items-center justify-center text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B] ${
                   isDark
-                    ? "bg-[#0B1E36] text-white border border-white/15 shadow-[0_28px_68px_rgba(6,16,30,0.58)]"
-                    : "bg-[#FFFFFF] text-[#18364E] border border-[#E2E8F0] shadow-[0_28px_68px_rgba(11,30,54,0.34)]"
+                    ? "bg-[#0B1E36] text-white border border-white/15 shadow-[0_28px_68px_rgba(4,12,24,0.62)]"
+                    : "bg-[#FFFFFF] text-[#18364E] border border-[#E2E8F0] shadow-[0_28px_68px_rgba(11,30,54,0.36)]"
                 }`}
                 style={{
-                  width: `${cardW}px`,
-                  height: `${cardH}px`,
+                  width: `${diameter}px`,
+                  height: `${diameter}px`,
                   zIndex,
                   transformStyle: "preserve-3d",
                   backfaceVisibility: "hidden",
@@ -395,304 +360,131 @@ const EditorialLayerStack = () => {
                     ? { duration: 0 }
                     : {
                         type: "spring",
-                        stiffness: 155,
-                        damping: 24,
-                        mass: 0.95,
+                        stiffness: 115,
+                        damping: 22,
+                        mass: 1,
                       }
                 }
               >
-                {/* Top editorial hairline */}
+                {/* Concentric editorial hairline ring inside the circle */}
                 <div
-                  className={`absolute top-0 inset-x-0 h-[1px] ${
-                    isDark ? "bg-white/20" : "bg-[#2B618C]/20"
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-3.5 rounded-full border ${
+                    isDark ? "border-white/10" : "border-[#2B618C]/15"
                   }`}
                 />
 
-                {isFront ? (
-                  /* CENTER SPOTLIGHT CARD */
-                  <div className="relative h-full w-full p-6 md:p-7 flex flex-col justify-between">
-                    {/* Header row: badge + circular orbit indicator */}
-                    <div className="flex items-center justify-between gap-3 relative z-10">
-                      <span
-                        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-heading font-semibold tracking-wide border ${
-                          isDark
-                            ? "border-[#E79E4B]/55 text-[#EDB678] bg-[#102A4C]"
-                            : "border-[#2B618C]/25 text-[#2B618C] bg-[#F1F5F9]"
-                        }`}
-                      >
-                        {card.badge}
-                      </span>
-
-                      <div className="flex items-center gap-1.5" aria-hidden="true">
-                        {STACK_CARDS.map((dotCard, dotIdx) => (
-                          <span
-                            key={dotCard.id}
-                            className={`h-1.5 rounded-full transition-all duration-300 ${
-                              dotIdx === idx
-                                ? isDark
-                                  ? "w-5 bg-[#E79E4B]"
-                                  : "w-5 bg-[#2B618C]"
-                                : isDark
-                                ? "w-1.5 bg-white/25"
-                                : "w-1.5 bg-[#18364E]/20"
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Middle copy + floating 3D visual layer */}
-                    <div className="grid grid-cols-12 items-center gap-4 my-auto relative z-10">
-                      <div className="col-span-7 flex flex-col justify-center pr-1">
-                        <h3
-                          className={`font-heading font-bold text-xl md:text-2xl leading-snug mb-2.5 ${
-                            isDark ? "text-white" : "text-[#18364E]"
-                          }`}
-                        >
-                          {card.title}
-                        </h3>
-                        <p
-                          className={`text-xs md:text-sm leading-relaxed ${
-                            isDark ? "text-white/75" : "text-[#668299]"
-                          }`}
-                        >
-                          {card.summary}
-                        </p>
-                      </div>
-
-                      <div className="col-span-5 flex items-center justify-center">
-                        {card.layerImage ? (
-                          <motion.img
-                            src={card.layerImage}
-                            alt={card.layerAlt || card.title}
-                            className="w-full max-w-[180px] max-h-[180px] object-contain drop-shadow-[0_16px_26px_rgba(11,30,54,0.3)]"
-                            animate={
-                              prefersReducedMotion ? undefined : { y: [0, -6, 0] }
-                            }
-                            transition={{
-                              duration: 5.5,
-                              repeat: Infinity,
-                              ease: "easeInOut",
-                            }}
-                          />
-                        ) : card.editorialPhotos ? (
-                          <div className="relative w-full h-[168px]">
-                            <img
-                              src={card.editorialPhotos.primary}
-                              alt={card.editorialPhotos.primaryAlt}
-                              className="w-[82%] h-[126px] object-cover rounded-xl border border-[#E2E8F0] shadow-md absolute top-0 left-0"
-                            />
-                            <img
-                              src={card.editorialPhotos.secondary}
-                              alt={card.editorialPhotos.secondaryAlt}
-                              className="w-[62%] h-[88px] object-cover rounded-lg border-2 border-white shadow-lg absolute bottom-0 right-0"
-                            />
-                          </div>
-                        ) : null}
-                      </div>
-                    </div>
-
-                    {/* Footer metric & highlights */}
-                    <div
-                      className={`pt-4 border-t flex items-baseline justify-between gap-4 relative z-10 ${
-                        isDark ? "border-white/15" : "border-[#E2E8F0]"
-                      }`}
-                    >
-                      <div>
-                        <div
-                          className={`font-heading font-bold text-xl md:text-2xl tracking-tight ${
-                            isDark ? "text-[#E79E4B]" : "text-[#2B618C]"
-                          }`}
-                        >
-                          {card.metricValue}
-                        </div>
-                        <div
-                          className={`text-xs ${
-                            isDark ? "text-white/65" : "text-[#668299]"
-                          }`}
-                        >
-                          {card.metricLabel}
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap justify-end gap-1.5 max-w-[56%]">
-                        {card.stripLines.slice(0, 2).map((item) => (
-                          <span
-                            key={item}
-                            className={`text-[11px] font-medium px-2.5 py-1 rounded-md border ${
-                              isDark
-                                ? "border-white/15 bg-white/5 text-white/85"
-                                : "border-[#E2E8F0] bg-[#F8FAFC] text-[#18364E]"
-                            }`}
-                          >
-                            {item}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Active spotlight hairline progress bar (resets on each orbit step) */}
-                    {!prefersReducedMotion && stageReady && (
-                      <div
-                        aria-hidden="true"
-                        className={`absolute bottom-0 inset-x-0 h-[2px] overflow-hidden ${
-                          isDark ? "bg-white/10" : "bg-[#E2E8F0]"
-                        }`}
-                      >
-                        <motion.div
-                          key={`${card.id}-${activeIndex}-${isPaused ? "paused" : "run"}`}
-                          className={`h-full origin-left ${
-                            isDark ? "bg-[#E79E4B]" : "bg-[#2B618C]"
-                          }`}
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: isPaused ? 0 : 1 }}
-                          transition={{
-                            duration: isPaused ? 0.2 : AUTO_ADVANCE_MS / 1000,
-                            ease: "linear",
-                          }}
-                        />
-                      </div>
+                {/* Active circular perimeter progress sweep (holds solid when clicked to stay) */}
+                {isFront && (
+                  <svg
+                    aria-hidden="true"
+                    width={diameter}
+                    height={diameter}
+                    viewBox={`0 0 ${diameter} ${diameter}`}
+                    className="pointer-events-none absolute inset-0 -rotate-90"
+                  >
+                    <circle
+                      cx={diameter / 2}
+                      cy={diameter / 2}
+                      r={ringRadius}
+                      fill="none"
+                      stroke={
+                        isDark
+                          ? "rgba(255,255,255,0.12)"
+                          : "rgba(43,97,140,0.12)"
+                      }
+                      strokeWidth="2.5"
+                    />
+                    {!prefersReducedMotion && (
+                      <motion.circle
+                        key={`${item.id}-${step}-${isLocked ? "locked" : "auto"}`}
+                        cx={diameter / 2}
+                        cy={diameter / 2}
+                        r={ringRadius}
+                        fill="none"
+                        stroke={isDark ? "#E79E4B" : "#2B618C"}
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeDasharray={ringCircumference}
+                        initial={{
+                          strokeDashoffset: isLocked ? 0 : ringCircumference,
+                        }}
+                        animate={{
+                          strokeDashoffset: 0,
+                        }}
+                        transition={{
+                          duration: isLocked ? 0.25 : AUTO_ADVANCE_MS / 1000,
+                          ease: "linear",
+                        }}
+                      />
                     )}
+                  </svg>
+                )}
+
+                {/* Centered circular content */}
+                <div className="relative z-10 flex flex-col items-center justify-center px-8 sm:px-10 py-6 max-w-full">
+                  <div className="mb-3 flex items-center justify-center">
+                    <motion.img
+                      src={item.layerImage}
+                      alt={item.layerAlt}
+                      className="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-[0_12px_20px_rgba(11,30,54,0.28)]"
+                      animate={
+                        !prefersReducedMotion && isFront
+                          ? { y: [0, -5, 0] }
+                          : { y: 0 }
+                      }
+                      transition={{
+                        duration: 5,
+                        repeat: isFront ? Infinity : 0,
+                        ease: "easeInOut",
+                      }}
+                    />
                   </div>
-                ) : (
-                  /* ORBITING SIDE / BACK CARD: Content aligned to the exposed outer wing */
-                  <div
-                    className={`relative h-full w-full flex ${
-                      isLeft ? "justify-start" : "justify-end"
+
+                  <span
+                    className={`text-[10px] sm:text-[11px] font-heading font-semibold uppercase tracking-[0.18em] mb-1.5 ${
+                      isDark ? "text-[#EDB678]" : "text-[#2B618C]"
                     }`}
                   >
-                    {/* Softly recessed visual layer tucked toward the center */}
-                    <div
-                      className={`absolute inset-y-0 flex items-center justify-center opacity-30 pointer-events-none p-6 ${
-                        isLeft ? "right-0 left-1/3" : "left-0 right-1/3"
-                      }`}
-                    >
-                      {card.layerImage ? (
-                        <img
-                          src={card.layerImage}
-                          alt=""
-                          aria-hidden="true"
-                          className="w-40 h-40 object-contain"
-                        />
-                      ) : card.editorialPhotos ? (
-                        <img
-                          src={card.editorialPhotos.primary}
-                          alt=""
-                          aria-hidden="true"
-                          className="w-40 h-32 object-cover rounded-xl"
-                        />
-                      ) : null}
-                    </div>
+                    {item.eyebrow}
+                  </span>
 
-                    {/* Exposed outer wing strip (left-aligned on left card, right-aligned on right card) */}
-                    <div
-                      className={`relative z-10 h-full py-6 flex flex-col justify-between ${
-                        isLeft
-                          ? `pl-5 pr-3 items-start text-left ${
-                              isDark
-                                ? "bg-gradient-to-r from-[#0B1E36] via-[#0B1E36]/95 to-transparent"
-                                : "bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF]/95 to-transparent"
-                            }`
-                          : `pr-5 pl-3 items-end text-right ${
-                              isDark
-                                ? "bg-gradient-to-l from-[#0B1E36] via-[#0B1E36]/95 to-transparent"
-                                : "bg-gradient-to-l from-[#FFFFFF] via-[#FFFFFF]/95 to-transparent"
-                            }`
-                      }`}
-                      style={{ width: `${exposedWingWidth}px` }}
-                    >
-                      <div
-                        className={`flex flex-col gap-2 w-full ${
-                          isLeft ? "items-start" : "items-end"
-                        }`}
-                      >
-                        <span
-                          className={`text-[11px] font-heading font-semibold uppercase tracking-wider ${
-                            isDark ? "text-[#EDB678]" : "text-[#2B618C]"
-                          }`}
-                        >
-                          {card.badge}
-                        </span>
-                        <div
-                          className={`font-heading font-bold text-base leading-tight ${
-                            isDark ? "text-white" : "text-[#18364E]"
-                          }`}
-                        >
-                          {card.stripTitle}
-                        </div>
-                      </div>
+                  <h3
+                    className={`font-heading font-bold text-lg sm:text-xl leading-tight mb-2 max-w-[230px] ${
+                      isDark ? "text-white" : "text-[#18364E]"
+                    }`}
+                  >
+                    {item.title}
+                  </h3>
 
-                      <div className="my-auto">
-                        <div
-                          className={`font-heading font-bold text-lg tracking-tight ${
-                            isDark ? "text-[#E79E4B]" : "text-[#2B618C]"
-                          }`}
-                        >
-                          {card.metricValue}
-                        </div>
-                      </div>
-
-                      <ul
-                        className={`w-full space-y-1.5 pt-3 border-t text-[11px] font-medium leading-tight ${
-                          isDark
-                            ? "border-white/15 text-white/75"
-                            : "border-[#E2E8F0] text-[#668299]"
-                        }`}
-                      >
-                        {card.stripLines.map((line) => (
-                          <li key={line} className="truncate">
-                            {line}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                  <div
+                    className={`font-heading font-bold text-xl sm:text-2xl tracking-tight leading-none mb-1 ${
+                      isDark ? "text-[#E79E4B]" : "text-[#2B618C]"
+                    }`}
+                  >
+                    {item.metricValue}
                   </div>
-                )}
+
+                  <div
+                    className={`text-[11px] sm:text-xs font-medium mb-1.5 ${
+                      isDark ? "text-white/85" : "text-[#18364E]/80"
+                    }`}
+                  >
+                    {item.metricSub}
+                  </div>
+
+                  <p
+                    className={`text-[11px] leading-snug max-w-[215px] ${
+                      isDark ? "text-white/65" : "text-[#668299]"
+                    }`}
+                  >
+                    {item.detail}
+                  </p>
+                </div>
               </motion.button>
             );
           })}
         </motion.div>
-      </div>
-
-      {/* Minimalist circular orbit controls */}
-      <div className="mt-2 flex items-center justify-center gap-4">
-        <button
-          type="button"
-          onClick={goPrev}
-          aria-label="Previous highlight"
-          className="h-9 w-9 rounded-full border border-white/20 bg-[#0B1E36]/60 text-white/80 hover:text-white hover:border-[#E79E4B]/70 hover:bg-[#102A4C] transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B]"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-
-        <div className="flex items-center gap-2" role="tablist" aria-label="Featured pathways">
-          {STACK_CARDS.map((card, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <button
-                key={card.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-label={card.badge}
-                onClick={() => setActiveIndex(idx)}
-                className={`h-2 rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B] ${
-                  isActive
-                    ? "w-8 bg-[#E79E4B]"
-                    : "w-2 bg-white/30 hover:bg-white/55"
-                }`}
-              />
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          onClick={goNext}
-          aria-label="Next highlight"
-          className="h-9 w-9 rounded-full border border-white/20 bg-[#0B1E36]/60 text-white/80 hover:text-white hover:border-[#E79E4B]/70 hover:bg-[#102A4C] transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E79E4B]"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
       </div>
     </div>
   );

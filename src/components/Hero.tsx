@@ -41,18 +41,15 @@ const Hero = ({ onOpenForm }: HeroProps) => {
       <div className="container mx-auto px-4 relative z-10">
         {/* Centered Editorial Hero Copy */}
         <div className="max-w-4xl mx-auto text-center">
-          {/* Clean Brand Intake Pill */}
-          <motion.div
+          {/* Clean Plain Editorial Eyebrow */}
+          <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="inline-flex items-center gap-2.5 bg-[#102A4C]/80 border border-[#E79E4B]/55 px-5 py-2 rounded-full mb-7"
+            className="text-[#EDB678] font-heading font-semibold text-xs md:text-sm uppercase tracking-[0.18em] mb-6"
           >
-            <span className="h-2 w-2 rounded-full bg-[#E79E4B]" />
-            <span className="text-[#EDB678] font-heading font-semibold text-xs md:text-sm tracking-wide">
-              2026–2027 Intake Open · Canada 2027 Pathways Live
-            </span>
-          </motion.div>
+            2026–2027 Intake Open | Canada 2027 Pathways Live
+          </motion.p>
 
           {/* Large Centered Masked Word-by-Word Kinetic Headline + Cycling Italic Word */}
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-heading font-bold text-white tracking-tight leading-[1.08] mb-6">
@@ -177,12 +174,12 @@ const Hero = ({ onOpenForm }: HeroProps) => {
               <strong className="font-heading font-semibold text-white">20+</strong>
               Partner Universities
             </span>
-            <span className="h-1 w-1 rounded-full bg-[#E79E4B]" aria-hidden="true" />
+            <span className="h-3.5 w-px bg-white/25" aria-hidden="true" />
             <span className="flex items-center gap-2">
               <strong className="font-heading font-semibold text-white">6</strong>
               Destinations
             </span>
-            <span className="h-1 w-1 rounded-full bg-[#E79E4B]" aria-hidden="true" />
+            <span className="h-3.5 w-px bg-white/25" aria-hidden="true" />
             <span className="flex items-center gap-2">
               <strong className="font-heading font-semibold text-white">100+</strong>
               Successful Placements
