@@ -1428,3 +1428,339 @@ export const buildInternalRequirements = (
 
   return lines.join("\n");
 };
+
+/* ------------------------------------------------------------------ */
+/* Rich-Text HTML Builders for Salesforce Lightning                    */
+/* ------------------------------------------------------------------ */
+
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+interface DeliveryPhase {
+  phaseTitle: string;
+  tasks: string[];
+}
+
+const buildCohbyDeliveryPhases = (
+  config: PathwayCheckerConfig,
+  rows: EvaluatedCriterion[]
+): DeliveryPhase[] => {
+  const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+  const weakWorkProof = byId.work_evidence?.status === "action";
+  const passportExpiring =
+    byId.history?.answer.toLowerCase().includes("expired") ||
+    byId.history?.answer.toLowerCase().includes("within 2 years");
+  const priorRefusal = byId.history?.answer.toLowerCase().includes("refusal");
+  const highRisk = rows.some((r) => r.highRiskFlag);
+  const needsEmployerOffer =
+    config.id === "rcip" || config.id === "aip" || config.id === "pnp";
+
+  const phase1: string[] = [
+    "<b>Discovery &amp; NOC Mapping:</b> Verify applicant's exact daily duties against official NOC 2021 codes and confirm TEER eligibility before taking fees or filing.",
+    "<b>Identity &amp; Name-Consistency Audit:</b> Cross-check exact spelling across passport, birth certificate, WAEC/WASSCE, and university transcripts; arrange a statutory declaration early if any names differ.",
+  ];
+  if (passportExpiring) {
+    phase1.push(
+      "<b>Urgent Passport Renewal:</b> Direct applicant to renew their Ghana passport immediately (2+ years validity needed before visa issuance)."
+    );
+  }
+  if (priorRefusal) {
+    phase1.push(
+      "<b>Refusal History &amp; GCMS Review:</b> Collect every prior visa refusal letter (and request GCMS notes if Canada) to build an honest Letter of Explanation and prevent a 5-year misrepresentation ban."
+    );
+  }
+  if (highRisk) {
+    phase1.push(
+      "<b>Admissibility Pre-Clearance:</b> Flag case for senior review (criminal rehabilitation, excessive-demand medical estimate, or ban expiry) before any submission."
+    );
+  }
+
+  const phase2: string[] = [];
+  if (needsEmployerOffer) {
+    phase2.push(
+      "<b>Canadian-Style CV Rebuild:</b> Rewrite applicant's CV into a crisp 2-page Canadian format (no photo, no date of birth, NOC-matched action bullets) plus tailored employer cover letter."
+    );
+    if (config.id === "aip") {
+      phase2.push(
+        "<b>Designated Atlantic Employer Matching:</b> Target designated AIP employers across Nova Scotia, New Brunswick recruitment missions, PEI, and Newfoundland &amp; Labrador; verify employer designation and confirm zero illegal LMIA/job-offer fees."
+      );
+    } else if (config.id === "rcip") {
+      phase2.push(
+        "<b>RCIP Designated Employer Outreach:</b> Match applicant's NOC to the 14 participating rural town priority job lists opening from Jan 2027 (NS, ON, MB, SK, AB, BC) and manage employer applications + interview prep."
+      );
+    } else {
+      phase2.push(
+        "<b>Provincial Stream &amp; Employer Targeting:</b> Shortlist matching PNP streams (SINP, NB recruitment drives, MPNP relative stream, OINP, AAIP) and coach employer outreach or EOI registration."
+      );
+    }
+  } else if (config.id === "education" || config.id === "french-ee") {
+    phase2.push(
+      "<b>CRS Score &amp; Profile Strategy:</b> Calculate full Express Entry CRS score, map spouse/language/education boosts, and draft the complete Express Entry profile once WES and test scores are in hand."
+    );
+    if (config.id === "education") {
+      phase2.push(
+        "<b>Teaching File &amp; Licensing Roadmap:</b> Assemble NTC licence, NTC letter of good standing, GES posting/appointment letters, and map provincial teacher/ECE certification steps post-ITA."
+      );
+    } else {
+      phase2.push(
+        "<b>French Fast-Track Coaching:</b> Schedule TEF Canada or TCF Canada prep (Alliance Francaise Accra / Kumasi) toward NCLC 7 (Express Entry French draws) or NCLC 5 (Francophone Community Pilot)."
+      );
+    }
+  } else {
+    phase2.push(
+      "<b>Public University &amp; PGWP Shortlisting:</b> Select 3 public institutions in smaller Canadian provinces whose programs qualify for a post-graduation work permit and align with local PR pathways."
+    );
+    phase2.push(
+      "<b>Admissions &amp; SOP Packaging:</b> Edit Statement of Purpose, review academic reference letters, submit university applications, and track Letter of Acceptance + Provincial Attestation Letter (PAL)."
+    );
+  }
+
+  const phase3: string[] = [
+    "<b>Credential Verification (WES / WAEC):</b> Initiate WES ECA early and guide direct sealed transcript dispatch from the applicant's university (allow 2 to 4 months).",
+    "<b>Language Test Planning:</b> Help applicant book the right test (IELTS General via IDP Accra, PTE Core, IELTS Academic, or TEF/TCF Canada) with clear target band scores.",
+  ];
+  if (weakWorkProof) {
+    phase3.push(
+      "<b>Work Proof Remediation (Priority):</b> Draft NOC-aligned reference letter templates and assemble corroborating proof (appointment/promotion letters, GRA tax records, bank salary deposits) to counter weak payslip/cash-pay refusal risk."
+    );
+  } else if (config.id !== "study-pr") {
+    phase3.push(
+      "<b>Reference Letter Compliance Check:</b> Audit employer letters on company letterhead to confirm exact job title, NOC duties, hours/week, salary, and dates match payslips/SSNIT."
+    );
+  }
+  phase3.push(
+    "<b>Proof-of-Funds Structuring:</b> Review 6-month bank statement plan (steady savings, no sudden unexplained lump sums or borrowed funds) matching the exact CAD/GHS threshold."
+  );
+
+  const phase4: string[] = [];
+  if (config.id === "aip") {
+    phase4.push(
+      "<b>Settlement Plan &amp; Provincial Endorsement:</b> Arrange free online settlement plan from an IRCC-approved agency, coordinate employer endorsement submission, and confirm 2-year work permit option while PR processes."
+    );
+  } else if (config.id === "rcip") {
+    phase4.push(
+      "<b>Community Recommendation &amp; Work Permit:</b> Coordinate employer's community recommendation filing during the town's open intake window and prepare the bridging 2-year work permit + PR file."
+    );
+  }
+  phase4.push(
+    "<b>Police Clearance &amp; Panel Medical:</b> Trigger Ghana Police CID clearance (+ any 6+ month country since age 18) and IRCC panel physician medical exam (including ALL non-accompanying family members)."
+  );
+  phase4.push(
+    "<b>Final Filing, Biometrics &amp; Pre-Departure:</b> Run full pre-submission compliance audit, guide VFS Global Accra biometrics appointment, track IRCC updates, and deliver pre-departure settlement checklist."
+  );
+
+  return [
+    { phaseTitle: "Phase 1: Discovery & Case Audit", tasks: phase1 },
+    {
+      phaseTitle: needsEmployerOffer
+        ? "Phase 2: Canadian CV, Employer Matching & Job Search"
+        : config.id === "study-pr"
+        ? "Phase 2: School Selection, Admissions & Visa Packaging"
+        : "Phase 2: Profile Strategy, Licensing & Score Optimization",
+      tasks: phase2,
+    },
+    { phaseTitle: "Phase 3: Credentials, Tests & Evidence Pack", tasks: phase3 },
+    { phaseTitle: "Phase 4: Endorsement, Admissibility & Filing", tasks: phase4 },
+  ];
+};
+
+/**
+ * Concise, clean rich-text summary for "Any Questions and Comments" (00NSj000002uvyXMAQ)
+ * so the standard comments box stays tidy instead of duplicating a wall of text.
+ */
+export const buildCommentsSummaryHtml = (
+  config: PathwayCheckerConfig,
+  rows: EvaluatedCriterion[]
+): string => {
+  const gaps = rows.filter((r) => r.status === "gap").length;
+  const actions = rows.filter((r) => r.status === "action").length;
+  const eligible = gaps === 0;
+  const verdictColor = eligible ? "#15803D" : "#B91C1C";
+  const verdictLabel = eligible ? "ELIGIBLE" : "NOT CURRENTLY ELIGIBLE";
+
+  return [
+    `<p><b style="color: #0B1E36;">Canada 2027 Eligibility Check:</b> `,
+    `<span style="color: ${verdictColor};"><b>${verdictLabel} (${rows.length - gaps}/${rows.length})</b></span>`,
+    ` | <b style="color: #2B618C;">${escapeHtml(config.internalTitle)}</b></p>`,
+    `<p><i>Blockers: ${gaps} | Action Items: ${actions}. Open the full-width <b>Advisor Case Brief (Internal)</b> section below for the Cohby Global delivery plan, client checklist, and full Q&amp;A audit.</i></p>`,
+  ].join("");
+};
+
+/**
+ * Color-coded, structured Rich-Text HTML Case Brief for the private Admin-only
+ * Salesforce field "Advisor Case Brief (Internal)" (`Advisor_Case_Brief__c` / `00NSj0000052f5p`).
+ * Uses only Salesforce Lightning Rich Text Area supported tags and inline colors.
+ */
+export const buildAdvisorCaseBriefHtml = (
+  config: PathwayCheckerConfig,
+  rows: EvaluatedCriterion[],
+  contact: { email: string; phone: string }
+): string => {
+  const coreRows = rows.filter((r) => r.group === "core");
+  const admRows = rows.filter((r) => r.group === "admissibility");
+  const gaps = rows.filter((r) => r.status === "gap");
+  const actions = rows.filter((r) => r.status === "action");
+  const highRisks = rows.filter((r) => r.highRiskFlag);
+  const eligible = gaps.length === 0;
+  const metCount = rows.length - gaps.length;
+  const timestamp = new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC";
+
+  let tierLabel: string;
+  let tierColor: string;
+  if (highRisks.length > 0) {
+    tierLabel = "TIER 3: ADMISSIBILITY / LEGAL REVIEW REQUIRED BEFORE FILING";
+    tierColor = "#B91C1C";
+  } else if (!eligible) {
+    tierLabel = "TIER 4: NOT ELIGIBLE TODAY (RESOLVE BLOCKER OR PIVOT ROUTE)";
+    tierColor = "#2B618C";
+  } else if (actions.length <= 2) {
+    tierLabel = "TIER 1: STRONG CANDIDATE (READY TO ONBOARD)";
+    tierColor = "#15803D";
+  } else {
+    tierLabel = "TIER 2: ELIGIBLE BASELINE (NEEDS DOCUMENT & FILE PREP)";
+    tierColor = "#C2410C";
+  }
+
+  const verdictColor = eligible ? "#15803D" : "#B91C1C";
+  const statusBadge = (s: CriterionStatus, isHighRisk?: boolean): string => {
+    if (s === "met") return `<span style="color: #15803D;"><b>[MET]</b></span>`;
+    if (s === "gap") return `<span style="color: #B91C1C;"><b>[BLOCKER]</b></span>`;
+    return `<span style="color: ${isHighRisk ? "#B91C1C" : "#C2410C"};"><b>[ACTION NEEDED${isHighRisk ? " - HIGH RISK" : ""}]</b></span>`;
+  };
+
+  const parts: string[] = [];
+
+  // Executive Case Summary Header
+  parts.push(
+    `<h3 style="color: #0B1E36;">COHBY GLOBAL: PRIVATE ADVISOR CASE BRIEF (CANADA 2027)</h3>`,
+    `<p>`,
+    `<b>Pathway:</b> <span style="color: #2B618C;"><b>${escapeHtml(config.internalTitle)}</b></span><br/>`,
+    `<b>Verdict:</b> <span style="color: ${verdictColor};"><b>${eligible ? "ELIGIBLE" : "NOT CURRENTLY ELIGIBLE"}</b></span> (${metCount} of ${rows.length} criteria met)<br/>`,
+    `<b>Readiness Tier:</b> <span style="color: ${tierColor};"><b>${tierLabel}</b></span><br/>`,
+    `<b>Summary Counts:</b> Hard Blockers: <b>${gaps.length}</b> | Follow-Up Action Items: <b>${actions.length}</b> | High-Risk Flags: <b>${highRisks.length}</b><br/>`,
+    `<b>Applicant Contact:</b> ${escapeHtml(contact.email)} | <b>Phone / WhatsApp:</b> ${escapeHtml(contact.phone)}<br/>`,
+    `<i>Assessed: ${timestamp}</i>`,
+    `</p>`,
+    `<p><b style="color: #0B1E36;">Pathway Technical Baseline:</b> <i>${escapeHtml(config.internalBaseline)}</i></p>`,
+    `<hr/>`
+  );
+
+  // Section 1: Cohby Global Delivery Plan (What Our Team Must Do)
+  const phases = buildCohbyDeliveryPhases(config, rows);
+  parts.push(
+    `<h3 style="color: #EA7C01;">1. COHBY GLOBAL DELIVERY PLAN (WHAT OUR TEAM MUST DO)</h3>`,
+    `<p><i>Step-by-step execution roadmap for the Cohby Global team to move this applicant from onboarding to approval:</i></p>`
+  );
+  phases.forEach((phase) => {
+    parts.push(`<h4 style="color: #2B618C;">${escapeHtml(phase.phaseTitle)}</h4>`);
+    parts.push(`<ul>${phase.tasks.map((t) => `<li>${t}</li>`).join("")}</ul>`);
+  });
+  parts.push(`<hr/>`);
+
+  // Section 2: Hard Blockers (if any)
+  if (gaps.length > 0) {
+    parts.push(
+      `<h3 style="color: #B91C1C;">2. HARD BLOCKERS TO RESOLVE OR PIVOT (${gaps.length})</h3>`,
+      `<ul>`
+    );
+    gaps.forEach((r) => {
+      const note = r.internalNote ?? r.gapNote ?? "";
+      parts.push(
+        `<li><b>${escapeHtml(r.technicalCriterion)}</b> ${statusBadge("gap")}<br/>` +
+          `<i>Applicant Answer:</i> ${escapeHtml(r.answer)}` +
+          (note ? `<br/><span style="color: #B91C1C;"><b>Advisor Action:</b></span> ${escapeHtml(note)}` : "") +
+          `</li>`
+      );
+    });
+    parts.push(`</ul><hr/>`);
+  }
+
+  // Section 3: Applicant Action Items & Risk Mitigation
+  if (actions.length > 0) {
+    parts.push(
+      `<h3 style="color: #C2410C;">${gaps.length > 0 ? "3" : "2"}. APPLICANT ACTION ITEMS &amp; RISK MITIGATION (${actions.length})</h3>`,
+      `<p><i>Items the applicant has not completed yet or risk areas our advisor must actively manage before filing:</i></p>`,
+      `<ol>`
+    );
+    actions.forEach((r) => {
+      parts.push(
+        `<li><b>${escapeHtml(r.technicalCriterion)}</b> ${statusBadge("action", r.highRiskFlag)}<br/>` +
+          `<i>Applicant Answer:</i> ${escapeHtml(r.answer)}` +
+          (r.internalNote
+            ? `<br/><span style="color: #2B618C;"><b>Advisor Guidance:</b></span> ${escapeHtml(r.internalNote)}`
+            : "") +
+          `</li>`
+      );
+    });
+    parts.push(`</ol><hr/>`);
+  }
+
+  // Section 4: Full Assessment Scorecard
+  const scorecardNum = 2 + (gaps.length > 0 ? 1 : 0) + (actions.length > 0 ? 1 : 0);
+  parts.push(
+    `<h3 style="color: #2B618C;">${scorecardNum}. FULL ASSESSMENT SCORECARD</h3>`,
+    `<h4 style="color: #0B1E36;">Core Pathway Criteria</h4>`,
+    `<ul>`
+  );
+  coreRows.forEach((r) => {
+    parts.push(
+      `<li><b>${escapeHtml(r.technicalCriterion)}</b> ${statusBadge(r.status, r.highRiskFlag)}<br/>` +
+        `<i>Answer:</i> ${escapeHtml(r.answer)}</li>`
+    );
+  });
+  parts.push(
+    `</ul>`,
+    `<h4 style="color: #0B1E36;">Admissibility, Licensing &amp; Documents</h4>`,
+    `<ul>`
+  );
+  admRows.forEach((r) => {
+    parts.push(
+      `<li><b>${escapeHtml(r.technicalCriterion)}</b> ${statusBadge(r.status, r.highRiskFlag)}<br/>` +
+        `<i>Answer:</i> ${escapeHtml(r.answer)}</li>`
+    );
+  });
+  parts.push(`</ul><hr/>`);
+
+  // Section 5: Complete Document & Verification Checklist
+  const checklist = Array.from(
+    new Set(
+      rows
+        .map((r) => r.internalChecklist)
+        .filter((item): item is string => Boolean(item))
+    )
+  );
+  parts.push(
+    `<h3 style="color: #0B1E36;">${scorecardNum + 1}. COMPLETE DOCUMENT &amp; VERIFICATION CHECKLIST</h3>`,
+    `<ul>`
+  );
+  checklist.forEach((item) => {
+    parts.push(`<li>&#9744; ${escapeHtml(item)}</li>`);
+  });
+  parts.push(
+    `<li>&#9744; <b>Name-Consistency Check:</b> Confirm identical spelling across passport, birth certificate, WAEC, and university degrees (statutory declaration if mismatched).</li>`,
+    `<li>&#9744; <b>Biometrics:</b> Book Canada Visa Application Centre (VFS Global Accra, relocated Sep 2026; verify current address before booking).</li>`,
+    `</ul>`
+  );
+
+  // Recommended Alternative / Parallel Pathways
+  if (config.alternatives.length > 0) {
+    parts.push(
+      `<h4 style="color: #EA7C01;">Recommended Backup / Parallel Pathways</h4>`,
+      `<ul>`
+    );
+    config.alternatives.forEach((altId) => {
+      const alt = PATHWAY_CHECKERS[altId];
+      parts.push(
+        `<li><b>${escapeHtml(alt.internalTitle)}</b> <i>(${escapeHtml(alt.shortTitle)})</i></li>`
+      );
+    });
+    parts.push(`</ul>`);
+  }
+
+  return parts.join("");
+};

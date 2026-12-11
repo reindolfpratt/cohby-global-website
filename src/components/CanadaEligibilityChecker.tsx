@@ -20,8 +20,9 @@ import { Button } from "@/components/ui/button";
 import {
   PATHWAY_CHECKERS,
   PATHWAY_ORDER,
+  buildAdvisorCaseBriefHtml,
+  buildCommentsSummaryHtml,
   buildCustomerChecklist,
-  buildInternalRequirements,
   evaluateAnswers,
   type PathwayCheckerConfig,
   type PathwayId,
@@ -29,9 +30,9 @@ import {
 
 export type { PathwayId } from "@/data/canadaEligibility";
 
-/** Salesforce Lead field "Applicant Requirements (Internal)" (Applicant_Requirements__c).
+/** Salesforce Lead Rich Text Area field "Advisor Case Brief (Internal)" (Advisor_Case_Brief__c).
  *  Field-level security: System Administrator profile only. */
-const SF_INTERNAL_REQUIREMENTS_FIELD = "00NSj0000052TJF";
+const SF_ADVISOR_BRIEF_FIELD = "00NSj0000052f5p";
 
 interface CanadaEligibilityCheckerProps {
   open: boolean;
@@ -101,7 +102,7 @@ const CanadaEligibilityChecker = ({
       form.appendChild(input);
     };
 
-    // Textarea keeps line breaks intact for the long internal brief
+    // Textarea preserves full Rich-Text HTML payload cleanly
     const appendMultiline = (name: string, value: string) => {
       const textarea = document.createElement("textarea");
       textarea.name = name;
@@ -111,19 +112,7 @@ const CanadaEligibilityChecker = ({
     };
 
     const rows = evaluateAnswers(targetConfig, finalAnswers);
-    const gapCount = rows.filter((r) => r.status === "gap").length;
-    const followUpCount = rows.filter((r) => r.status === "action").length;
-    const isEligibleResult = gapCount === 0;
     const emailName = email.split("@")[0]?.replace(/[^a-zA-Z0-9._-]/g, " ").trim() || "Applicant";
-
-    const qaSummary = rows
-      .map(
-        (r) =>
-          `${r.technicalCriterion}: ${r.answer} [${
-            r.status === "gap" ? "BLOCKER" : r.status === "action" ? "ACTION NEEDED" : "MET"
-          }]`
-      )
-      .join(" | ");
 
     appendField("first_name", "Canada 2027");
     appendField("last_name", emailName);
@@ -133,13 +122,13 @@ const CanadaEligibilityChecker = ({
     appendField("lead_source", "Canada 2027 Eligibility Checker");
     appendField("00NSj000002uvld", "Canada");
     appendField("00NSj000002uvor", targetConfig.internalTitle);
-    appendField(
+    appendMultiline(
       "00NSj000002uvyXMAQ",
-      `[Eligibility: ${isEligibleResult ? "ELIGIBLE" : "NOT ELIGIBLE"} (${rows.length - gapCount}/${rows.length}) | Action Items: ${followUpCount}] Pathway: ${targetConfig.internalTitle}. ${qaSummary}`
+      buildCommentsSummaryHtml(targetConfig, rows)
     );
     appendMultiline(
-      SF_INTERNAL_REQUIREMENTS_FIELD,
-      buildInternalRequirements(targetConfig, rows, {
+      SF_ADVISOR_BRIEF_FIELD,
+      buildAdvisorCaseBriefHtml(targetConfig, rows, {
         email: email.trim(),
         phone: phone.trim(),
       })
