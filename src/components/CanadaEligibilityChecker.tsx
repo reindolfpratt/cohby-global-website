@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
+  CalendarDays,
   CheckCircle2,
   Mail,
   Phone,
@@ -31,6 +32,9 @@ export type { PathwayId } from "@/data/canadaEligibility";
 
 /** Salesforce Lead Rich Text Area field "Advisor Case Brief (Internal)". */
 const SF_ADVISOR_BRIEF_FIELD = "00NSj0000052f5p";
+
+// Replace with the live Calendly event URL when booking is ready.
+const CONSULTATION_BOOKING_URL = "https://calendly.com/your-calendly-handle/free-10-minute-consultation";
 
 interface CanadaEligibilityCheckerProps {
   open: boolean;
@@ -546,9 +550,21 @@ const CanadaEligibilityChecker = ({
               )}
 
               {leadSent && (
-                <p className="text-sm text-muted-foreground">
-                  Our team can follow up at {email.trim()}.
-                </p>
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    Our team can reach you at {email.trim()}.
+                  </p>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="h-auto min-h-11 w-full whitespace-normal rounded-xl px-4 text-center font-heading font-semibold sm:w-auto"
+                  >
+                    <a href={CONSULTATION_BOOKING_URL} target="_blank" rel="noopener noreferrer">
+                      <CalendarDays aria-hidden="true" />
+                      Book a Free 10-Minute Consultation
+                    </a>
+                  </Button>
+                </div>
               )}
 
               {/* Alternative Pathways */}
