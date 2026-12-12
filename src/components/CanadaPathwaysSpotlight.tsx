@@ -8,10 +8,6 @@ import CanadaEligibilityChecker, {
 } from "@/components/CanadaEligibilityChecker";
 import CanadaOccupationsGuide from "@/components/CanadaOccupationsGuide";
 
-interface CanadaPathwaysSpotlightProps {
-  onOpenForm: () => void;
-}
-
 interface PathwayItem {
   id: PathwayId;
   title: string;
@@ -174,7 +170,7 @@ const READINESS_STEPS = [
   },
 ];
 
-const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) => {
+const CanadaPathwaysSpotlight = () => {
   const prefersReducedMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string>("rcip");
@@ -215,11 +211,11 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <Button
-                  onClick={onOpenForm}
+                  onClick={() => openChecker("rcip")}
                   size="lg"
                   className="bg-[#EA7C01] hover:bg-[#D16E00] text-white hover:shadow-custom-glow transition-all duration-300 font-heading font-semibold rounded-xl px-6"
                 >
-                  Book Canada Assessment
+                  Check My Canada Eligibility
                   <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>
                 <Button
@@ -500,7 +496,7 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
                 </p>
               </div>
               <Button
-                onClick={onOpenForm}
+                onClick={() => openChecker("rcip")}
                 className="bg-[#EA7C01] hover:bg-[#D16E00] text-white hover:shadow-custom-glow font-heading font-semibold rounded-xl px-6 py-5 self-start lg:self-center flex-shrink-0"
               >
                 Start My Action Plan
@@ -542,7 +538,6 @@ const CanadaPathwaysSpotlight = ({ onOpenForm }: CanadaPathwaysSpotlightProps) =
         open={checkerOpen}
         onOpenChange={setCheckerOpen}
         initialPathwayId={checkerPathway}
-        onOpenFullApplication={onOpenForm}
       />
     </section>
   );

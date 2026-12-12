@@ -9,8 +9,7 @@
  *   PAL, Express Entry, or "province / NS / NB / PEI / NL").
  * - Technical fields (`technicalCriterion`, `internalNote`, `internalChecklist`,
  *   `pathwayAdvisorContext`) are NEVER shown to customers; they are compiled
- *   into the private Salesforce "Applicant Requirements (Internal)" field
- *   (`Applicant_Requirements__c` / `00NSj0000052TJF`).
+ *   into the internal Salesforce "Advisor Case Brief (Internal)" field.
  */
 
 export type PathwayId = "rcip" | "aip" | "pnp" | "education" | "french-ee" | "study-pr";
@@ -1441,6 +1440,59 @@ const escapeHtml = (value: string): string =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
+const consultationTopics: Record<string, string> = {
+  education: "Confirm the highest credential actually completed and whether the school can issue the certificate and transcript. Discuss a realistic timeline to close the education gap.",
+  education_credential: "Confirm the credential and whether an assessment exists. Review the report or agree on how to request the missing school records.",
+  academics: "Review the applicant’s transcripts and qualifications against their study goal. Discuss prerequisites and a realistic study level before shortlisting programs.",
+  experience: "Ask for paid employment dates, weekly hours, and actual duties. Identify what experience can be documented and when the applicant could close the shortfall.",
+  experience_12m: "Review when the applicant taught, their hours and duties, and what the school can confirm in writing. Agree on how to verify or build the necessary experience.",
+  skilled_work: "Review job duties, dates, and hours against the occupation being assessed. Identify evidence to request or experience the applicant still needs to build.",
+  work_evidence: "Ask which employers can issue reference letters and what genuine pay or employment records are available. Agree on what the applicant will request first.",
+  sector: "Review job duties and qualifications, then check whether a current stream matches. Ask about other documented occupations if the declared job is a poor fit.",
+  teaching_noc: "Confirm the applicant’s actual teaching or care duties, age group, and credentials. Review whether they fit the occupation being assessed.",
+  language: "Ask about prior tests, confidence, and preparation time. Agree on a practice assessment and a testing plan tied to the pathway and job.",
+  french_level: "Ask about current speaking, listening, reading, and writing levels. Discuss a diagnostic and review the route after results or a realistic preparation period.",
+  english: "Check the applicant’s existing scores and the intended school’s requirements. Discuss test preparation or a new test date if there is a shortfall.",
+  funds: "Confirm household size, available savings, and when those funds can be documented. Review the current requirement and agree on a savings target or screen another route.",
+  funding: "Review tuition, living costs, and who can document the funding. Discuss scholarships, a later intake, or a more affordable program if study fits the applicant’s goals.",
+  town_commitment: "Ask where the applicant would genuinely live and work, and what limits that choice. Screen other locations and routes if a participating community is a poor fit.",
+  atlantic_intent: "Ask which locations the applicant would consider and whether they have an employer lead. Confirm any offer and interest in settling there before advancing this route.",
+  provincial_connection: "Confirm where the applicant has worked, studied, or has family or an employer connection. Check which current streams recognize that connection.",
+  outside_quebec: "Confirm the applicant’s intended place of residence. If Quebec is their goal, review the appropriate separate process with a qualified advisor.",
+  public_pgwp: "Confirm the intended school, program, and intake. Verify the specific program’s status before discussing deposits or post-study plans.",
+  intake: "Ask what can realistically be ready for the intended intake. Set a document timeline or consider a later intake if the current one is too soon.",
+  police: "Arrange a private review of what happened and which court or police records are available for the reviewing professional.",
+  history: "Ask the applicant to gather the decision or removal paperwork and its dates for private review.",
+};
+
+const buildConsultationGuide = (
+  config: PathwayCheckerConfig,
+  gaps: EvaluatedCriterion[],
+  highRisks: EvaluatedCriterion[]
+): string => {
+  const topics = gaps.map((row) => {
+    const topic = config.id === "rcip" && row.id === "funds"
+      ? "Confirm household size and accessible savings. If the applicant would settle in Atlantic Canada, compare current settlement funds and screen for a designated employer offer."
+      : consultationTopics[row.id] ?? "Confirm what is missing and what evidence the applicant can provide. Agree on the first step to verify or address it.";
+    const note = row.internalNote ?? row.gapNote;
+    return `<li><b>${escapeHtml(row.criterion)}</b><br/><i>Applicant reported:</i> ${escapeHtml(row.answer)}<br/><b>Discuss:</b> ${escapeHtml(topic)}${note ? `<br/><i>Screening note:</i> ${escapeHtml(note)}` : ""}</li>`;
+  });
+  const otherRoutes = config.alternatives.map((id) => PATHWAY_CHECKERS[id].internalTitle);
+
+  return [
+    `<h3 style="color: #B91C1C;">1. ADVISOR CONSULTATION GUIDE</h3>`,
+    highRisks.length > 0
+      ? `<p><b>Review first:</b> Refer ${escapeHtml(highRisks.map((row) => row.criterion).join(", "))} for review by a qualified Canadian immigration professional before discussing filing.</p>`
+      : "",
+    `<p>Confirm the applicant’s goals and start with these ${gaps.length === 1 ? "blocker" : "blockers"}.</p>`,
+    `<ul>${topics.join("")}</ul>`,
+    otherRoutes.length > 0
+      ? `<p><b>Other routes to screen:</b> ${escapeHtml(otherRoutes.join(" · "))}. Check current requirements and the applicant’s goals. Discuss study only if it fits their education plans and budget.</p>`
+      : "",
+    `<p><b>Close the call:</b> Agree on one next action and when the advisor will reassess. Start the delivery plan once a pathway is confirmed.</p><hr/>`,
+  ].join("");
+};
+
 interface DeliveryPhase {
   phaseTitle: string;
   tasks: string[];
@@ -1585,9 +1637,9 @@ export const buildCommentsSummaryHtml = (
 
   return [
     `<p><b style="color: #0B1E36;">Canada 2027 Eligibility Check:</b> `,
-    `<span style="color: ${verdictColor};"><b>${verdictLabel} (${rows.length - gaps}/${rows.length})</b></span>`,
+    `<span style="color: ${verdictColor};"><b>${verdictLabel}</b></span>`,
     ` | <b style="color: #2B618C;">${escapeHtml(config.internalTitle)}</b></p>`,
-    `<p><i>Blockers: ${gaps} | Action Items: ${actions}. Open the full-width <b>Advisor Case Brief (Internal)</b> section below for the Cohby Global delivery plan, client checklist, and full Q&amp;A audit.</i></p>`,
+    `<p><i>Blockers: ${gaps} | Follow-up items: ${actions}</i></p>`,
   ].join("");
 };
 
@@ -1650,11 +1702,15 @@ export const buildAdvisorCaseBriefHtml = (
     `<hr/>`
   );
 
-  // Section 1: Cohby Global Delivery Plan (What Our Team Must Do)
+  if (gaps.length > 0) {
+    parts.push(buildConsultationGuide(config, gaps, highRisks));
+  }
+
+  const deliverySection = gaps.length > 0 ? 2 : 1;
   const phases = buildCohbyDeliveryPhases(config, rows);
   parts.push(
-    `<h3 style="color: #EA7C01;">1. COHBY GLOBAL DELIVERY PLAN (WHAT OUR TEAM MUST DO)</h3>`,
-    `<p><i>Step-by-step execution roadmap for the Cohby Global team to move this applicant from onboarding to approval:</i></p>`
+    `<h3 style="color: #EA7C01;">${deliverySection}. COHBY GLOBAL DELIVERY PLAN</h3>`,
+    `<p><i>${eligible ? "Delivery steps after the advisor verifies the applicant’s answers." : "Use these delivery steps if the advisor confirms this pathway is viable."}</i></p>`
   );
   phases.forEach((phase) => {
     parts.push(`<h4 style="color: #2B618C;">${escapeHtml(phase.phaseTitle)}</h4>`);
@@ -1662,28 +1718,9 @@ export const buildAdvisorCaseBriefHtml = (
   });
   parts.push(`<hr/>`);
 
-  // Section 2: Hard Blockers (if any)
-  if (gaps.length > 0) {
-    parts.push(
-      `<h3 style="color: #B91C1C;">2. HARD BLOCKERS TO RESOLVE OR PIVOT (${gaps.length})</h3>`,
-      `<ul>`
-    );
-    gaps.forEach((r) => {
-      const note = r.internalNote ?? r.gapNote ?? "";
-      parts.push(
-        `<li><b>${escapeHtml(r.technicalCriterion)}</b> ${statusBadge("gap")}<br/>` +
-          `<i>Applicant Answer:</i> ${escapeHtml(r.answer)}` +
-          (note ? `<br/><span style="color: #B91C1C;"><b>Advisor Action:</b></span> ${escapeHtml(note)}` : "") +
-          `</li>`
-      );
-    });
-    parts.push(`</ul><hr/>`);
-  }
-
-  // Section 3: Applicant Action Items & Risk Mitigation
   if (actions.length > 0) {
     parts.push(
-      `<h3 style="color: #C2410C;">${gaps.length > 0 ? "3" : "2"}. APPLICANT ACTION ITEMS &amp; RISK MITIGATION (${actions.length})</h3>`,
+      `<h3 style="color: #C2410C;">${deliverySection + 1}. APPLICANT ACTION ITEMS &amp; RISK MITIGATION (${actions.length})</h3>`,
       `<p><i>Items the applicant has not completed yet or risk areas our advisor must actively manage before filing:</i></p>`,
       `<ol>`
     );
@@ -1700,8 +1737,7 @@ export const buildAdvisorCaseBriefHtml = (
     parts.push(`</ol><hr/>`);
   }
 
-  // Section 4: Full Assessment Scorecard
-  const scorecardNum = 2 + (gaps.length > 0 ? 1 : 0) + (actions.length > 0 ? 1 : 0);
+  const scorecardNum = deliverySection + 1 + (actions.length > 0 ? 1 : 0);
   parts.push(
     `<h3 style="color: #2B618C;">${scorecardNum}. FULL ASSESSMENT SCORECARD</h3>`,
     `<h4 style="color: #0B1E36;">Core Pathway Criteria</h4>`,
@@ -1748,7 +1784,7 @@ export const buildAdvisorCaseBriefHtml = (
   );
 
   // Recommended Alternative / Parallel Pathways
-  if (config.alternatives.length > 0) {
+  if (eligible && config.alternatives.length > 0) {
     parts.push(
       `<h4 style="color: #EA7C01;">Recommended Backup / Parallel Pathways</h4>`,
       `<ul>`

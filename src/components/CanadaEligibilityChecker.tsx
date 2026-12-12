@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  ClipboardCheck,
   Mail,
   Phone,
   RotateCcw,
@@ -30,26 +29,25 @@ import {
 
 export type { PathwayId } from "@/data/canadaEligibility";
 
-/** Salesforce Lead Rich Text Area field "Advisor Case Brief (Internal)" (Advisor_Case_Brief__c).
- *  Field-level security: System Administrator profile only. */
+/** Salesforce Lead Rich Text Area field "Advisor Case Brief (Internal)". */
 const SF_ADVISOR_BRIEF_FIELD = "00NSj0000052f5p";
 
 interface CanadaEligibilityCheckerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialPathwayId: PathwayId;
-  onOpenFullApplication: () => void;
 }
 
 const CanadaEligibilityChecker = ({
   open,
   onOpenChange,
   initialPathwayId,
-  onOpenFullApplication,
 }: CanadaEligibilityCheckerProps) => {
   const [pathwayId, setPathwayId] = useState<PathwayId>(initialPathwayId);
   const [phase, setPhase] = useState<"contact" | "questions" | "result">("contact");
 
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [contactError, setContactError] = useState("");
@@ -112,10 +110,8 @@ const CanadaEligibilityChecker = ({
     };
 
     const rows = evaluateAnswers(targetConfig, finalAnswers);
-    const emailName = email.split("@")[0]?.replace(/[^a-zA-Z0-9._-]/g, " ").trim() || "Applicant";
-
-    appendField("first_name", "Canada 2027");
-    appendField("last_name", emailName);
+    appendField("first_name", firstName.trim());
+    appendField("last_name", lastName.trim());
     appendField("email", email.trim());
     appendField("mobile", phone.trim());
     appendField("company", "Canada 2027 Eligibility Check");
@@ -147,6 +143,10 @@ const CanadaEligibilityChecker = ({
     const cleanPhone = phone.trim();
     const digitsOnly = cleanPhone.replace(/\D/g, "");
 
+    if (!firstName.trim() || !lastName.trim()) {
+      setContactError("Please enter your first and last name.");
+      return;
+    }
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setContactError("Please enter a valid email address.");
       return;
@@ -161,6 +161,11 @@ const CanadaEligibilityChecker = ({
     setQuestionIndex(0);
     setAnswers({});
     setPhase("questions");
+  };
+
+  const editContact = () => {
+    setContactCaptured(false);
+    setPhase("contact");
   };
 
   const handleSelectOption = (questionId: string, optionValue: string) => {
@@ -243,22 +248,56 @@ const CanadaEligibilityChecker = ({
         </DialogHeader>
 
         <div className="px-6 py-6">
-          {/* PHASE 1: MANDATORY CONTACT GATE (EMAIL + PHONE FIRST) */}
           {phase === "contact" && (
-            <form onSubmit={handleStartCheck} className="space-y-5">
+            <form
+              onSubmit={handleStartCheck}
+              onChange={() => { if (contactError) setContactError(""); }}
+              className="space-y-5"
+            >
               <div>
                 <h3 className="font-heading font-bold text-lg text-foreground">
                   Step 1: Enter your contact details to begin
                 </h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Provide your email address and phone / WhatsApp number first so
-                  we can assess your eligibility for{" "}
-                  <strong className="text-foreground">{config.shortTitle}</strong>{" "}
-                  and follow up with your action plan.
+                  We’ll use these details to follow up about your{" "}
+                  <strong className="text-foreground">{config.shortTitle}</strong> assessment.
                 </p>
               </div>
 
               <div className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label htmlFor="eligibility-first-name" className="block text-sm font-semibold text-foreground">
+                      First Name <span className="text-[#EA7C01]">*</span>
+                    </label>
+                    <input
+                      id="eligibility-first-name"
+                      type="text"
+                      autoComplete="given-name"
+                      maxLength={40}
+                      required
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      className="w-full px-4 py-3 bg-background border border-border rounded-lg text-sm text-foreground focus:ring-2 focus:ring-primary/25 focus:border-primary outline-none transition-all"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="eligibility-last-name" className="block text-sm font-semibold text-foreground">
+                      Last Name <span className="text-[#EA7C01]">*</span>
+                    </label>
+                    <input
+                      id="eligibility-last-name"
+                      type="text"
+                      autoComplete="family-name"
+                      maxLength={80}
+                      required
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      className="w-full px-4 py-3 bg-background border border-border rounded-lg text-sm text-foreground focus:ring-2 focus:ring-primary/25 focus:border-primary outline-none transition-all"
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-1.5">
                   <label
                     htmlFor="eligibility-email"
@@ -271,12 +310,10 @@ const CanadaEligibilityChecker = ({
                     <input
                       id="eligibility-email"
                       type="email"
+                      autoComplete="email"
                       required
                       value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        if (contactError) setContactError("");
-                      }}
+                      onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
                       className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-lg text-sm text-foreground focus:ring-2 focus:ring-primary/25 focus:border-primary outline-none transition-all"
                     />
@@ -295,12 +332,10 @@ const CanadaEligibilityChecker = ({
                     <input
                       id="eligibility-phone"
                       type="tel"
+                      autoComplete="tel"
                       required
                       value={phone}
-                      onChange={(e) => {
-                        setPhone(e.target.value);
-                        if (contactError) setContactError("");
-                      }}
+                      onChange={(e) => setPhone(e.target.value)}
                       placeholder="+233 24 000 0000"
                       className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-lg text-sm text-foreground focus:ring-2 focus:ring-primary/25 focus:border-primary outline-none transition-all"
                     />
@@ -309,7 +344,7 @@ const CanadaEligibilityChecker = ({
               </div>
 
               {contactError && (
-                <p className="text-sm font-medium text-destructive">{contactError}</p>
+                <p role="alert" className="text-sm font-medium text-destructive">{contactError}</p>
               )}
 
               <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
@@ -345,7 +380,7 @@ const CanadaEligibilityChecker = ({
                   </span>
                   <button
                     type="button"
-                    onClick={() => setPhase("contact")}
+                    onClick={editContact}
                     className="text-muted-foreground hover:text-primary underline underline-offset-2 transition-colors"
                   >
                     {email}
@@ -401,7 +436,7 @@ const CanadaEligibilityChecker = ({
                   type="button"
                   onClick={() => {
                     if (questionIndex > 0) setQuestionIndex((prev) => prev - 1);
-                    else setPhase("contact");
+                    else editContact();
                   }}
                   className="inline-flex items-center gap-1.5 text-sm font-heading font-medium text-muted-foreground hover:text-foreground transition-colors"
                 >
@@ -415,7 +450,7 @@ const CanadaEligibilityChecker = ({
             </div>
           )}
 
-          {/* PHASE 3: RESULT + CONTACT CTA */}
+          {/* PHASE 3: RESULTS */}
           {phase === "result" && (
             <div className="space-y-6">
               {/* Verdict Banner */}
@@ -510,39 +545,11 @@ const CanadaEligibilityChecker = ({
                 </div>
               )}
 
-              {/* Big contact CTA */}
-              <div className="rounded-2xl bg-[#EA7C01] text-white p-6 sm:p-7 text-center space-y-4">
-                <div className="space-y-1.5">
-                  <h4 className="font-heading font-bold text-xl sm:text-2xl leading-snug">
-                    {isEligible
-                      ? "Let us handle your application"
-                      : "Talk to an advisor about your options"}
-                  </h4>
-                  <p className="text-sm text-white/90 max-w-md mx-auto leading-relaxed">
-                    {isEligible
-                      ? "Contact us now. An advisor will review your answers and take you through your personal action plan, step by step."
-                      : "Contact us now. We will review your answers and show you the route that fits you best."}
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  size="lg"
-                  onClick={() => {
-                    onOpenChange(false);
-                    onOpenFullApplication();
-                  }}
-                  className="w-full sm:w-auto bg-white text-[#0B1E36] hover:bg-white/90 font-heading font-bold text-base rounded-xl px-10 py-6 shadow-lg"
-                >
-                  Contact Us Now
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </Button>
-                {leadSent && (
-                  <p className="text-xs text-white/85 flex items-center justify-center gap-1.5">
-                    <ClipboardCheck className="w-3.5 h-3.5 flex-shrink-0" />
-                    Your result has been sent to our team ({email}).
-                  </p>
-                )}
-              </div>
+              {leadSent && (
+                <p className="text-sm text-muted-foreground">
+                  Our team can follow up at {email.trim()}.
+                </p>
+              )}
 
               {/* Alternative Pathways */}
               {!isEligible && config.alternatives.length > 0 && (
@@ -579,6 +586,7 @@ const CanadaEligibilityChecker = ({
                   onClick={() => {
                     setQuestionIndex(0);
                     setAnswers({});
+                    setLeadSent(false);
                     setPhase("questions");
                   }}
                   className="inline-flex items-center gap-1.5 text-xs font-heading font-medium text-muted-foreground hover:text-foreground transition-colors"

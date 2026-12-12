@@ -135,7 +135,7 @@ const Index = () => {
       <FormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
 
       {/* Flagship Hot Package: Moving to Canada from Ghana (2027 Pathways) */}
-      <CanadaPathwaysSpotlight onOpenForm={() => setIsFormOpen(true)} />
+      <CanadaPathwaysSpotlight />
 
       {/* Study Destinations Section */}
       <section
