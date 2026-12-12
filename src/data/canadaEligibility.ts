@@ -12,7 +12,7 @@
  *   into the internal Salesforce "Advisor Case Brief (Internal)" field.
  */
 
-export type PathwayId = "rcip" | "aip" | "pnp" | "education" | "french-ee" | "study-pr";
+export type PathwayId = "rcip" | "aip" | "pnp" | "education" | "skilled-ee" | "french-ee" | "study-pr";
 
 export interface EligibilityOption {
   value: string;
@@ -1005,7 +1005,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
     title: "French-Speaker Direct Route",
     shortTitle: "French Speakers",
     subtitle: "Priority direct route to Canada for French speakers, no Canadian job offer required.",
-    internalTitle: "French & Express Entry Category Draws / Francophone Community Pilot",
+    internalTitle: "French-Language Express Entry / Francophone Community Pilot",
     internalBaseline:
       "Canada targets 12% French-speaking newcomers outside Quebec by 2029 (~40,200/yr). Express Entry French category draws have much lower CRS cut-offs (~400; 6,000 invited Nov 2026) requiring NCLC 7 in all 4 skills (TEF/TCF Canada at Alliance Française Accra or TCF Kumasi). Francophone Community Immigration Pilot opens at NCLC 5 (with employer offer). Settlement funds: CAD 15,263 single / CAD 28,362 family of 4.",
     eligibleMessage:
@@ -1105,6 +1105,158 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         ],
       },
       ...workerAdmissibility(),
+    ],
+  },
+
+  "skilled-ee": {
+    id: "skilled-ee",
+    title: "Healthcare, Trades & Skilled Workers Route",
+    shortTitle: "Healthcare & Trades",
+    subtitle: "A direct route for nurses, healthcare workers, tradespeople and other skilled professionals, no Canadian job offer needed.",
+    internalTitle: "Express Entry Category Draws: Healthcare & Social Services / Trades (plus STEM & General)",
+    internalBaseline:
+      "IRCC Express Entry via Federal Skilled Worker (no Canadian experience): 67/100 FSW points, 1+ continuous year full-time TEER 0–3 work in past 10 years, CLB 7 in all 4 abilities (IELTS General 6.0 each), ECA, settlement funds CAD 15,263 single / CAD 28,362 family of 4. Category draws (Feb 2026 rules) need 12+ months full-time work in an eligible category NOC within the past 3 years. 2026 cut-offs: Healthcare & Social Services 467–475 CRS (Feb 20: 4,000 ITAs; Jun 25: 4,000; Sep 4: 3,500); Trades 476–477 (Apr 2: 3,000; Oct 1: 3,500). Cooks (63200) removed from Trades. Federal Skilled Trades (CLB 5 S/L, CLB 4 R/W) needs a valid Canadian job offer or provincial certificate of qualification. Job-offer CRS points removed 2025. Competitive Ghanaian profiles usually need CLB 9+, a Master's or two credentials, age under 35, or French. Licensing is NOT needed for the ITA but is required to work in a regulated job. Verify current category NOC lists and cut-offs on IRCC before advising.",
+    eligibleMessage:
+      "You meet the main requirements for Canada's direct route for healthcare, trade and skilled workers. Our advisors will build your profile and guide every step.",
+    ineligibleMessage:
+      "One or two things are holding you back on this route right now, but another Canadian route may fit you better.",
+    alternatives: ["pnp", "aip"],
+    questions: [
+      {
+        id: "skilled_occupation",
+        criterion: "Your Job",
+        technicalCriterion: "Eligible Express Entry Category NOC (Healthcare & Social Services / Trades) or Other TEER 0–3 NOC",
+        prompt: "Which best describes your job?",
+        hint: "Pick the one closest to what you do day to day.",
+        options: [
+          {
+            value: "nursing_care",
+            label: "Nurse, midwife, nursing assistant or healthcare assistant",
+            passes: true,
+            customerItem: "Canadian professional registration (guided later by our team)",
+            internalChecklist:
+              "Healthcare category NOC check: RN/RPN 31301, LPN 32101, midwife 31303, nurse aide / PSW 33102. Collect NMC Ghana PIN/licence + good standing letter, sealed nursing transcripts, ward/rotation letters. Nursing registration starts with NNAS (US-based assessment) then provincial college (e.g. NSCN, CNO, BCCNM): needed to work, NOT for ITA. RN 31301 category inclusion varies by draw: verify on IRCC.",
+            internalNote:
+              "HEALTHCARE CATEGORY CANDIDATE: Map to NOC 31301 / 32101 / 31303 / 33102 and confirm against the current IRCC Healthcare & Social Services list. 2026 cut-offs 467–475 CRS: needs CLB 9+, Master's, or French to compete. Start NNAS + NMC good standing early; also strong for RCIP/AIP/PNP employer-driven streams.",
+          },
+          {
+            value: "health_professional",
+            label: "Doctor, pharmacist, lab scientist, physiotherapist or other health professional",
+            passes: true,
+            customerItem: "Canadian professional registration (guided later by our team)",
+            internalChecklist:
+              "Healthcare category NOC check: physicians 31100/31102, pharmacists 31120, medical lab technologists 32120, physiotherapists 31202, OTs 31203, etc. Collect MDC/Pharmacy Council/AHPC licence + good standing, sealed transcripts, internship/housemanship letters. Licensing (MCC, PEBC, CSMLS, etc.) needed to work, NOT for ITA.",
+            internalNote:
+              "HEALTH PROFESSIONAL: Confirm NOC on the current Healthcare & Social Services list (2026 also added a physicians-with-Canadian-experience category, not applicable without Canadian work). Licensing roadmap is long (MCCQE / PEBC / CSMLS): set expectations on the call.",
+          },
+          {
+            value: "trade",
+            label: "Skilled trade (electrician, plumber, welder, carpenter, mechanic and similar)",
+            passes: true,
+            customerItem: "Trade certificate and work records (guided later by our team)",
+            internalChecklist:
+              "Trades category NOC check: electricians 72200, plumbers 72300, welders 72106, carpenters 72310, heavy-duty mechanics 72401, etc. (cooks 63200 removed). Collect NVTI / CTVET / GTEC certificates, apprenticeship records, employer letters. Without a Canadian job offer or provincial certificate of qualification, file under FSW (CLB 7), not FST. Red Seal / provincial trade certification needed to work in compulsory trades.",
+            internalNote:
+              "TRADES CATEGORY CANDIDATE: Confirm NOC on the current Trades list. FST route needs a Canadian job offer or provincial CoQ, so most Ghana-based trades files go through FSW (CLB 7 + ECA of trade/tertiary credential). 2026 cut-offs 476–477: needs CLB 9+ or French. Also screen AIP/RCIP employer offers.",
+          },
+          {
+            value: "other_skilled",
+            label: "Other professional or skilled job (IT, engineering, accounting, social work, driving and similar)",
+            passes: true,
+            internalChecklist:
+              "Confirm the NOC is TEER 0–3 and check STEM (e.g. software 21231/21232, data scientists 21211, civil engineers 21300) or other current categories; otherwise general/CEC draws only.",
+            internalNote:
+              "GENERAL / STEM PROFILE: No dedicated healthcare or trades category. STEM and general draws in 2026 are infrequent with high cut-offs. Strongly screen PNP Express Entry-linked streams and employer-driven AIP/RCIP; French (NCLC 7) would open the French category.",
+          },
+          {
+            value: "unskilled",
+            label: "A job that does not need a diploma, degree or trade training",
+            passes: false,
+            gapNote:
+              "This direct route is for jobs that need training or qualifications. Our Rural Towns route accepts many entry-level jobs.",
+            internalNote:
+              "TEER 4–5 BLOCKER FOR EXPRESS ENTRY: FSW requires TEER 0–3. Pivot to RCIP (accepts TEER 5 in many towns), AIP (TEER 0–4) or employer-driven PNP streams.",
+          },
+        ],
+      },
+      {
+        id: "skilled_experience",
+        criterion: "Work Experience",
+        technicalCriterion: "12+ Months Full-Time Paid Work in Category NOC (Past 3 Years) and 1 Continuous Year (FSW, Past 10 Years)",
+        prompt: "Have you worked full-time (paid) in that job for at least 1 year in a row within the last 3 years?",
+        hint: "Your experience in Ghana or abroad counts. You do not need Canadian experience.",
+        customerItem: "Work reference letters & pay records",
+        internalChecklist:
+          "12+ months full-time paid experience in the category NOC within the last 3 years (Feb 2026 category rule) AND 1 continuous year full-time in the primary NOC within 10 years (FSW). Cross-check SSNIT records and payslips.",
+        options: [
+          { value: "yes_12m", label: "Yes, 1 year or more", passes: true },
+          {
+            value: "under_12m",
+            label: "No, less than 1 year, or it was more than 3 years ago",
+            passes: false,
+            gapNote: "This route needs at least 1 full year of paid work in your job within the last 3 years.",
+            internalNote:
+              "EXPERIENCE BLOCKER: Category draws need 12 months in the NOC within 3 years; FSW needs 1 continuous year. Revisit once complete or screen PNP/AIP employer routes.",
+          },
+        ],
+      },
+      {
+        id: "language",
+        criterion: "English",
+        technicalCriterion: "Express Entry Language Benchmark (CLB 7+ Minimum for FSW / Target CLB 9+ for CRS)",
+        prompt: "Are you confident you can get a solid score on an English test?",
+        hint: "This route needs a strong English score (around 6.0 or more in each part of the test). Higher scores boost your chances a lot.",
+        customerItem: "English test result",
+        internalChecklist:
+          "IELTS General (IDP Accra) or PTE Core: Minimum CLB 7 (IELTS 6.0 all 4 bands) for FSW; coach toward CLB 9+ (L 8.0, R/W/S 7.0) to approach 2026 healthcare/trades cut-offs (467–477). Consider TEF/TCF French for bonus points.",
+        options: [
+          { value: "has_clb7", label: "Yes, I already have a strong English test score from the last 2 years", passes: true },
+          {
+            value: "ready_clb7",
+            label: "Yes, my English is strong and I am ready to take the test",
+            passes: true,
+            internalNote:
+              "LANGUAGE TEST PENDING: Needs CLB 7 minimum (IELTS General 6.0 each band) for FSW; CLB 9+ realistically required for 2026 category cut-offs. Book a diagnostic before filing.",
+          },
+          {
+            value: "below_clb7",
+            label: "No, I do not think I can get a strong score yet",
+            passes: false,
+            gapNote:
+              "This route requires a strong English score. Our Rural Towns and Atlantic routes accept lower scores.",
+            internalNote:
+              "LANGUAGE BLOCKER FOR EXPRESS ENTRY: Below CLB 7. Pivot to RCIP or AIP (CLB 4–5), or IELTS coaching first.",
+          },
+        ],
+      },
+      {
+        id: "education",
+        criterion: "Education",
+        technicalCriterion: "Post-Secondary Credential or Trade Certificate & ECA",
+        prompt: "What is your highest completed qualification?",
+        hint: "A degree, HND, diploma or recognised trade certificate qualifies.",
+        customerItem: "School or training certificates & transcripts",
+        internalChecklist:
+          "ECA (WES or other IRCC-designated body) for degree / HND / diploma / NVTI-CTVET trade certificate; school sends sealed transcripts directly (allow 2–4 months).",
+        options: [
+          { value: "masters_plus", label: "Master's, PhD, or two qualifications", passes: true },
+          {
+            value: "bachelors_diploma",
+            label: "Bachelor's degree, HND, diploma or trade certificate",
+            passes: true,
+          },
+          {
+            value: "secondary_only",
+            label: "Secondary school only",
+            passes: false,
+            gapNote: "This direct route normally needs a diploma, degree or trade certificate.",
+            internalNote:
+              "EDUCATION BLOCKER FOR FSW: Secondary only rarely reaches 67/100 FSW points. Screen RCIP/AIP employer routes or Study-to-PR.",
+          },
+        ],
+      },
+      expressEntryFundsQuestion(),
+      ...workerAdmissibility({ includeOccupation: false }),
     ],
   },
 
@@ -1249,7 +1401,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
   },
 };
 
-export const PATHWAY_ORDER: PathwayId[] = ["rcip", "aip", "pnp", "education", "french-ee", "study-pr"];
+export const PATHWAY_ORDER: PathwayId[] = ["rcip", "aip", "pnp", "education", "skilled-ee", "french-ee", "study-pr"];
 
 /* ------------------------------------------------------------------ */
 /* Evaluation & Private Salesforce Advisor Brief Builder               */
@@ -1449,6 +1601,8 @@ const consultationTopics: Record<string, string> = {
   skilled_work: "Review job duties, dates, and hours against the occupation being assessed. Identify evidence to request or experience the applicant still needs to build.",
   work_evidence: "Ask which employers can issue reference letters and what genuine pay or employment records are available. Agree on what the applicant will request first.",
   sector: "Review job duties and qualifications, then check whether a current stream matches. Ask about other documented occupations if the declared job is a poor fit.",
+  skilled_occupation: "Confirm the applicant’s actual duties, licences and training. Check the job against the current healthcare, trades or other category lists before advising on this route.",
+  skilled_experience: "Review employment dates, weekly hours and duties in the last 3 years, and what the employer can confirm in writing. Agree on how to verify or build the missing time.",
   teaching_noc: "Confirm the applicant’s actual teaching or care duties, age group, and credentials. Review whether they fit the occupation being assessed.",
   language: "Ask about prior tests, confidence, and preparation time. Agree on a practice assessment and a testing plan tied to the pathway and job.",
   french_level: "Ask about current speaking, listening, reading, and writing levels. Discuss a diagnostic and review the route after results or a realistic preparation period.",
@@ -1550,13 +1704,17 @@ const buildCohbyDeliveryPhases = (
         "<b>Provincial Stream &amp; Employer Targeting:</b> Shortlist matching PNP streams (SINP, NB recruitment drives, MPNP relative stream, OINP, AAIP) and coach employer outreach or EOI registration."
       );
     }
-  } else if (config.id === "education" || config.id === "french-ee") {
+  } else if (config.id === "education" || config.id === "french-ee" || config.id === "skilled-ee") {
     phase2.push(
       "<b>CRS Score &amp; Profile Strategy:</b> Calculate full Express Entry CRS score, map spouse/language/education boosts, and draft the complete Express Entry profile once WES and test scores are in hand."
     );
     if (config.id === "education") {
       phase2.push(
         "<b>Teaching File &amp; Licensing Roadmap:</b> Assemble NTC licence, NTC letter of good standing, GES posting/appointment letters, and map provincial teacher/ECE certification steps post-ITA."
+      );
+    } else if (config.id === "skilled-ee") {
+      phase2.push(
+        "<b>Category Match &amp; Licensing Roadmap:</b> Confirm the NOC sits on the current Healthcare &amp; Social Services, Trades or STEM list, then map the regulator path (NNAS + provincial nursing college, MCC/PEBC/CSMLS, or Red Seal / provincial trade certification) and collect Ghana licence + good-standing letters."
       );
     } else {
       phase2.push(

@@ -93,6 +93,23 @@ const PATHWAYS: PathwayItem[] = [
       "No Canadian teaching licence is needed for the invitation, but you need provincial teacher or ECE certification to be hired. After the invitation: police certificates, IRCC medicals, and school reference letters listing duties, hours and salary. Keep your NTC licence and sealed transcripts ready.",
   },
   {
+    id: "skilled-ee",
+    title: "Healthcare & Skilled Trades Category Draws",
+    tag: "No Job Offer Required",
+    seats: "Healthcare & trades priority draws",
+    language: "CLB 7 minimum / CLB 9+ competitive",
+    fundsSingle: "CAD 15,263 (~GHS 125,200)",
+    fundsFamily: "CAD 28,362 (~GHS 232,600)",
+    summary:
+      "Express Entry runs dedicated draws for healthcare and social services workers and skilled trades. 2026 healthcare draws invited 3,500 to 4,000 people each (cut-offs around 467 to 475), and trades draws invited 3,000 to 3,500 (around 476 to 477).",
+    fitFor:
+      "Nurses, midwives, nursing assistants, pharmacists, lab scientists and doctors, plus electricians, plumbers, welders, carpenters and heavy-duty mechanics with a year of recent paid experience.",
+    keyFact:
+      "You need at least 12 months of full-time paid work in an eligible job within the last 3 years. Cooks were removed from the trades list in 2026.",
+    alsoRequired:
+      "IELTS/PTE results (valid 2 years) and an ECA (valid 5 years) to enter the pool, then police certificates and IRCC medicals after your invitation. Nursing, health and trade licences are not needed for the invitation but are required before you work in a regulated job in Canada.",
+  },
+  {
     id: "french-ee",
     title: "French & Express Entry Category Draws",
     tag: "No Job Offer Required",
@@ -103,7 +120,7 @@ const PATHWAYS: PathwayItem[] = [
     summary:
       "Federal Express Entry seats tighten to 100,000/yr from 2027, making French-language draws (~400 CRS cut-off) and the Francophone Community Pilot the strongest doors without Canadian experience.",
     fitFor:
-      "Applicants ready to sit TEF Canada or TCF Canada at Alliance Française Accra (or TCF Kumasi), plus healthcare, trades, and education specialists.",
+      "Applicants ready to sit TEF Canada or TCF Canada at Alliance Française Accra (or TCF Kumasi), in any skilled occupation.",
     keyFact:
       "Even NCLC 5 opens the Francophone Community Pilot; NCLC 7 unlocks high-volume French Express Entry draws.",
     alsoRequired:

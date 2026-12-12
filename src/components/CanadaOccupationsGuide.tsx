@@ -440,15 +440,16 @@ const PATHWAY_LABELS: Record<PathwayId, string> = {
   aip: "Atlantic (AIP)",
   pnp: "Provincial Nominee",
   education: "EE Education draws",
-  "french-ee": "Express Entry",
+  "skilled-ee": "Healthcare & Trades",
+  "french-ee": "French speakers",
   "study-pr": "Study-to-PR",
 };
 
 const EE_ROUTE_LABELS: Record<ExpressEntryRoute, { label: string; target: PathwayId }> = {
   education: { label: "EE Education draws", target: "education" },
-  healthcare: { label: "EE Healthcare category", target: "french-ee" },
-  trades: { label: "EE Trades category", target: "french-ee" },
-  general: { label: "Express Entry (general)", target: "french-ee" },
+  healthcare: { label: "EE Healthcare category", target: "skilled-ee" },
+  trades: { label: "EE Trades category", target: "skilled-ee" },
+  general: { label: "Express Entry (general)", target: "skilled-ee" },
 };
 
 interface CanadaOccupationsGuideProps {
