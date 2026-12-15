@@ -30,16 +30,16 @@ const PATHWAYS: PathwayItem[] = [
     tag: "Permanent Jan 2027",
     seats: "5,500 places (2027) · 14 towns",
     language: "CLB 4–5",
-    fundsSingle: "CAD 10,507 (~GHS 86,200)",
-    fundsFamily: "CAD 19,524 (~GHS 160,100)",
+    fundsSingle: "CAD 10,507",
+    fundsFamily: "CAD 19,524",
     summary:
       "14 small towns across Nova Scotia, Ontario, Manitoba, Saskatchewan, Alberta, and BC can recommend foreign workers with a designated employer offer for permanent residence.",
     fitFor:
-      "Teachers & early childhood educators, nurses, care aides (NOC 33102/44101), skilled trades, cooks, food processing, and WASSCE-level TEER 4–5 roles.",
+      "Teachers & early childhood educators, nurses, care aides (NOC 33102/44101), skilled trades, cooks, food processing, and secondary-school-level TEER 4–5 roles.",
     keyFact:
       "Rises from 5,500 places in 2027 to 6,500 by 2029. Watch town job lists opening early 2027.",
     alsoRequired:
-      "A community recommendation from the town, a WES/ECA report, police certificates from Ghana and every country you lived in 6+ months since age 18, an IRCC medical exam for every family member, and provincial licensing if your job is regulated (nurses, teachers, ECEs, electricians, plumbers).",
+      "A community recommendation from the town, a WES/ECA report, police certificates from your home country and every country you lived in 6+ months since age 18, an IRCC medical exam for every family member, and provincial licensing if your job is regulated (nurses, teachers, ECEs, electricians, plumbers).",
   },
   {
     id: "aip",
@@ -47,8 +47,8 @@ const PATHWAYS: PathwayItem[] = [
     tag: "Lowest Settlement Funds",
     seats: "6,000 places / yr (up from 4,000)",
     language: "CLB 4–5",
-    fundsSingle: "CAD 3,815 (~GHS 31,300)",
-    fundsFamily: "CAD 7,090 (~GHS 58,100)",
+    fundsSingle: "CAD 3,815",
+    fundsFamily: "CAD 7,090",
     summary:
       "The most accessible employer-driven route to permanent residence across Nova Scotia, New Brunswick, Prince Edward Island, and Newfoundland & Labrador, with no LMIA needed.",
     fitFor:
@@ -73,7 +73,7 @@ const PATHWAYS: PathwayItem[] = [
     keyFact:
       "An Express Entry-aligned provincial nomination adds +600 CRS points, effectively guaranteeing an invitation.",
     alsoRequired:
-      "A provincial nomination first, then the federal PR file: police certificates, IRCC medicals, a WES/ECA report, reference letters backed by payslips or SSNIT records, and proof of licensing eligibility for regulated occupations.",
+      "A provincial nomination first, then the federal PR file: police certificates, IRCC medicals, a WES/ECA report, reference letters backed by payslips, pension or tax records, and proof of licensing eligibility for regulated occupations.",
   },
   {
     id: "education",
@@ -81,8 +81,8 @@ const PATHWAYS: PathwayItem[] = [
     tag: "5 Eligible Teaching NOCs",
     seats: "Express Entry · Overseas Eligible",
     language: "CLB 7+",
-    fundsSingle: "CAD 15,263 (~GHS 125,200)",
-    fundsFamily: "CAD 28,362 (~GHS 232,600)",
+    fundsSingle: "CAD 15,263",
+    fundsFamily: "CAD 28,362",
     summary:
       "IRCC's dedicated Express Entry Education category invites qualified teachers, early childhood educators, special-needs instructors, and teacher assistants with overseas experience, with no Canadian job offer required.",
     fitFor:
@@ -90,7 +90,7 @@ const PATHWAYS: PathwayItem[] = [
     keyFact:
       "You do not need a Canadian provincial teaching licence to enter Express Entry or receive a PR invitation; provincial teacher certification can be completed separately.",
     alsoRequired:
-      "No Canadian teaching licence is needed for the invitation, but you need provincial teacher or ECE certification to be hired. After the invitation: police certificates, IRCC medicals, and school reference letters listing duties, hours and salary. Keep your NTC licence and sealed transcripts ready.",
+      "No Canadian teaching licence is needed for the invitation, but you need provincial teacher or ECE certification to be hired. After the invitation: police certificates, IRCC medicals, and school reference letters listing duties, hours and salary. Keep your home teaching licence (for example NTC in Ghana or QTS in the UK) and sealed transcripts ready.",
   },
   {
     id: "skilled-ee",
@@ -98,8 +98,8 @@ const PATHWAYS: PathwayItem[] = [
     tag: "No Job Offer Required",
     seats: "Healthcare & trades priority draws",
     language: "CLB 7 minimum / CLB 9+ competitive",
-    fundsSingle: "CAD 15,263 (~GHS 125,200)",
-    fundsFamily: "CAD 28,362 (~GHS 232,600)",
+    fundsSingle: "CAD 15,263",
+    fundsFamily: "CAD 28,362",
     summary:
       "Express Entry runs dedicated draws for healthcare and social services workers and skilled trades. 2026 healthcare draws invited 3,500 to 4,000 people each (cut-offs around 467 to 475), and trades draws invited 3,000 to 3,500 (around 476 to 477).",
     fitFor:
@@ -115,12 +115,12 @@ const PATHWAYS: PathwayItem[] = [
     tag: "No Job Offer Required",
     seats: "12% French target outside Quebec",
     language: "NCLC 5–7 / CLB 7",
-    fundsSingle: "CAD 15,263 (~GHS 125,200)",
-    fundsFamily: "CAD 28,362 (~GHS 232,600)",
+    fundsSingle: "CAD 15,263",
+    fundsFamily: "CAD 28,362",
     summary:
       "Federal Express Entry seats tighten to 100,000/yr from 2027, making French-language draws (~400 CRS cut-off) and the Francophone Community Pilot the strongest doors without Canadian experience.",
     fitFor:
-      "Applicants ready to sit TEF Canada or TCF Canada at Alliance Française Accra (or TCF Kumasi), in any skilled occupation.",
+      "Applicants ready to sit TEF Canada or TCF Canada at an approved test centre (available in Ghana, the UK and many other countries), in any skilled occupation.",
     keyFact:
       "Even NCLC 5 opens the Francophone Community Pilot; NCLC 7 unlocks high-volume French Express Entry draws.",
     alsoRequired:
@@ -139,9 +139,26 @@ const PATHWAYS: PathwayItem[] = [
     fitFor:
       "Graduates and families planning a master's or strategic degree with end-to-end admissions, WES/transcript verification, and proof-of-funds planning.",
     keyFact:
-      "IRCC PR application fee is CAD 1,590 per adult (CAD 270 per child); biometrics at VFS Global Accra (CAD 85).",
+      "IRCC PR application fee is CAD 1,590 per adult (CAD 270 per child); biometrics at your nearest VFS Global centre (CAD 85).",
     alsoRequired:
-      "A letter of acceptance, a Provincial Attestation Letter for most college and undergraduate programs, an upfront IRCC medical (Ghana residents studying 6+ months), and proof of funds. Police certificates and medicals are needed again later for PR.",
+      "A letter of acceptance, a Provincial Attestation Letter for most college and undergraduate programs, an upfront IRCC medical if you live in a designated country such as Ghana (usually not needed from the UK), and proof of funds. Police certificates and medicals are needed again later for PR.",
+  },
+  {
+    id: "uk-iec",
+    title: "UK Working Holiday (IEC)",
+    tag: "British Citizens 18–35",
+    seats: "Open work permit · up to 24 months",
+    language: "No English test",
+    fundsSingle: "CAD 2,500 (about £1,350)",
+    fundsFamily: "Each adult applies separately",
+    summary:
+      "British citizens aged 18 to 35 can live and work for almost any employer in Canada for up to 2 years through International Experience Canada, with no job offer and no language test.",
+    fitFor:
+      "UK graduates and young professionals who want Canadian work experience first, then a route to permanent residence through the Canadian Experience Class or a provincial employer stream.",
+    keyFact:
+      "12 months of skilled Canadian work on this permit can qualify you for Express Entry's Canadian Experience Class before the permit ends.",
+    alsoRequired:
+      "A British citizen passport valid for the whole stay, health insurance covering your entire stay, a UK police certificate from ACRO, and a return ticket or funds to buy one. A medical exam is only needed for healthcare, childcare or teaching jobs.",
   },
 ];
 
@@ -159,15 +176,15 @@ const READINESS_STEPS = [
   },
   {
     title: "WES & Document Readiness",
-    detail: "Transcript workflows, WAEC checks, and name-consistency audits across passport and certificates.",
+    detail: "Transcript workflows, school-certificate checks (e.g. WAEC or UK exam boards), and name-consistency audits across passport and certificates.",
   },
   {
     title: "Test Score Strategy",
-    detail: "Targeted planning for IELTS General, PTE Core, or TEF/TCF at Alliance Française.",
+    detail: "Targeted planning for IELTS General, CELPIP, PTE Core, or TEF/TCF. English tests are required even for British citizens and English-taught degrees.",
   },
   {
     title: "Proof-of-Funds Planning",
-    detail: "Clear CAD & GHS budgeting with steady bank-statement timelines.",
+    detail: "Clear CAD budgeting, converted to your local currency, with steady bank-statement timelines.",
   },
   {
     title: "Licensing & Certification",
@@ -175,15 +192,15 @@ const READINESS_STEPS = [
   },
   {
     title: "Proof of Work",
-    detail: "NOC-aligned reference letters on letterhead, backed by payslips, SSNIT records or salary bank statements.",
+    detail: "NOC-aligned reference letters on letterhead, backed by payslips, pension or tax records (e.g. SSNIT, HMRC/P60) or salary bank statements.",
   },
   {
     title: "Police Clearance",
-    detail: "Ghana Police CID clearance plus certificates from any country lived in 6+ months since age 18, for every adult.",
+    detail: "Your home police certificate (e.g. ACRO in the UK, Police CID in Ghana) plus any country lived in 6+ months since age 18, for every adult.",
   },
   {
     title: "Immigration Medicals",
-    detail: "IRCC panel physician exam for you, your spouse and children (even if they stay in Ghana), valid 12 months.",
+    detail: "IRCC panel physician exam for you, your spouse and children (even if they stay behind), valid 12 months.",
   },
 ];
 
@@ -213,7 +230,7 @@ const CanadaPathwaysSpotlight = () => {
                 Featured Package | Updated December 2026
               </p>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold text-foreground tracking-tight leading-[1.12]">
-                Moving to Canada from Ghana:{" "}
+                Moving to Canada:{" "}
                 <span className="text-primary">2027 Pathways</span>
               </h2>
             </div>
@@ -222,7 +239,8 @@ const CanadaPathwaysSpotlight = () => {
               <p className="text-base text-muted-foreground leading-relaxed">
                 Canada is shifting permanent residence seats toward rural towns,
                 Atlantic provinces, provincial nominees, teachers & educators, and
-                French speakers.
+                French speakers. British citizens aged 18 to 35 can also start
+                with a 2-year working holiday.
                 Explore every active route, and prepare your file in the right
                 order.
               </p>
@@ -277,7 +295,7 @@ const CanadaPathwaysSpotlight = () => {
             ))}
           </div>
 
-          {/* Kinetic Horizontal Rows for the 6 Pathways */}
+          {/* Kinetic Horizontal Rows for the 2027 Pathways */}
           <div className="mt-10">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <h3 className="text-xs font-heading font-semibold uppercase tracking-widest text-muted-foreground">
@@ -402,7 +420,7 @@ const CanadaPathwaysSpotlight = () => {
                       </div>
                     </button>
 
-                    {/* Expandable Ghana-Specific Breakdown */}
+                    {/* Expandable Pathway Breakdown */}
                     <AnimatePresence initial={false}>
                       {isExpanded && (
                         <motion.div
@@ -498,12 +516,12 @@ const CanadaPathwaysSpotlight = () => {
           {/* Qualifying Professions: NOC, TEER, pathways, licensing */}
           <CanadaOccupationsGuide onCheckPathway={openChecker} />
 
-          {/* Ghana File-Readiness Band + Legal Safeguard */}
+          {/* File-Readiness Band + Legal Safeguard */}
           <div className="mt-12 rounded-2xl bg-[#0B1E36] text-white p-7 md:p-9 border border-white/10">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-7 border-b border-white/15">
               <div>
                 <h3 className="font-heading font-bold text-xl md:text-2xl text-white">
-                  How Cohby Global Prepares Your Ghana-to-Canada File
+                  How Cohby Global Prepares Your Canada File
                 </h3>
                 <p className="text-sm text-white/75 mt-1.5 max-w-2xl">
                   Beyond the core criteria, IRCC checks admissibility and
@@ -544,7 +562,7 @@ const CanadaPathwaysSpotlight = () => {
                 </span>
               </div>
               <span className="text-white/55 flex-shrink-0">
-                Biometrics: VFS Global Accra · WES & WAEC verified
+                Biometrics at VFS Global (UK, Ghana & worldwide) · WES verified
               </span>
             </div>
           </div>
