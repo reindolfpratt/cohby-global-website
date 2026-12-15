@@ -12,7 +12,15 @@
  *   into the internal Salesforce "Advisor Case Brief (Internal)" field.
  */
 
-export type PathwayId = "rcip" | "aip" | "pnp" | "education" | "skilled-ee" | "french-ee" | "study-pr";
+export type PathwayId =
+  | "uk-iec"
+  | "rcip"
+  | "aip"
+  | "pnp"
+  | "education"
+  | "skilled-ee"
+  | "french-ee"
+  | "study-pr";
 
 export interface EligibilityOption {
   value: string;
@@ -80,6 +88,128 @@ export const optionStatus = (opt?: EligibilityOption): CriterionStatus => {
 };
 
 /* ------------------------------------------------------------------ */
+/* Applicant origin: passport / citizenship + country of residence.     */
+/* Canada's PR and English-test rules are the same for every applicant; */
+/* only the home-country documents, offices and test venues differ.     */
+/* ------------------------------------------------------------------ */
+
+export type PassportCitizenship = "United Kingdom" | "Ghana" | "Other";
+
+export const PASSPORT_OPTIONS: PassportCitizenship[] = ["United Kingdom", "Ghana", "Other"];
+
+/** Country-of-residence quick picks (free text is accepted via "Other"). */
+export const RESIDENCE_OPTIONS = ["United Kingdom", "Ghana", "Other"] as const;
+
+export interface ApplicantProfile {
+  citizenship: PassportCitizenship | "";
+  /** Country of residence, written to the standard Lead.Country field */
+  residence: string;
+}
+
+export const isUkCitizen = (profile?: Partial<ApplicantProfile>): boolean =>
+  profile?.citizenship === "United Kingdom";
+
+/** Pathways an applicant can see. The UK Working Holiday unlocks only for British citizens. */
+export const visiblePathways = (profile?: Partial<ApplicantProfile>): PathwayId[] =>
+  PATHWAY_ORDER.filter((id) => id !== "uk-iec" || isUkCitizen(profile));
+
+/** Alternatives shown on the results screen, with the UK Working Holiday offered to British citizens. */
+export const alternativesFor = (
+  config: PathwayCheckerConfig,
+  profile?: Partial<ApplicantProfile>
+): PathwayId[] => {
+  const base = config.alternatives.filter((id) => id !== "uk-iec" || isUkCitizen(profile));
+  if (isUkCitizen(profile) && config.id !== "uk-iec" && !base.includes("uk-iec")) {
+    return ["uk-iec", ...base];
+  }
+  return base;
+};
+
+const livesIn = (profile: Partial<ApplicantProfile> | undefined, country: string) =>
+  (profile?.residence ?? "").trim().toLowerCase() === country.toLowerCase();
+
+const hasTie = (profile: Partial<ApplicantProfile> | undefined, country: PassportCitizenship) =>
+  profile?.citizenship === country || livesIn(profile, country);
+
+/** Customer-facing replacements for generic checklist items, by origin (plain English). */
+const localizeCustomerItem = (item: string | undefined, profile?: Partial<ApplicantProfile>) => {
+  if (!item) return item;
+  const uk = hasTie(profile, "United Kingdom");
+  const gh = hasTie(profile, "Ghana");
+  if (!uk && !gh) return item;
+  const police = uk && gh
+    ? "UK (ACRO) and Ghana Police certificates"
+    : uk
+    ? "UK police certificate (ACRO)"
+    : "Ghana Police CID certificate";
+  if (item === "Valid passport, police check & medical checkup") return `Valid passport, ${police} & medical checkup`;
+  if (item === "Renewed passport, police check & medical checkup") return `Renewed passport, ${police} & medical checkup`;
+  return item;
+};
+
+interface OriginNotes {
+  /** Short label for the Salesforce brief header */
+  label: string;
+  /** Technical, internal-only checklist lines */
+  checklist: string[];
+}
+
+/** Internal advisor notes per origin. A Ghanaian living in the UK gets both sets of documents. */
+export const buildOriginNotes = (profile?: Partial<ApplicantProfile>): OriginNotes => {
+  const citizenship = profile?.citizenship || "Not stated";
+  const residence = profile?.residence?.trim() || "Not stated";
+  const ukCitizen = profile?.citizenship === "United Kingdom";
+  const ghCitizen = profile?.citizenship === "Ghana";
+  const ukResident = livesIn(profile, "United Kingdom");
+  const ghResident = livesIn(profile, "Ghana");
+  const lines: string[] = [];
+
+  // Police certificates
+  const police: string[] = [];
+  if (ukCitizen || ukResident) police.push("UK: ACRO Police Certificate (apply online at acro.police.uk; allow 10 working days standard)");
+  if (ghCitizen || ghResident) police.push("Ghana: Police CID fingerprint clearance certificate (CID HQ Accra or Ghana Police e-Services)");
+  if (!ukCitizen && !ghCitizen) police.push(`Country of citizenship (${citizenship}): national police certificate per IRCC country instructions`);
+  if (residence !== "Not stated" && !ukResident && !ghResident && residence.toLowerCase() !== citizenship.toLowerCase())
+    police.push(`Country of residence (${residence}): national police certificate per IRCC country instructions`);
+  lines.push(`<b>Police certificates:</b> ${police.join("; ")}; plus every other country lived in 6+ months since age 18 (applicant & spouse).`);
+
+  // Passport
+  if (ukCitizen) lines.push("<b>Passport:</b> British citizen passport (HM Passport Office); 2+ years validity before filing. Check name matches birth certificate, deed poll or marriage certificate.");
+  else if (ghCitizen) lines.push("<b>Passport:</b> Ghana passport (Ghana Passport Office); 2+ years validity before filing.");
+  else lines.push("<b>Passport:</b> National passport with 2+ years validity before filing.");
+
+  // Name consistency
+  if (ghCitizen || ghResident)
+    lines.push("<b>Name-consistency check:</b> Identical spelling across passport, birth certificate, WAEC/WASSCE certificates and university degrees (statutory declaration if mismatched).");
+  if (ukCitizen || ukResident)
+    lines.push("<b>Name-consistency check:</b> Identical names across passport, birth certificate, GCSE/A-level certificates, degree, and any deed poll or marriage certificate.");
+  if (!(ghCitizen || ghResident) && !(ukCitizen || ukResident))
+    lines.push("<b>Name-consistency check:</b> Identical spelling across passport, birth certificate, school certificates and degrees (statutory declaration if mismatched).");
+
+  // Work evidence
+  if (ghCitizen || ghResident) lines.push("<b>Work evidence (Ghana):</b> Employer letters + payslips, SSNIT statements, GRA tax records or bank salary credits.");
+  if (ukCitizen || ukResident) lines.push("<b>Work evidence (UK):</b> Employer letters + payslips, P60s, and HMRC employment history (personal tax account).");
+
+  // English test: no exemption for anyone
+  lines.push("<b>English test:</b> IELTS General Training, CELPIP-General or PTE Core is required for PR even for British citizens and holders of English-taught degrees (no nationality or degree exemption).");
+
+  // Medical
+  if (ukResident) lines.push("<b>Medical:</b> IRCC panel physician in the UK when instructed (no upfront IME for UK residents on most temporary routes unless working in health, childcare or education).");
+  else if (ghResident) lines.push("<b>Medical:</b> IRCC panel physician in Ghana; upfront IME required for study permits and stays over 6 months (designated country). Include ALL family members.");
+  else lines.push("<b>Medical:</b> IRCC panel physician in the country of residence; check the designated-country list for upfront IME.");
+
+  // Biometrics
+  if (ukResident) lines.push("<b>Biometrics:</b> VFS Global Canada visa application centre in the UK (book the nearest centre; verify current locations before booking).");
+  else if (ghResident) lines.push("<b>Biometrics:</b> VFS Global Accra (relocated Sep 2026; verify current address before booking).");
+  else lines.push("<b>Biometrics:</b> Nearest VFS Global Canada visa application centre in the country of residence.");
+
+  // UK Working Holiday screening
+  if (ukCitizen) lines.push("<b>UK citizen:</b> Also screen the IEC Working Holiday (British citizens aged 18 to 35, open work permit up to 24 months, no job offer or English test needed).");
+
+  return { label: `${citizenship} passport · resides in ${residence}`, checklist: lines };
+};
+
+/* ------------------------------------------------------------------ */
 /* Shared admissibility questions (plain English for customers,        */
 /* deeply detailed technical notes for the Salesforce advisor brief)   */
 /* ------------------------------------------------------------------ */
@@ -99,7 +229,7 @@ const policeQuestion = (opts?: {
   customerItem: "Valid passport, police check & medical checkup",
   internalChecklist:
     opts?.internalChecklist ??
-    "Ghana Police CID fingerprint clearance certificate + police certificates from every country lived in 6+ months since age 18 (applicant & spouse).",
+    "Police clearance certificate from the applicant's country of citizenship and residence (see Origin-Specific Document Notes for the issuing authority) + certificates from every country lived in 6+ months since age 18 (applicant & spouse).",
   options: [
     {
       value: "clean_have",
@@ -111,7 +241,7 @@ const policeQuestion = (opts?: {
       label: "Yes, I have a clean record (I just have not applied for the certificate yet)",
       passes: true,
       internalNote:
-        "Clean record declared, but police certificate(s) not yet obtained. Instruct applicant to apply at Ghana Police Service CID Headquarters (Accra, fingerprint-based) or via Ghana Police e-Services, PLUS obtain certificates from every country lived in for 6+ months since age 18 (e.g. UK, Nigeria, UAE). Allow several weeks so they are ready when IRCC asks.",
+        "Clean record declared, but police certificate(s) not yet obtained. Instruct applicant to apply to the issuing authority for their country (see Origin-Specific Document Notes: e.g. ACRO for the UK, Ghana Police CID for Ghana), PLUS obtain certificates from every country lived in for 6+ months since age 18. Allow several weeks so they are ready when IRCC asks.",
     },
     {
       value: "record",
@@ -138,11 +268,11 @@ const medicalQuestion = (opts?: {
   prompt: "Does anyone in your family have a serious long-term health condition?",
   hint:
     opts?.hint ??
-    "Applicants and their immediate family do a standard medical checkup with an approved doctor in Ghana.",
+    "Applicants and their immediate family do a standard medical checkup with a Canada-approved doctor in their country.",
   customerItem: "Valid passport, police check & medical checkup",
   internalChecklist:
     opts?.internalChecklist ??
-    "Immigration Medical Exam (IME) with an IRCC-approved panel physician in Ghana for principal applicant, spouse, and ALL dependent children (including non-accompanying dependants).",
+    "Immigration Medical Exam (IME) with an IRCC-approved panel physician in the country of residence for principal applicant, spouse, and ALL dependent children (including non-accompanying dependants).",
   options: [
     {
       value: "done",
@@ -155,7 +285,7 @@ const medicalQuestion = (opts?: {
       passes: true,
       internalNote:
         opts?.readyNote ??
-        "IME still to be completed with an IRCC panel physician in Ghana when IRCC instructs. CRITICAL: include every family member (spouse & all children), even non-accompanying dependants staying in Ghana, skipping a non-accompanying dependant permanently blocks sponsoring them later (R117(9)(d)). Results valid 12 months.",
+        "IME still to be completed with an IRCC panel physician in the country of residence when IRCC instructs. CRITICAL: include every family member (spouse & all children), even non-accompanying dependants staying in the home country, skipping a non-accompanying dependant permanently blocks sponsoring them later (R117(9)(d)). Results valid 12 months.",
     },
     {
       value: "condition",
@@ -181,7 +311,7 @@ const historyQuestion = (): EligibilityQuestion => ({
     "A past visa refusal does not automatically stop you, we just need to know so we handle it properly.",
   customerItem: "Valid passport, police check & medical checkup",
   internalChecklist:
-    "Ghana passport with 2+ years validity + full declaration & explanation of any prior visa refusals or overstays (plus statutory declaration if name differs across passport/WAEC/degree).",
+    "Passport with 2+ years validity + full declaration & explanation of any prior visa refusals or overstays (plus statutory declaration if name differs across passport, school certificates and degree).",
   options: [
     {
       value: "clean",
@@ -194,9 +324,9 @@ const historyQuestion = (): EligibilityQuestion => ({
       passes: true,
       customerItem: "Renewed passport, police check & medical checkup",
       internalChecklist:
-        "Renew Ghana passport immediately via Ghana Passport Office (at least 2 years' validity recommended) + check name consistency across passport, birth certificate, WAEC, and degree.",
+        "Renew passport immediately via the issuing passport office (see Origin-Specific Document Notes; at least 2 years' validity recommended) + check name consistency across passport, birth certificate, school certificates, and degree.",
       internalNote:
-        "PASSPORT EXPIRING / EXPIRED (<2 years validity). Advise immediate renewal at Ghana Passport Office before submission, IRCC cannot issue a visa/permit beyond passport expiry. Also audit exact spelling consistency across passport, birth certificate, WASSCE, and university transcripts.",
+        "PASSPORT EXPIRING / EXPIRED (<2 years validity). Advise immediate renewal with the issuing passport office before submission, IRCC cannot issue a visa/permit beyond passport expiry. Also audit exact spelling consistency across passport, birth certificate, school-leaving certificates, and university transcripts.",
     },
     {
       value: "refused",
@@ -224,18 +354,18 @@ const historyQuestion = (): EligibilityQuestion => ({
 const workEvidenceQuestion = (): EligibilityQuestion => ({
   id: "work_evidence",
   criterion: "Work Records",
-  technicalCriterion: "Proof of Work Experience (NOC Letters, Payslips, SSNIT & Tax)",
+  technicalCriterion: "Proof of Work Experience (NOC Letters, Payslips, Pension & Tax Records)",
   group: "admissibility",
   prompt: "Can you get documents showing your work history?",
   hint:
-    "For example: a letter from your employer, payslips, SSNIT statements, or bank statements showing your pay.",
+    "For example: a letter from your employer, payslips, pension or tax records, or bank statements showing your pay.",
   customerItem: "Work reference letters & pay records",
   internalChecklist:
-    "Employer reference letters on company letterhead (job title, NOC-aligned duties, hours/week, salary, exact dates) corroborated by payslips, SSNIT statements, bank salary credits, or GRA tax records.",
+    "Employer reference letters on company letterhead (job title, NOC-aligned duties, hours/week, salary, exact dates) corroborated by payslips, pension/social-security contribution records, bank salary credits, or tax records (see Origin-Specific Document Notes).",
   options: [
     {
       value: "full",
-      label: "Yes, I can get employer letters plus payslips, SSNIT or bank records",
+      label: "Yes, I can get employer letters plus payslips, pension, tax or bank records",
       passes: true,
     },
     {
@@ -243,7 +373,7 @@ const workEvidenceQuestion = (): EligibilityQuestion => ({
       label: "Partly: I can get a letter, but I have few payslips or was paid in cash",
       passes: true,
       internalNote:
-        "WEAK PROOF OF EMPLOYMENT (incomplete payslips / missing SSNIT / cash salary). Leading IRCC refusal trigger for West African worker files. Build corroborating pack: signed appointment/promotion/contract letters, GRA tax clearance/PAYE receipts, bank deposit patterns, company registration/employer contact verification, and verify letter duties strictly match the target NOC 2021 lead statement.",
+        "WEAK PROOF OF EMPLOYMENT (incomplete payslips / missing pension or tax records / cash salary). Leading IRCC refusal trigger for worker files. Build corroborating pack: signed appointment/promotion/contract letters, tax clearance or payroll tax receipts (e.g. Ghana GRA/SSNIT, UK HMRC P60s), bank deposit patterns, company registration/employer contact verification, and verify letter duties strictly match the target NOC 2021 lead statement.",
     },
     {
       value: "none",
@@ -260,7 +390,7 @@ const workEvidenceQuestion = (): EligibilityQuestion => ({
 /**
  * Everyday job selector. Customers just pick what they do; the backend
  * Salesforce dossier automatically maps exact NOC 2021 codes, TEER levels,
- * Canadian licensing bodies, and Ghana-specific documents.
+ * Canadian licensing bodies, and origin-specific (UK / Ghana / other) documents.
  */
 const occupationQuestion = (opts?: { hint?: string }): EligibilityQuestion => ({
   id: "occupation",
@@ -274,13 +404,13 @@ const occupationQuestion = (opts?: { hint?: string }): EligibilityQuestion => ({
   options: [
     {
       value: "teacher",
-      label: "School teacher (kindergarten, primary, JHS or SHS)",
+      label: "School teacher (kindergarten, primary or secondary)",
       passes: true,
       customerItem: "Canadian work registration (guided by our team)",
       internalChecklist:
-        "NOC 41220 (Secondary) / 41221 (Elementary/KG) · TEER 1: Collect NTC licence, NTC letter of good standing, sealed B.Ed/PGDE transcripts, GES appointment/posting letters, SSNIT records; map provincial teacher certification (OCT, BC TCB, NS Teacher Certification).",
+        "NOC 41220 (Secondary) / 41221 (Elementary/KG) · TEER 1: Collect home teaching licence/registration + letter of good standing (Ghana: NTC licence, GES appointment/posting letters, SSNIT records; UK: TRN/QTS record from the Teaching Regulation Agency or GTC Scotland registration, plus DBS/PVG), sealed B.Ed/PGDE/PGCE transcripts; map provincial teacher certification (OCT, BC TCB, NS Teacher Certification).",
       internalNote:
-        "TEACHER: NOC 41220 / 41221 (TEER 1). Also eligible for Express Entry Education Category draws (no job offer needed for ITA). Regulated profession in Canada: provincial teacher certification (e.g. OCT, BC TCB, NS Teacher Certification) required before teaching hire, NOT required to receive ITA. Collect NTC licence + letter of good standing, sealed university transcripts, GES posting/appointment letters.",
+        "TEACHER: NOC 41220 / 41221 (TEER 1). Also eligible for Express Entry Education Category draws (no job offer needed for ITA). Regulated profession in Canada: provincial teacher certification (e.g. OCT, BC TCB, NS Teacher Certification) required before teaching hire, NOT required to receive ITA. Collect teaching licence/registration + letter of good standing (Ghana: NTC + GES letters; UK: QTS/TRN or GTCS), sealed university transcripts and employer appointment letters.",
     },
     {
       value: "ece",
@@ -298,9 +428,9 @@ const occupationQuestion = (opts?: { hint?: string }): EligibilityQuestion => ({
       passes: true,
       customerItem: "Canadian work registration (guided by our team)",
       internalChecklist:
-        "NOC 31301 (RN, TEER 1) / 32101 (LPN, TEER 2) / 31303 (Midwife, TEER 1): Start NNAS assessment early + NMC Ghana verification + school-sent transcripts -> provincial college (CNO, NSCN, BCCNM) -> NCLEX-RN / REx-PN. Note: RNs/LPNs can also accept AIP/RCIP nurse aide (33102) or home support (44101) offers.",
+        "NOC 31301 (RN, TEER 1) / 32101 (LPN, TEER 2) / 31303 (Midwife, TEER 1): Start NNAS assessment early + home nursing regulator verification (NMC Ghana / NMC UK) + school-sent transcripts -> provincial college (CNO, NSCN, BCCNM) -> NCLEX-RN / REx-PN. Note: RNs/LPNs can also accept AIP/RCIP nurse aide (33102) or home support (44101) offers.",
       internalNote:
-        "NURSE / MIDWIFE: NOC 31301 / 32101 / 31303 (TEER 1–2). Regulated with LONGEST lead time: start NNAS (National Nursing Assessment Service) + NMC Ghana verification + sealed nursing college transcripts immediately -> provincial nursing college -> NCLEX-RN / REx-PN. Fast-track employer option: RNs/LPNs can use experience for AIP/RCIP nurse aide (NOC 33102) or home support worker (NOC 44101) offers while completing licensing.",
+        "NURSE / MIDWIFE: NOC 31301 / 32101 / 31303 (TEER 1–2). Regulated with LONGEST lead time: start NNAS (National Nursing Assessment Service) + home nursing regulator verification (NMC Ghana / NMC UK) + sealed nursing college transcripts immediately -> provincial nursing college -> NCLEX-RN / REx-PN. Fast-track employer option: RNs/LPNs can use experience for AIP/RCIP nurse aide (NOC 33102) or home support worker (NOC 44101) offers while completing licensing.",
     },
     {
       value: "health_pro",
@@ -308,7 +438,7 @@ const occupationQuestion = (opts?: { hint?: string }): EligibilityQuestion => ({
       passes: true,
       customerItem: "Canadian work registration (guided by our team)",
       internalChecklist:
-        "Regulated healthcare specialist: Verify exact NOC & Canadian regulator (Physicians: MCC/physiciansapply.ca + PRA; Pharmacists: PEBC; Med Lab Technologists: CSMLS) + Ghana regulatory body good standing.",
+        "Regulated healthcare specialist: Verify exact NOC & Canadian regulator (Physicians: MCC/physiciansapply.ca + PRA; Pharmacists: PEBC; Med Lab Technologists: CSMLS) + home regulator good standing (e.g. Ghana MDC / Pharmacy Council; UK GMC / GPhC / HCPC).",
       internalNote:
         "REGULATED HEALTHCARE SPECIALIST (Express Entry Healthcare Category eligible). Confirm exact NOC & regulator immediately: Physicians (MCC / physiciansapply.ca + provincial Practice-Ready Assessment), Pharmacists (PEBC), Medical Lab Technologists (CSMLS). High licensing lead time.",
     },
@@ -327,9 +457,9 @@ const occupationQuestion = (opts?: { hint?: string }): EligibilityQuestion => ({
       passes: true,
       customerItem: "Canadian trade certificate (guided by our team)",
       internalChecklist:
-        "Skilled Trade (e.g. Electrician 72200, Plumber 72300, Welder 72106, Carpenter 72310, Mechanic 72410: TEER 2): Collect CTVET/NVTI certificates, Energy Commission licence (if held), apprenticeship/employer hours; assess compulsory trade Red Seal / provincial equivalency exam.",
+        "Skilled Trade (e.g. Electrician 72200, Plumber 72300, Welder 72106, Carpenter 72310, Mechanic 72410: TEER 2): Collect trade certificates (Ghana: CTVET/NVTI, Energy Commission licence; UK: NVQ/City & Guilds, JIB/ECS card), apprenticeship/employer hours; assess compulsory trade Red Seal / provincial equivalency exam.",
       internalNote:
-        "SKILLED TRADE (TEER 2). Electricians (72200) and Plumbers (72300) are compulsory trades in most provinces (require Trade Equivalency Assessment + Red Seal / provincial exam); Welders need CWB tickets; Auto Mechanics compulsory in ON/AB. Strong fit for Express Entry Trades draws, Saskatchewan, Alberta Rural Renewal, and RCIP. Collect CTVET/NVTI certificates and documented trade hours.",
+        "SKILLED TRADE (TEER 2). Electricians (72200) and Plumbers (72300) are compulsory trades in most provinces (require Trade Equivalency Assessment + Red Seal / provincial exam); Welders need CWB tickets; Auto Mechanics compulsory in ON/AB. Strong fit for Express Entry Trades draws, Saskatchewan, Alberta Rural Renewal, and RCIP. Collect trade certificates (CTVET/NVTI, NVQ/City & Guilds) and documented trade hours.",
     },
     {
       value: "professional",
@@ -347,9 +477,9 @@ const occupationQuestion = (opts?: { hint?: string }): EligibilityQuestion => ({
       passes: true,
       customerItem: "Canadian commercial driving licence (after arrival)",
       internalChecklist:
-        "Transport Truck Driver (NOC 73300 · TEER 3): Ghana licence is NOT exchangeable; requires provincial Class 1 / AZ commercial licence with MELT training in Canada. Target PNP/RCIP transport employers.",
+        "Transport Truck Driver (NOC 73300 · TEER 3): Foreign commercial licences (incl. Ghana and UK) are NOT exchangeable for Class 1 / AZ; requires provincial Class 1 / AZ commercial licence with MELT training in Canada. Target PNP/RCIP transport employers.",
       internalNote:
-        "COMMERCIAL DRIVER: NOC 73300 (TEER 3). Ghana commercial licence is NOT directly exchangeable in Canada; applicant must complete provincial Class 1 / AZ licence + Mandatory Entry-Level Training (MELT) upon arrival. Verify clean DVLA driving abstract and long-haul verifiable hours.",
+        "COMMERCIAL DRIVER: NOC 73300 (TEER 3). Foreign commercial licences (Ghana, UK and others) are NOT directly exchangeable in Canada; applicant must complete provincial Class 1 / AZ licence + Mandatory Entry-Level Training (MELT) upon arrival. Verify clean driving record (Ghana DVLA / UK DVLA abstract) and long-haul verifiable hours.",
     },
     {
       value: "other",
@@ -382,11 +512,11 @@ const expressEntryFundsQuestion = (): EligibilityQuestion => ({
   criterion: "Arrival Savings",
   technicalCriterion: "Express Entry Settlement Funds (CAD 15,263 Single / CAD 28,362 Family of 4)",
   prompt:
-    "Can you show about GHS 125,200 (CAD 15,263) for yourself, or GHS 232,600 (CAD 28,362) for a family of 4, in savings?",
+    "Can you show about CAD 15,263 for yourself, or CAD 28,362 for a family of 4, in savings?",
   hint: "This is not a fee, the money stays yours to support yourself when you first arrive.",
   customerItem: "Proof of arrival savings",
   internalChecklist:
-    "Express Entry Proof of Funds (IRCC table): CAD 15,263 (~GHS 125,200) single / CAD 28,362 (~GHS 232,600) family of 4: Ghanaian bank letter + 6 months steady statements (no sudden lump sums or borrowed funds). Waived only if holding valid Canadian job offer + work authorization.",
+    "Express Entry Proof of Funds (IRCC table): CAD 15,263 single / CAD 28,362 family of 4: official bank letter + 6 months steady statements (no sudden lump sums or borrowed funds). Waived only if holding valid Canadian job offer + work authorization.",
   options: [
     {
       value: "ready",
@@ -405,7 +535,7 @@ const expressEntryFundsQuestion = (): EligibilityQuestion => ({
       label: "No, I will not be able to show this amount",
       passes: false,
       gapNote:
-        "This route requires higher arrival savings. Eastern Canada's Atlantic route requires much less (around GHS 31,300).",
+        "This route requires higher arrival savings. Eastern Canada's Atlantic route requires much less (around CAD 3,815).",
       internalNote:
         "FUNDS BLOCKER FOR EXPRESS ENTRY (cannot meet CAD 15,263 single / CAD 28,362 family of 4). Immediately recommend pivoting to Atlantic Immigration Program (AIP: CAD 3,815 single / CAD 7,090 family of 4) or RCIP (CAD 10,507 single).",
     },
@@ -417,6 +547,149 @@ const expressEntryFundsQuestion = (): EligibilityQuestion => ({
 /* ------------------------------------------------------------------ */
 
 export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
+  "uk-iec": {
+    id: "uk-iec",
+    title: "UK Working Holiday in Canada",
+    shortTitle: "UK Working Holiday",
+    subtitle: "For British citizens aged 18 to 35: live and work almost anywhere in Canada for up to 2 years, with no job offer needed.",
+    internalTitle: "International Experience Canada (IEC) Working Holiday: UK Youth Mobility",
+    internalBaseline:
+      "IEC Working Holiday under the UK-Canada youth mobility arrangement: British citizens aged 18 to 35 inclusive on the day the IEC profile is submitted. Open work permit up to 24 months (a second participation of up to 12 months is possible). No job offer, LMIA or language test required. Proof of funds CAD 2,500 plus a return ticket or funds to buy one; health insurance valid for the entire stay (permit may be limited to insurance expiry). Process: IEC profile -> Working Holiday pool -> Invitation to Apply (accept within 10 days) -> work permit application within 20 days -> POE Letter of Introduction -> activate at port of entry within 12 months. Fees: IEC participation CAD 179.75 + open work permit holder CAD 100 + biometrics CAD 85 (VFS Global UK). Medical exam only if working in health, childcare or primary/secondary education, or 6+ months in a designated country in the past year. PR bridge: 12 months full-time skilled (TEER 0-3) Canadian work -> Canadian Experience Class via Express Entry; also PNP employer streams. Verify current-season quotas and fees on IRCC before advising.",
+    eligibleMessage:
+      "You look like a strong fit to live and work in Canada for up to 2 years with no job offer needed. Our team will guide your application step by step and plan how this experience can lead to staying permanently.",
+    ineligibleMessage:
+      "This route has strict age and passport rules, but there are other ways to move to Canada. Our team can check them with you.",
+    alternatives: ["skilled-ee", "study-pr", "pnp"],
+    questions: [
+      {
+        id: "iec_age",
+        criterion: "Age",
+        technicalCriterion: "IEC Age Limit (18 to 35 inclusive at profile submission)",
+        prompt: "How old are you today?",
+        hint: "This route is open to British citizens aged 18 to 35 when they apply.",
+        customerItem: "British passport (aged 18 to 35 when you apply)",
+        options: [
+          { value: "18_35", label: "Between 18 and 35", passes: true },
+          {
+            value: "36_plus",
+            label: "36 or older",
+            passes: false,
+            gapNote: "This route is only open to British citizens aged 18 to 35. Other Canadian routes do not have this age limit.",
+            internalNote: "IEC AGE BLOCKER (36+). Pivot to Express Entry (skilled / category draws), PNP or Study-to-PR.",
+          },
+          {
+            value: "under_18",
+            label: "Under 18",
+            passes: false,
+            gapNote: "You can apply once you turn 18. Our team can help you plan ahead.",
+            internalNote: "IEC AGE BLOCKER (under 18). Nurture lead until 18th birthday.",
+          },
+        ],
+      },
+      {
+        id: "iec_passport",
+        criterion: "British Passport",
+        technicalCriterion: "IEC Country of Citizenship (British citizen passport valid for the full stay)",
+        prompt: "Do you have a British citizen passport that will be valid for your whole stay?",
+        hint: "Your permit cannot last longer than your passport.",
+        customerItem: "British passport (aged 18 to 35 when you apply)",
+        options: [
+          { value: "valid", label: "Yes, and it is valid for at least 2 more years", passes: true },
+          {
+            value: "expiring",
+            label: "Yes, but it expires within the next 2 years",
+            passes: true,
+            customerItem: "Renewed British passport",
+            internalNote: "PASSPORT EXPIRY CAPS PERMIT LENGTH. Renew via HM Passport Office before submitting the work permit application so the permit can run the full 24 months.",
+          },
+          {
+            value: "other_british",
+            label: "No, I have a different type of British passport (for example BN(O) or overseas territories) or no British passport",
+            passes: false,
+            gapNote: "This route is for British citizen passport holders. Our team can check which other routes fit your passport.",
+            internalNote: "NOT A BRITISH CITIZEN PASSPORT (e.g. BN(O), BOTC, BPP). Not eligible under the UK IEC arrangement; check other IEC countries of citizenship or standard routes.",
+          },
+        ],
+      },
+      {
+        id: "iec_history",
+        criterion: "Previous Working Holiday",
+        technicalCriterion: "Previous IEC Participation (UK: up to 2 participations)",
+        prompt: "Have you done a working holiday in Canada before?",
+        hint: "British citizens can usually take part twice.",
+        options: [
+          { value: "first", label: "No, this would be my first time", passes: true },
+          {
+            value: "once",
+            label: "Yes, once before",
+            passes: true,
+            internalNote: "SECOND IEC PARTICIPATION. Confirm the first permit's category and dates; second participation is a new profile, pool entry and invitation (typically up to 12 months). Verify current-season rules on IRCC.",
+          },
+          {
+            value: "twice",
+            label: "Yes, twice already",
+            passes: false,
+            gapNote: "You have already used this route the maximum number of times. Our team can check other ways to return to Canada.",
+            internalNote: "IEC PARTICIPATIONS EXHAUSTED. Pivot to Express Entry (CEC if 12+ months skilled Canadian work), PNP or employer-driven work permit.",
+          },
+        ],
+      },
+      {
+        id: "iec_funds",
+        criterion: "Savings",
+        technicalCriterion: "IEC Proof of Funds (CAD 2,500 + return ticket or funds for one)",
+        prompt: "Can you show at least CAD 2,500 in savings (about £1,350) when you arrive?",
+        hint: "This is not a fee, the money stays yours to support yourself when you first arrive.",
+        customerItem: "Proof of CAD 2,500 savings",
+        options: [
+          { value: "ready", label: "Yes, I already have this amount saved", passes: true },
+          {
+            value: "building",
+            label: "Not yet, but I am saving toward it",
+            passes: true,
+            internalNote: "IEC FUNDS BUILDING (CAD 2,500 + return ticket or funds for one). Border officers may ask for a recent bank statement at the port of entry.",
+          },
+          {
+            value: "no",
+            label: "No, I will not be able to show this amount",
+            passes: false,
+            gapNote: "You need about CAD 2,500 in savings for this route. Our team can help you plan toward it.",
+            internalNote: "IEC FUNDS BLOCKER. Cannot show CAD 2,500; nurture until funds are in place.",
+          },
+        ],
+      },
+      {
+        id: "iec_insurance",
+        criterion: "Health Insurance",
+        technicalCriterion: "IEC Health Insurance (valid for the entire stay)",
+        prompt: "Will you buy health insurance that covers your whole stay in Canada?",
+        hint: "Canada requires it, and your permit can be cut short to match your insurance.",
+        customerItem: "Health insurance for your whole stay",
+        options: [
+          { value: "yes", label: "Yes, I will buy cover for my whole stay", passes: true },
+          {
+            value: "unsure",
+            label: "I am not sure yet",
+            passes: true,
+            internalNote: "INSURANCE NOT CONFIRMED. Permit may be issued only for the insured period at the port of entry; advise full-stay cover (medical, hospitalisation, repatriation).",
+          },
+        ],
+      },
+      policeQuestion({
+        hint: "Canada may ask for a UK police certificate (from ACRO) and one from any country you lived in for 6+ months.",
+        internalChecklist:
+          "ACRO Police Certificate (UK) + certificates from every country lived in 6+ months since age 18, uploaded with the IEC work permit application.",
+      }),
+      medicalQuestion({
+        hint: "A medical check is only needed for some jobs (such as healthcare, childcare or teaching) or if you recently lived in certain countries.",
+        internalChecklist:
+          "IME only if the applicant plans to work in health, childcare or primary/secondary education, or spent 6+ months in a designated country in the past year (IRCC panel physician in the UK).",
+        readyNote:
+          "IME NOT USUALLY NEEDED for IEC unless intended work is in health, childcare or primary/secondary education, or 6+ months in a designated country in the past year. Without an IME the permit carries an occupation restriction for those sectors.",
+      }),
+      historyQuestion(),
+    ],
+  },
   rcip: {
     id: "rcip",
     title: "Canada Rural Towns Route",
@@ -424,7 +697,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
     subtitle: "5,500 permanent places in 2027 across 14 welcoming smaller towns in Canada.",
     internalTitle: "Rural Community Immigration Program (RCIP)",
     internalBaseline:
-      "Permanent program from 1 Jan 2027 (5,500 places in 2027 -> 6,500 by 2029) across 14 designated communities (NS, ON, MB, SK, AB, BC). Employer-designated job offer + community recommendation required. TEER 0–5 accepted (CLB 4–6 by TEER). IRCC fees: CAD 1,590/adult + CAD 270/child + CAD 85 biometrics (VFS Accra). Zero job-offer/LMIA fees paid by worker.",
+      "Permanent program from 1 Jan 2027 (5,500 places in 2027 -> 6,500 by 2029) across 14 designated communities (NS, ON, MB, SK, AB, BC). Employer-designated job offer + community recommendation required. TEER 0–5 accepted (CLB 4–6 by TEER). IRCC fees: CAD 1,590/adult + CAD 270/child + CAD 85 biometrics (VFS Global). Zero job-offer/LMIA fees paid by worker.",
     eligibleMessage:
       "You meet the main requirements for Canada's rural towns route. Our advisors will guide you through every step and document.",
     ineligibleMessage:
@@ -434,22 +707,22 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
       {
         id: "education",
         criterion: "Education",
-        technicalCriterion: "Education Credential & WES / WAEC ECA (Secondary Minimum)",
+        technicalCriterion: "Education Credential & WES ECA (Secondary Minimum)",
         prompt: "What is your highest completed level of schooling?",
-        hint: "Secondary school (WASSCE / SHS) or higher is accepted for this route.",
+        hint: "A completed secondary school certificate (for example WASSCE, A-levels or equivalent) or higher is accepted for this route.",
         customerItem: "School certificates & transcripts",
         internalChecklist:
-          "WES Educational Credential Assessment (ECA): University sends sealed transcripts directly to WES; WASSCE verified via WAEC (allow 2–4 months). Check exact name consistency.",
+          "WES Educational Credential Assessment (ECA): University sends sealed transcripts directly to WES; secondary certificates verified at source (e.g. WASSCE via WAEC, UK A-levels/GCSEs via the exam board) (allow 2–4 months). Check exact name consistency.",
         options: [
           { value: "degree", label: "University degree, HND or diploma", passes: true },
-          { value: "secondary", label: "Secondary school certificate (WASSCE / SHS)", passes: true },
+          { value: "secondary", label: "Secondary school certificate (e.g. WASSCE, A-levels or equivalent)", passes: true },
           {
             value: "below_secondary",
             label: "I did not finish secondary school",
             passes: false,
             gapNote: "This route requires at least a completed secondary school certificate.",
             internalNote:
-              "EDUCATION BLOCKER: RCIP requires at least a Canadian high-school equivalent (WASSCE/SHS with ECA).",
+              "EDUCATION BLOCKER: RCIP requires at least a Canadian high-school equivalent (completed secondary school, e.g. WASSCE or A-levels, with ECA).",
           },
         ],
       },
@@ -487,7 +760,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         hint: "This route only asks for a basic to moderate English score, we help you pick the right test and prepare.",
         customerItem: "English test result",
         internalChecklist:
-          "IRCC-approved English test (IELTS General via IDP Accra or PTE Core): Target CLB 4 (TEER 4–5), CLB 5 (TEER 2–3), or CLB 6 (TEER 0–1).",
+          "IRCC-approved English test (IELTS General or PTE Core): Target CLB 4 (TEER 4–5), CLB 5 (TEER 2–3), or CLB 6 (TEER 0–1).",
         options: [
           { value: "has_score", label: "I already have an English test result from the last 2 years", passes: true },
           {
@@ -495,7 +768,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
             label: "Yes, I speak English and can take the test",
             passes: true,
             internalNote:
-              "LANGUAGE TEST PENDING: Book IELTS General (IDP Accra) or PTE Core. Target CLB 4 (TEER 4–5), CLB 5 (TEER 2–3), or CLB 6 (TEER 0–1). Verify exact band scores once taken.",
+              "LANGUAGE TEST PENDING: Book IELTS General or PTE Core. Target CLB 4 (TEER 4–5), CLB 5 (TEER 2–3), or CLB 6 (TEER 0–1). Verify exact band scores once taken.",
           },
           {
             value: "not_ready",
@@ -512,11 +785,11 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         criterion: "Arrival Savings",
         technicalCriterion: "RCIP Settlement Funds (CAD 10,507 Single / CAD 19,524 Family of 4)",
         prompt:
-          "Can you show about GHS 86,200 (CAD 10,507) for yourself, or GHS 160,100 (CAD 19,524) for a family of 4, in savings?",
+          "Can you show about CAD 10,507 for yourself, or CAD 19,524 for a family of 4, in savings?",
         hint: "This is not a fee, the money stays yours to support yourself when you first arrive.",
         customerItem: "Proof of arrival savings",
         internalChecklist:
-          "RCIP Settlement Funds: CAD 10,507 (~GHS 86,200) single / CAD 19,524 (~GHS 160,100) family of 4: 6 months steady bank statements + official bank letter (not borrowed).",
+          "RCIP Settlement Funds: CAD 10,507 single / CAD 19,524 family of 4: 6 months steady bank statements + official bank letter (not borrowed).",
         options: [
           { value: "ready", label: "Yes, I have this amount saved", passes: true },
           {
@@ -524,14 +797,14 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
             label: "Not yet, but I am saving toward it",
             passes: true,
             internalNote:
-              "RCIP SETTLEMENT FUNDS BUILDING (CAD 10,507 single / CAD 19,524 family of 4). Establish steady 6-month Ghanaian bank statement history without sudden lump sums.",
+              "RCIP SETTLEMENT FUNDS BUILDING (CAD 10,507 single / CAD 19,524 family of 4). Establish steady 6-month bank statement history without sudden lump sums.",
           },
           {
             value: "no",
             label: "No, I will not be able to show this amount",
             passes: false,
             gapNote:
-              "This route needs around GHS 86,200 saved for a single person. Eastern Canada's Atlantic route needs much less (around GHS 31,300).",
+              "This route needs around CAD 10,507 saved for a single person. Eastern Canada's Atlantic route needs much less (around CAD 3,815).",
             internalNote:
               "FUNDS BLOCKER FOR RCIP (cannot show CAD 10,507 single). Pivot to Atlantic Immigration Program (AIP: CAD 3,815 single / CAD 7,090 family of 4).",
           },
@@ -620,15 +893,15 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
       {
         id: "education",
         criterion: "Education",
-        technicalCriterion: "Education Credential & WES / WAEC ECA (TEER 0–1 Post-Sec / TEER 2–4 Secondary)",
+        technicalCriterion: "Education Credential & WES ECA (TEER 0–1 Post-Sec / TEER 2–4 Secondary)",
         prompt: "What is your highest completed level of schooling?",
-        hint: "Secondary school (WASSCE / SHS) is enough for many roles; professional jobs need a diploma or degree.",
+        hint: "A completed secondary school certificate (for example WASSCE or A-levels) is enough for many roles; professional jobs need a diploma or degree.",
         customerItem: "School certificates & transcripts",
         internalChecklist:
-          "WES ECA (TEER 0–1 requires 1+ yr post-secondary; TEER 2–4 accepts WASSCE/SHS with WAEC verification).",
+          "WES ECA (TEER 0–1 requires 1+ yr post-secondary; TEER 2–4 accepts completed secondary school (e.g. WASSCE via WAEC, UK A-levels/GCSEs) with source verification).",
         options: [
           { value: "post_secondary", label: "University degree, HND or diploma", passes: true },
-          { value: "secondary", label: "Secondary school certificate (WASSCE / SHS)", passes: true },
+          { value: "secondary", label: "Secondary school certificate (e.g. WASSCE, A-levels or equivalent)", passes: true },
           {
             value: "none",
             label: "I did not finish secondary school",
@@ -646,7 +919,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         hint: "This route has some of Canada's lowest English score requirements.",
         customerItem: "English test result",
         internalChecklist:
-          "IELTS General (IDP Accra) or PTE Core: CLB 5 (~IELTS 5.0) for TEER 0–3 jobs; CLB 4 (~IELTS 4.0–4.5) for TEER 4 jobs.",
+          "IELTS General or PTE Core: CLB 5 (~IELTS 5.0) for TEER 0–3 jobs; CLB 4 (~IELTS 4.0–4.5) for TEER 4 jobs.",
         options: [
           { value: "has_score", label: "I already have an English test result from the last 2 years", passes: true },
           {
@@ -670,11 +943,11 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         criterion: "Arrival Savings",
         technicalCriterion: "AIP Settlement Funds (CAD 3,815 Single / CAD 7,090 Family of 4)",
         prompt:
-          "Can you show about GHS 31,300 (CAD 3,815) for yourself, or GHS 58,100 (CAD 7,090) for a family of 4, in savings?",
+          "Can you show about CAD 3,815 for yourself, or CAD 7,090 for a family of 4, in savings?",
         hint: "This is the lowest savings requirement of any Canadian permanent route, the money stays yours.",
         customerItem: "Proof of arrival savings",
         internalChecklist:
-          "AIP Settlement Funds: CAD 3,815 (~GHS 31,300) single / CAD 7,090 (~GHS 58,100) family of 4: 6 months steady bank statements + bank letter (unborrowed).",
+          "AIP Settlement Funds: CAD 3,815 single / CAD 7,090 family of 4: 6 months steady bank statements + bank letter (unborrowed).",
         options: [
           { value: "ready", label: "Yes, I have this amount saved", passes: true },
           {
@@ -688,7 +961,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
             value: "no",
             label: "No, I will not be able to show this amount",
             passes: false,
-            gapNote: "This route needs around GHS 31,300 saved for a single person (GHS 58,100 for a family of 4).",
+            gapNote: "This route needs around CAD 3,815 saved for a single person (CAD 7,090 for a family of 4).",
             internalNote: "FUNDS BLOCKER: Cannot meet Canada's lowest settlement fund threshold (CAD 3,815).",
           },
         ],
@@ -771,7 +1044,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         hint: "Most regional routes ask for at least 1 to 2 years of experience.",
         customerItem: "Work reference letters & pay records",
         internalChecklist:
-          "1–2+ years continuous full-time paid skilled work backed by NOC-aligned employer reference letters, payslips, and SSNIT.",
+          "1–2+ years continuous full-time paid skilled work backed by NOC-aligned employer reference letters, payslips, and pension/tax records.",
         options: [
           { value: "2plus", label: "2 years or more", passes: true },
           { value: "1to2", label: "1 to 2 years", passes: true },
@@ -826,8 +1099,8 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
             value: "no",
             label: "No, secondary school only",
             passes: false,
-            gapNote: "Most regional skilled routes ask for a diploma, degree or trade certificate. Rural Towns or Atlantic routes accept WASSCE.",
-            internalNote: "EDUCATION BLOCKER FOR PNP: Secondary school only. Pivot to RCIP or AIP (WASSCE accepted for TEER 2–4).",
+            gapNote: "Most regional skilled routes ask for a diploma, degree or trade certificate. Rural Towns or Atlantic routes accept a completed secondary school certificate.",
+            internalNote: "EDUCATION BLOCKER FOR PNP: Secondary school only. Pivot to RCIP or AIP (completed secondary school accepted for TEER 2–4).",
           },
         ],
       },
@@ -891,13 +1164,13 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         options: [
           {
             value: "k12_teacher",
-            label: "School teacher (kindergarten, primary, JHS or SHS)",
+            label: "School teacher (kindergarten, primary or secondary)",
             passes: true,
             customerItem: "Canadian teaching registration (guided later by our team)",
             internalChecklist:
-              "NOC 41220 (Secondary) / 41221 (Elementary & Kindergarten) · TEER 1: Collect NTC licence, NTC letter of good standing, sealed B.Ed/PGDE transcripts, GES posting/appointment letters. Provincial teacher certification (OCT/BC TCB/NS) needed to work, NOT for ITA.",
+              "NOC 41220 (Secondary) / 41221 (Elementary & Kindergarten) · TEER 1: Collect teaching licence/registration + letter of good standing (Ghana: NTC + GES posting letters; UK: QTS/TRN or GTCS), sealed B.Ed/PGDE/PGCE transcripts. Provincial teacher certification (OCT/BC TCB/NS) needed to work, NOT for ITA.",
             internalNote:
-              "ELIGIBLE K-12 TEACHER: NOC 41220 / 41221 (TEER 1). Strong Express Entry Education Category candidate. Note for advisor call: Canadian provincial teacher certification is NOT required to get an ITA, only before employment in Canada. Start gathering NTC licence + good standing letter, sealed B.Ed/PGDE transcripts, and GES appointment/posting letters.",
+              "ELIGIBLE K-12 TEACHER: NOC 41220 / 41221 (TEER 1). Strong Express Entry Education Category candidate. Note for advisor call: Canadian provincial teacher certification is NOT required to get an ITA, only before employment in Canada. Start gathering teaching licence/registration + good standing letter (Ghana: NTC + GES letters; UK: QTS/TRN or GTCS), sealed B.Ed/PGDE/PGCE transcripts, and employer appointment letters.",
           },
           {
             value: "ece_special_ta",
@@ -925,7 +1198,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         criterion: "Teaching Experience",
         technicalCriterion: "12+ Months Paid Full-Time Experience in Eligible Teaching NOC (Past 3 Years)",
         prompt: "Have you worked full-time (paid) in that teaching role for at least 1 year in the last 3 years?",
-        hint: "Your teaching experience in Ghana (or abroad) counts, you do not need Canadian experience.",
+        hint: "Teaching experience from any country counts. You do not need Canadian experience.",
         customerItem: "Work reference letters & pay records",
         internalChecklist:
           "12+ months continuous/cumulative paid full-time teaching experience within the last 3 years (18 Feb 2026 IRCC category rule increased minimum from 6 to 12 months).",
@@ -949,7 +1222,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         hint: "Teachers need a strong English score (around 6.0+ in each IELTS section). Higher scores boost your chances.",
         customerItem: "English test result",
         internalChecklist:
-          "IELTS General (IDP Accra) or PTE Core: Minimum CLB 7 (IELTS 6.0 all 4 bands); coach toward CLB 9+ (L:8.0, R/W/S:7.0) for competitive CRS score (and consider TEF/TCF French bonus).",
+          "IELTS General or PTE Core: Minimum CLB 7 (IELTS 6.0 all 4 bands); coach toward CLB 9+ (L:8.0, R/W/S:7.0) for competitive CRS score (and consider TEF/TCF French bonus).",
         options: [
           { value: "has_clb7", label: "Yes, I already have a strong English test score from the last 2 years", passes: true },
           {
@@ -957,7 +1230,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
             label: "Yes, my English is strong and I am ready to take the test",
             passes: true,
             internalNote:
-              "LANGUAGE TEST PENDING: Must achieve minimum CLB 7 (IELTS General 6.0 in all four bands) for FSW eligibility; aim for CLB 9+ to push CRS into Education draw range (typical 30-yr Ghanaian grad scores 380–430 without CLB 9 or French).",
+              "LANGUAGE TEST PENDING: Must achieve minimum CLB 7 (IELTS General 6.0 in all four bands) for FSW eligibility; aim for CLB 9+ to push CRS into Education draw range (typical 30-yr international graduate scores 380–430 without CLB 9 or French).",
           },
           {
             value: "below_clb7",
@@ -975,17 +1248,17 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         criterion: "Education",
         technicalCriterion: "Post-Secondary Teaching Qualification & WES ECA",
         prompt: "What is your highest completed qualification?",
-        hint: "A degree, Diploma in Basic Education, or HND qualifies.",
+        hint: "A degree, teaching diploma (for example a Diploma in Basic Education or PGCE), or HND qualifies.",
         customerItem: "School certificates & transcripts",
         internalChecklist:
-          "WES ECA for B.Ed / Master's / Diploma in Basic Education / HND (university sends sealed transcripts directly to WES; allow 2–4 months).",
+          "WES ECA for B.Ed / PGCE / Master's / Diploma in Basic Education / HND (university sends sealed transcripts directly to WES; allow 2–4 months).",
         options: [
           {
             value: "masters_plus",
             label: "Master's degree, or two qualifications (e.g. degree plus diploma)",
             passes: true,
           },
-          { value: "degree_diploma", label: "Bachelor's degree, Diploma in Basic Education or HND", passes: true },
+          { value: "degree_diploma", label: "Bachelor's degree, teaching diploma or HND", passes: true },
           {
             value: "no_postsec",
             label: "Secondary school only",
@@ -1007,7 +1280,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
     subtitle: "Priority direct route to Canada for French speakers, no Canadian job offer required.",
     internalTitle: "French-Language Express Entry / Francophone Community Pilot",
     internalBaseline:
-      "Canada targets 12% French-speaking newcomers outside Quebec by 2029 (~40,200/yr). Express Entry French category draws have much lower CRS cut-offs (~400; 6,000 invited Nov 2026) requiring NCLC 7 in all 4 skills (TEF/TCF Canada at Alliance Française Accra or TCF Kumasi). Francophone Community Immigration Pilot opens at NCLC 5 (with employer offer). Settlement funds: CAD 15,263 single / CAD 28,362 family of 4.",
+      "Canada targets 12% French-speaking newcomers outside Quebec by 2029 (~40,200/yr). Express Entry French category draws have much lower CRS cut-offs (~400; 6,000 invited Nov 2026) requiring NCLC 7 in all 4 skills (TEF Canada or TCF Canada at an approved test centre). Francophone Community Immigration Pilot opens at NCLC 5 (with employer offer). Settlement funds: CAD 15,263 single / CAD 28,362 family of 4.",
     eligibleMessage:
       "You are a strong fit for Canada's French-speaker priority route. Our advisors will guide your test plan and full application.",
     ineligibleMessage:
@@ -1019,10 +1292,10 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         criterion: "French",
         technicalCriterion: "French Language Proficiency (NCLC 7 Express Entry / NCLC 5 Francophone Pilot)",
         prompt: "How strong is your French?",
-        hint: "Canada gives French speakers a major fast-track advantage, tests can be taken in Accra or Kumasi.",
+        hint: "Canada gives French speakers a major fast-track advantage. The French tests are offered in many countries.",
         customerItem: "French test result",
         internalChecklist:
-          "TEF Canada or TCF Canada at Alliance Française Accra (TCF also Kumasi): Target NCLC 7 in all 4 skills for Express Entry French draws (~400 CRS cut-off); NCLC 5 opens Francophone Community Pilot.",
+          "TEF Canada or TCF Canada at an approved test centre: Target NCLC 7 in all 4 skills for Express Entry French draws (~400 CRS cut-off); NCLC 5 opens Francophone Community Pilot.",
         options: [
           {
             value: "nclc7",
@@ -1115,7 +1388,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
     subtitle: "A direct route for nurses, healthcare workers, tradespeople and other skilled professionals, no Canadian job offer needed.",
     internalTitle: "Express Entry Category Draws: Healthcare & Social Services / Trades (plus STEM & General)",
     internalBaseline:
-      "IRCC Express Entry via Federal Skilled Worker (no Canadian experience): 67/100 FSW points, 1+ continuous year full-time TEER 0–3 work in past 10 years, CLB 7 in all 4 abilities (IELTS General 6.0 each), ECA, settlement funds CAD 15,263 single / CAD 28,362 family of 4. Category draws (Feb 2026 rules) need 12+ months full-time work in an eligible category NOC within the past 3 years. 2026 cut-offs: Healthcare & Social Services 467–475 CRS (Feb 20: 4,000 ITAs; Jun 25: 4,000; Sep 4: 3,500); Trades 476–477 (Apr 2: 3,000; Oct 1: 3,500). Cooks (63200) removed from Trades. Federal Skilled Trades (CLB 5 S/L, CLB 4 R/W) needs a valid Canadian job offer or provincial certificate of qualification. Job-offer CRS points removed 2025. Competitive Ghanaian profiles usually need CLB 9+, a Master's or two credentials, age under 35, or French. Licensing is NOT needed for the ITA but is required to work in a regulated job. Verify current category NOC lists and cut-offs on IRCC before advising.",
+      "IRCC Express Entry via Federal Skilled Worker (no Canadian experience): 67/100 FSW points, 1+ continuous year full-time TEER 0–3 work in past 10 years, CLB 7 in all 4 abilities (IELTS General 6.0 each), ECA, settlement funds CAD 15,263 single / CAD 28,362 family of 4. Category draws (Feb 2026 rules) need 12+ months full-time work in an eligible category NOC within the past 3 years. 2026 cut-offs: Healthcare & Social Services 467–475 CRS (Feb 20: 4,000 ITAs; Jun 25: 4,000; Sep 4: 3,500); Trades 476–477 (Apr 2: 3,000; Oct 1: 3,500). Cooks (63200) removed from Trades. Federal Skilled Trades (CLB 5 S/L, CLB 4 R/W) needs a valid Canadian job offer or provincial certificate of qualification. Job-offer CRS points removed 2025. Competitive profiles usually need CLB 9+, a Master's or two credentials, age under 35, or French. Licensing is NOT needed for the ITA but is required to work in a regulated job. Verify current category NOC lists and cut-offs on IRCC before advising.",
     eligibleMessage:
       "You meet the main requirements for Canada's direct route for healthcare, trade and skilled workers. Our advisors will build your profile and guide every step.",
     ineligibleMessage:
@@ -1135,7 +1408,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
             passes: true,
             customerItem: "Canadian professional registration (guided later by our team)",
             internalChecklist:
-              "Healthcare category NOC check: RN/RPN 31301, LPN 32101, midwife 31303, nurse aide / PSW 33102. Collect NMC Ghana PIN/licence + good standing letter, sealed nursing transcripts, ward/rotation letters. Nursing registration starts with NNAS (US-based assessment) then provincial college (e.g. NSCN, CNO, BCCNM): needed to work, NOT for ITA. RN 31301 category inclusion varies by draw: verify on IRCC.",
+              "Healthcare category NOC check: RN/RPN 31301, LPN 32101, midwife 31303, nurse aide / PSW 33102. Collect home nursing licence + good standing letter (NMC Ghana PIN / NMC UK PIN), sealed nursing transcripts, ward/rotation letters. Nursing registration starts with NNAS (US-based assessment) then provincial college (e.g. NSCN, CNO, BCCNM): needed to work, NOT for ITA. RN 31301 category inclusion varies by draw: verify on IRCC.",
             internalNote:
               "HEALTHCARE CATEGORY CANDIDATE: Map to NOC 31301 / 32101 / 31303 / 33102 and confirm against the current IRCC Healthcare & Social Services list. 2026 cut-offs 467–475 CRS: needs CLB 9+, Master's, or French to compete. Start NNAS + NMC good standing early; also strong for RCIP/AIP/PNP employer-driven streams.",
           },
@@ -1155,9 +1428,9 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
             passes: true,
             customerItem: "Trade certificate and work records (guided later by our team)",
             internalChecklist:
-              "Trades category NOC check: electricians 72200, plumbers 72300, welders 72106, carpenters 72310, heavy-duty mechanics 72401, etc. (cooks 63200 removed). Collect NVTI / CTVET / GTEC certificates, apprenticeship records, employer letters. Without a Canadian job offer or provincial certificate of qualification, file under FSW (CLB 7), not FST. Red Seal / provincial trade certification needed to work in compulsory trades.",
+              "Trades category NOC check: electricians 72200, plumbers 72300, welders 72106, carpenters 72310, heavy-duty mechanics 72401, etc. (cooks 63200 removed). Collect trade certificates (Ghana NVTI / CTVET / GTEC; UK NVQ / City & Guilds), apprenticeship records, employer letters. Without a Canadian job offer or provincial certificate of qualification, file under FSW (CLB 7), not FST. Red Seal / provincial trade certification needed to work in compulsory trades.",
             internalNote:
-              "TRADES CATEGORY CANDIDATE: Confirm NOC on the current Trades list. FST route needs a Canadian job offer or provincial CoQ, so most Ghana-based trades files go through FSW (CLB 7 + ECA of trade/tertiary credential). 2026 cut-offs 476–477: needs CLB 9+ or French. Also screen AIP/RCIP employer offers.",
+              "TRADES CATEGORY CANDIDATE: Confirm NOC on the current Trades list. FST route needs a Canadian job offer or provincial CoQ, so most trades files from outside Canada go through FSW (CLB 7 + ECA of trade/tertiary credential). 2026 cut-offs 476–477: needs CLB 9+ or French. Also screen AIP/RCIP employer offers.",
           },
           {
             value: "other_skilled",
@@ -1184,10 +1457,10 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         criterion: "Work Experience",
         technicalCriterion: "12+ Months Full-Time Paid Work in Category NOC (Past 3 Years) and 1 Continuous Year (FSW, Past 10 Years)",
         prompt: "Have you worked full-time (paid) in that job for at least 1 year in a row within the last 3 years?",
-        hint: "Your experience in Ghana or abroad counts. You do not need Canadian experience.",
+        hint: "Experience from any country counts. You do not need Canadian experience.",
         customerItem: "Work reference letters & pay records",
         internalChecklist:
-          "12+ months full-time paid experience in the category NOC within the last 3 years (Feb 2026 category rule) AND 1 continuous year full-time in the primary NOC within 10 years (FSW). Cross-check SSNIT records and payslips.",
+          "12+ months full-time paid experience in the category NOC within the last 3 years (Feb 2026 category rule) AND 1 continuous year full-time in the primary NOC within 10 years (FSW). Cross-check pension/tax records and payslips.",
         options: [
           { value: "yes_12m", label: "Yes, 1 year or more", passes: true },
           {
@@ -1208,7 +1481,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         hint: "This route needs a strong English score (around 6.0 or more in each part of the test). Higher scores boost your chances a lot.",
         customerItem: "English test result",
         internalChecklist:
-          "IELTS General (IDP Accra) or PTE Core: Minimum CLB 7 (IELTS 6.0 all 4 bands) for FSW; coach toward CLB 9+ (L 8.0, R/W/S 7.0) to approach 2026 healthcare/trades cut-offs (467–477). Consider TEF/TCF French for bonus points.",
+          "IELTS General or PTE Core: Minimum CLB 7 (IELTS 6.0 all 4 bands) for FSW; coach toward CLB 9+ (L 8.0, R/W/S 7.0) to approach 2026 healthcare/trades cut-offs (467–477). Consider TEF/TCF French for bonus points.",
         options: [
           { value: "has_clb7", label: "Yes, I already have a strong English test score from the last 2 years", passes: true },
           {
@@ -1237,7 +1510,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
         hint: "A degree, HND, diploma or recognised trade certificate qualifies.",
         customerItem: "School or training certificates & transcripts",
         internalChecklist:
-          "ECA (WES or other IRCC-designated body) for degree / HND / diploma / NVTI-CTVET trade certificate; school sends sealed transcripts directly (allow 2–4 months).",
+          "ECA (WES or other IRCC-designated body) for degree / HND / diploma / trade certificate (e.g. NVTI/CTVET, NVQ/City & Guilds); school sends sealed transcripts directly (allow 2–4 months).",
         options: [
           { value: "masters_plus", label: "Master's, PhD, or two qualifications", passes: true },
           {
@@ -1267,7 +1540,7 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
     subtitle: "Public universities and colleges in welcoming Canadian cities that lead to work and long-term stay.",
     internalTitle: "Study-to-PR Pathway (Public DLI + PGWP-Eligible Program in Smaller Provinces)",
     internalBaseline:
-      "New study permits capped at 150,000/yr from 2027 (PAL required for most undergrad/college; Master's/PhD strongest rules + spousal OWP eligibility). Must choose PGWP-eligible public DLI in smaller province aligned with post-study PNP/AIP/RCIP routes. Proof of funds: 1st-year tuition + CAD 22,895 living cost (single outside Quebec). IRCC study permit fee: CAD 150 + CAD 85 biometrics. Upfront IME required for Ghana.",
+      "New study permits capped at 150,000/yr from 2027 (PAL required for most undergrad/college; Master's/PhD strongest rules + spousal OWP eligibility). Must choose PGWP-eligible public DLI in smaller province aligned with post-study PNP/AIP/RCIP routes. Proof of funds: 1st-year tuition + CAD 22,895 living cost (single outside Quebec). IRCC study permit fee: CAD 150 + CAD 85 biometrics. Upfront IME required for residents of designated countries (incl. Ghana); usually not for UK residents.",
     eligibleMessage:
       "You are a great fit for our Study-to-Stay track. Our team will match you to the right public university and handle admission and visa prep.",
     ineligibleMessage:
@@ -1277,20 +1550,20 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
       {
         id: "academics",
         criterion: "Education",
-        technicalCriterion: "Academic Entry Qualification (WASSCE / Degree / HND for Public DLI)",
+        technicalCriterion: "Academic Entry Qualification (Secondary / Degree / HND for Public DLI)",
         prompt: "What is your highest completed qualification?",
         hint: "Master's and postgraduate programs have the smoothest study visa rules.",
         customerItem: "School certificates & transcripts",
         internalChecklist:
-          "Certified WASSCE / university transcripts + Statement of Purpose + academic reference letters (check name consistency across passport & WAEC).",
+          "Certified secondary (e.g. WASSCE, A-levels) / university transcripts + Statement of Purpose + academic reference letters (check name consistency across passport & school certificates).",
         options: [
           { value: "bachelors", label: "University degree or HND (looking for Master's / postgraduate)", passes: true },
-          { value: "wassce", label: "Secondary school / WASSCE (looking for a degree or diploma)", passes: true },
+          { value: "wassce", label: "Secondary school, e.g. WASSCE or A-levels (looking for a degree or diploma)", passes: true },
           {
             value: "incomplete",
             label: "I have not finished secondary school yet",
             passes: false,
-            gapNote: "Canadian universities require a completed WASSCE (for undergrad) or degree/HND (for postgraduate).",
+            gapNote: "Canadian universities require completed secondary school (for undergrad) or a degree/HND (for postgraduate).",
             internalNote: "ACADEMIC BLOCKER: Secondary education incomplete.",
           },
         ],
@@ -1318,16 +1591,16 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
       {
         id: "english",
         criterion: "English",
-        technicalCriterion: "Academic English Requirement (WASSCE English Waiver or IELTS Academic 6.5)",
+        technicalCriterion: "Academic English Requirement (School English Waiver or IELTS Academic 6.5)",
         prompt: "Can you meet a university's English requirement?",
-        hint: "Many schools accept strong WASSCE English; others ask for an English test.",
-        customerItem: "English proof (WASSCE or English test)",
+        hint: "Many schools accept strong school English grades (for example WASSCE or GCSE English); others ask for an English test.",
+        customerItem: "English proof (school English grades or English test)",
         internalChecklist:
-          "Verify if target DLI waives IELTS with WASSCE English (C6/B3+) or requires IELTS Academic (typically 6.5 overall, no band <6.0).",
+          "Verify if target DLI waives IELTS with school English (WASSCE C6/B3+, UK GCSE English 4/C+ or UK degree) or requires IELTS Academic (typically 6.5 overall, no band <6.0).",
         options: [
           {
             value: "ready",
-            label: "Yes, I have good WASSCE English or can take an English test",
+            label: "Yes, I have good school English grades (e.g. WASSCE or GCSE) or can take an English test",
             passes: true,
           },
           {
@@ -1387,21 +1660,30 @@ export const PATHWAY_CHECKERS: Record<PathwayId, PathwayCheckerConfig> = {
       policeQuestion({
         hint: "A police certificate may be requested during your study visa and is needed later for permanent stay.",
         internalChecklist:
-          "Ghana Police CID clearance certificate (if requested for study permit; mandatory later for PR).",
+          "Police clearance certificate for the applicant's countries (see Origin-Specific Document Notes; if requested for study permit, mandatory later for PR).",
       }),
       medicalQuestion({
-        hint: "Students applying from Ghana do a standard medical checkup with an approved doctor before applying.",
+        hint: "Students from some countries (including Ghana) do a standard medical checkup with an approved doctor before applying.",
         internalChecklist:
-          "Upfront Immigration Medical Exam (IME) with an IRCC panel physician in Ghana prior to study permit submission (Ghana is a designated country for stays >6 months).",
+          "Upfront Immigration Medical Exam (IME) with an IRCC panel physician before study permit submission where the applicant lived 6+ months in the past year in a designated country (e.g. Ghana); usually not needed for UK residents.",
         readyNote:
-          "UPFRONT IME REQUIRED FOR STUDY PERMIT (Ghana is an IRCC designated country for stays >6 months). Book with an IRCC panel physician in Ghana shortly before visa submission.",
+          "UPFRONT IME MAY BE REQUIRED FOR STUDY PERMIT (required for residents of designated countries such as Ghana; usually not for UK residents). Book with an IRCC panel physician shortly before visa submission where required.",
       }),
       historyQuestion(),
     ],
   },
 };
 
-export const PATHWAY_ORDER: PathwayId[] = ["rcip", "aip", "pnp", "education", "skilled-ee", "french-ee", "study-pr"];
+export const PATHWAY_ORDER: PathwayId[] = [
+  "uk-iec",
+  "rcip",
+  "aip",
+  "pnp",
+  "education",
+  "skilled-ee",
+  "french-ee",
+  "study-pr",
+];
 
 /* ------------------------------------------------------------------ */
 /* Evaluation & Private Salesforce Advisor Brief Builder               */
@@ -1423,7 +1705,8 @@ export interface EvaluatedCriterion {
 
 export const evaluateAnswers = (
   config: PathwayCheckerConfig,
-  answers: Record<string, string>
+  answers: Record<string, string>,
+  profile?: Partial<ApplicantProfile>
 ): EvaluatedCriterion[] =>
   config.questions.map((q) => {
     const opt = q.options.find((o) => o.value === answers[q.id]);
@@ -1434,13 +1717,18 @@ export const evaluateAnswers = (
       group: q.group ?? "core",
       answer: opt?.label ?? "Not answered",
       status: optionStatus(opt),
-      customerItem: opt?.customerItem ?? q.customerItem,
+      customerItem: localizeCustomerItem(opt?.customerItem ?? q.customerItem, profile),
       gapNote: opt?.gapNote,
       internalNote: opt?.internalNote,
       internalChecklist: opt?.internalChecklist ?? q.internalChecklist,
       highRiskFlag: opt?.highRiskFlag,
     };
   });
+
+export interface ApplicantContact extends Partial<ApplicantProfile> {
+  email: string;
+  phone: string;
+}
 
 /**
  * Deduplicated, concise 3–5 item plain-English list for the customer results UI.
@@ -1465,7 +1753,7 @@ export const buildCustomerChecklist = (rows: EvaluatedCriterion[]): string[] => 
 export const buildInternalRequirements = (
   config: PathwayCheckerConfig,
   rows: EvaluatedCriterion[],
-  contact: { email: string; phone: string }
+  contact: ApplicantContact
 ): string => {
   const coreRows = rows.filter((r) => r.group === "core");
   const admRows = rows.filter((r) => r.group === "admissibility");
@@ -1500,6 +1788,8 @@ export const buildInternalRequirements = (
     `Hard Blockers:    ${gaps.length} | Follow-Up Action Items: ${actions.length} | High-Risk Flags: ${highRisks.length}`,
     `Applicant Email:  ${contact.email}`,
     `Phone / WhatsApp: ${contact.phone}`,
+    `Passport:         ${contact.citizenship || "Not stated"}`,
+    `Residence:        ${contact.residence?.trim() || "Not stated"}`,
     `Assessed At:      ${timestamp}`,
     "",
     "PATHWAY TECHNICAL BASELINE (INTERNAL REFERENCE):",
@@ -1562,8 +1852,9 @@ export const buildInternalRequirements = (
     lines.push("5. COMPLETE ADVISOR DOCUMENT & VERIFICATION CHECKLIST");
     lines.push("----------------------------------------------------------------");
     checklist.forEach((item) => lines.push(`[ ] ${item}`));
-    lines.push("[ ] Audit exact name consistency across passport, birth certificate, WAEC, and university degrees (statutory declaration if any spelling mismatch).");
-    lines.push("[ ] Book biometrics at Canada Visa Application Centre (VFS Global Accra: relocated Sep 2026; verify current address before booking).");
+    buildOriginNotes(contact).checklist.forEach((item) =>
+      lines.push(`[ ] ${item.replace(/<[^>]+>/g, "")}`)
+    );
     lines.push("");
   }
 
@@ -1615,6 +1906,10 @@ const consultationTopics: Record<string, string> = {
   outside_quebec: "Confirm the applicant’s intended place of residence. If Quebec is their goal, review the appropriate separate process with a qualified advisor.",
   public_pgwp: "Confirm the intended school, program, and intake. Verify the specific program’s status before discussing deposits or post-study plans.",
   intake: "Ask what can realistically be ready for the intended intake. Set a document timeline or consider a later intake if the current one is too soon.",
+  iec_age: "Confirm the applicant's date of birth. If outside 18 to 35, move straight to Express Entry, PNP or study options.",
+  iec_passport: "Confirm the exact passport type and expiry. Non-British-citizen passports need a different route.",
+  iec_history: "Confirm dates and categories of earlier IEC permits, then screen Canadian Experience Class or employer-driven routes.",
+  iec_funds: "Agree on a savings target and timeline for CAD 2,500 plus a return ticket.",
   police: "Arrange a private review of what happened and which court or police records are available for the reviewing professional.",
   history: "Ask the applicant to gather the decision or removal paperwork and its dates for private review.",
 };
@@ -1622,7 +1917,8 @@ const consultationTopics: Record<string, string> = {
 const buildConsultationGuide = (
   config: PathwayCheckerConfig,
   gaps: EvaluatedCriterion[],
-  highRisks: EvaluatedCriterion[]
+  highRisks: EvaluatedCriterion[],
+  profile?: Partial<ApplicantProfile>
 ): string => {
   const topics = gaps.map((row) => {
     const topic = config.id === "rcip" && row.id === "funds"
@@ -1631,7 +1927,7 @@ const buildConsultationGuide = (
     const note = row.internalNote ?? row.gapNote;
     return `<li><b>${escapeHtml(row.criterion)}</b><br/><i>Applicant reported:</i> ${escapeHtml(row.answer)}<br/><b>Discuss:</b> ${escapeHtml(topic)}${note ? `<br/><i>Screening note:</i> ${escapeHtml(note)}` : ""}</li>`;
   });
-  const otherRoutes = config.alternatives.map((id) => PATHWAY_CHECKERS[id].internalTitle);
+  const otherRoutes = alternativesFor(config, profile).map((id) => PATHWAY_CHECKERS[id].internalTitle);
 
   return [
     `<h3 style="color: #B91C1C;">1. ADVISOR CONSULTATION GUIDE</h3>`,
@@ -1654,8 +1950,10 @@ interface DeliveryPhase {
 
 const buildCohbyDeliveryPhases = (
   config: PathwayCheckerConfig,
-  rows: EvaluatedCriterion[]
+  rows: EvaluatedCriterion[],
+  profile?: Partial<ApplicantProfile>
 ): DeliveryPhase[] => {
+  if (config.id === "uk-iec") return buildIecDeliveryPhases(rows);
   const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
   const weakWorkProof = byId.work_evidence?.status === "action";
   const passportExpiring =
@@ -1668,11 +1966,17 @@ const buildCohbyDeliveryPhases = (
 
   const phase1: string[] = [
     "<b>Discovery &amp; NOC Mapping:</b> Verify applicant's exact daily duties against official NOC 2021 codes and confirm TEER eligibility before taking fees or filing.",
-    "<b>Identity &amp; Name-Consistency Audit:</b> Cross-check exact spelling across passport, birth certificate, WAEC/WASSCE, and university transcripts; arrange a statutory declaration early if any names differ.",
+    "<b>Identity &amp; Name-Consistency Audit:</b> Cross-check exact spelling across passport, birth certificate, school certificates, and university transcripts; arrange a statutory declaration early if any names differ.",
   ];
   if (passportExpiring) {
     phase1.push(
-      "<b>Urgent Passport Renewal:</b> Direct applicant to renew their Ghana passport immediately (2+ years validity needed before visa issuance)."
+      `<b>Urgent Passport Renewal:</b> Direct applicant to renew their passport immediately via ${
+        profile?.citizenship === "United Kingdom"
+          ? "HM Passport Office"
+          : profile?.citizenship === "Ghana"
+          ? "the Ghana Passport Office"
+          : "their national passport office"
+      } (2+ years validity needed before visa issuance).`
     );
   }
   if (priorRefusal) {
@@ -1710,15 +2014,15 @@ const buildCohbyDeliveryPhases = (
     );
     if (config.id === "education") {
       phase2.push(
-        "<b>Teaching File &amp; Licensing Roadmap:</b> Assemble NTC licence, NTC letter of good standing, GES posting/appointment letters, and map provincial teacher/ECE certification steps post-ITA."
+        "<b>Teaching File &amp; Licensing Roadmap:</b> Assemble teaching licence/registration and letter of good standing (Ghana: NTC + GES letters; UK: QTS/TRN or GTCS), employer appointment letters, and map provincial teacher/ECE certification steps post-ITA."
       );
     } else if (config.id === "skilled-ee") {
       phase2.push(
-        "<b>Category Match &amp; Licensing Roadmap:</b> Confirm the NOC sits on the current Healthcare &amp; Social Services, Trades or STEM list, then map the regulator path (NNAS + provincial nursing college, MCC/PEBC/CSMLS, or Red Seal / provincial trade certification) and collect Ghana licence + good-standing letters."
+        "<b>Category Match &amp; Licensing Roadmap:</b> Confirm the NOC sits on the current Healthcare &amp; Social Services, Trades or STEM list, then map the regulator path (NNAS + provincial nursing college, MCC/PEBC/CSMLS, or Red Seal / provincial trade certification) and collect home-country licence + good-standing letters."
       );
     } else {
       phase2.push(
-        "<b>French Fast-Track Coaching:</b> Schedule TEF Canada or TCF Canada prep (Alliance Francaise Accra / Kumasi) toward NCLC 7 (Express Entry French draws) or NCLC 5 (Francophone Community Pilot)."
+        "<b>French Fast-Track Coaching:</b> Schedule TEF Canada or TCF Canada prep toward NCLC 7 (Express Entry French draws) or NCLC 5 (Francophone Community Pilot)."
       );
     }
   } else {
@@ -1731,20 +2035,20 @@ const buildCohbyDeliveryPhases = (
   }
 
   const phase3: string[] = [
-    "<b>Credential Verification (WES / WAEC):</b> Initiate WES ECA early and guide direct sealed transcript dispatch from the applicant's university (allow 2 to 4 months).",
-    "<b>Language Test Planning:</b> Help applicant book the right test (IELTS General via IDP Accra, PTE Core, IELTS Academic, or TEF/TCF Canada) with clear target band scores.",
+    "<b>Credential Verification (WES):</b> Initiate WES ECA early and guide direct sealed transcript dispatch from the applicant's university (allow 2 to 4 months).",
+    "<b>Language Test Planning:</b> Help applicant book the right test (IELTS General, PTE Core, IELTS Academic, or TEF/TCF Canada) with clear target band scores.",
   ];
   if (weakWorkProof) {
     phase3.push(
-      "<b>Work Proof Remediation (Priority):</b> Draft NOC-aligned reference letter templates and assemble corroborating proof (appointment/promotion letters, GRA tax records, bank salary deposits) to counter weak payslip/cash-pay refusal risk."
+      "<b>Work Proof Remediation (Priority):</b> Draft NOC-aligned reference letter templates and assemble corroborating proof (appointment/promotion letters, tax and pension records, bank salary deposits) to counter weak payslip/cash-pay refusal risk."
     );
   } else if (config.id !== "study-pr") {
     phase3.push(
-      "<b>Reference Letter Compliance Check:</b> Audit employer letters on company letterhead to confirm exact job title, NOC duties, hours/week, salary, and dates match payslips/SSNIT."
+      "<b>Reference Letter Compliance Check:</b> Audit employer letters on company letterhead to confirm exact job title, NOC duties, hours/week, salary, and dates match payslips and pension/tax records."
     );
   }
   phase3.push(
-    "<b>Proof-of-Funds Structuring:</b> Review 6-month bank statement plan (steady savings, no sudden unexplained lump sums or borrowed funds) matching the exact CAD/GHS threshold."
+    "<b>Proof-of-Funds Structuring:</b> Review 6-month bank statement plan (steady savings, no sudden unexplained lump sums or borrowed funds) matching the exact CAD threshold."
   );
 
   const phase4: string[] = [];
@@ -1758,10 +2062,10 @@ const buildCohbyDeliveryPhases = (
     );
   }
   phase4.push(
-    "<b>Police Clearance &amp; Panel Medical:</b> Trigger Ghana Police CID clearance (+ any 6+ month country since age 18) and IRCC panel physician medical exam (including ALL non-accompanying family members)."
+    "<b>Police Clearance &amp; Panel Medical:</b> Trigger police clearance from the applicant's country (+ any 6+ month country since age 18; see Origin-Specific Document Notes) and IRCC panel physician medical exam (including ALL non-accompanying family members)."
   );
   phase4.push(
-    "<b>Final Filing, Biometrics &amp; Pre-Departure:</b> Run full pre-submission compliance audit, guide VFS Global Accra biometrics appointment, track IRCC updates, and deliver pre-departure settlement checklist."
+    "<b>Final Filing, Biometrics &amp; Pre-Departure:</b> Run full pre-submission compliance audit, guide the VFS Global biometrics appointment (see Origin-Specific Document Notes), track IRCC updates, and deliver pre-departure settlement checklist."
   );
 
   return [
@@ -1776,6 +2080,43 @@ const buildCohbyDeliveryPhases = (
     },
     { phaseTitle: "Phase 3: Credentials, Tests & Evidence Pack", tasks: phase3 },
     { phaseTitle: "Phase 4: Endorsement, Admissibility & Filing", tasks: phase4 },
+  ];
+};
+
+/** Delivery plan for the UK IEC Working Holiday (no employer offer, no PR file up front). */
+const buildIecDeliveryPhases = (rows: EvaluatedCriterion[]): DeliveryPhase[] => {
+  const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+  const second = byId.iec_history?.answer.toLowerCase().includes("once");
+  return [
+    {
+      phaseTitle: "Phase 1: Eligibility & Season Timing",
+      tasks: [
+        "<b>Eligibility Confirmation:</b> Verify British citizen passport, age 18 to 35 on profile submission, and previous IEC participations" +
+          (second ? " (second participation: confirm first permit dates and current-season rules)." : "."),
+        "<b>Season Strategy:</b> Check current-season Working Holiday quota for UK citizens and the rounds-of-invitations schedule; set target arrival window.",
+      ],
+    },
+    {
+      phaseTitle: "Phase 2: IEC Profile, Pool & Invitation",
+      tasks: [
+        "<b>IEC Profile Submission:</b> Create the IEC profile and enter the Working Holiday pool; monitor for an Invitation to Apply (accept within 10 days).",
+        "<b>Work Permit Application:</b> Upload ACRO police certificate, CV, passport, family information and pay fees (CAD 179.75 IEC + CAD 100 open work permit holder) within 20 days of accepting the invitation.",
+      ],
+    },
+    {
+      phaseTitle: "Phase 3: Biometrics, Funds & Insurance",
+      tasks: [
+        "<b>Biometrics:</b> Book VFS Global UK (CAD 85) within 30 days of the biometric instruction letter.",
+        "<b>Proof of Funds &amp; Insurance:</b> CAD 2,500 bank statement plus return ticket or funds; health insurance covering the entire stay (permit length can be capped to insurance).",
+      ],
+    },
+    {
+      phaseTitle: "Phase 4: Arrival, Work & PR Bridge",
+      tasks: [
+        "<b>Port of Entry:</b> Activate the permit with the POE Letter of Introduction within 12 months; carry funds, insurance and return-ticket evidence.",
+        "<b>Job Search &amp; PR Plan:</b> Canadian CV and job search in TEER 0-3 roles; after 12 months skilled Canadian work, file Express Entry (Canadian Experience Class) or a PNP employer stream before the permit ends.",
+      ],
+    },
   ];
 };
 
@@ -1809,7 +2150,7 @@ export const buildCommentsSummaryHtml = (
 export const buildAdvisorCaseBriefHtml = (
   config: PathwayCheckerConfig,
   rows: EvaluatedCriterion[],
-  contact: { email: string; phone: string }
+  contact: ApplicantContact
 ): string => {
   const coreRows = rows.filter((r) => r.group === "core");
   const admRows = rows.filter((r) => r.group === "admissibility");
@@ -1854,6 +2195,7 @@ export const buildAdvisorCaseBriefHtml = (
     `<b>Readiness Tier:</b> <span style="color: ${tierColor};"><b>${tierLabel}</b></span><br/>`,
     `<b>Summary Counts:</b> Hard Blockers: <b>${gaps.length}</b> | Follow-Up Action Items: <b>${actions.length}</b> | High-Risk Flags: <b>${highRisks.length}</b><br/>`,
     `<b>Applicant Contact:</b> ${escapeHtml(contact.email)} | <b>Phone / WhatsApp:</b> ${escapeHtml(contact.phone)}<br/>`,
+    `<b>Passport / Citizenship:</b> ${escapeHtml(contact.citizenship || "Not stated")} | <b>Country of Residence:</b> ${escapeHtml(contact.residence?.trim() || "Not stated")}<br/>`,
     `<i>Assessed: ${timestamp}</i>`,
     `</p>`,
     `<p><b style="color: #0B1E36;">Pathway Technical Baseline:</b> <i>${escapeHtml(config.internalBaseline)}</i></p>`,
@@ -1861,11 +2203,11 @@ export const buildAdvisorCaseBriefHtml = (
   );
 
   if (gaps.length > 0) {
-    parts.push(buildConsultationGuide(config, gaps, highRisks));
+    parts.push(buildConsultationGuide(config, gaps, highRisks, contact));
   }
 
   const deliverySection = gaps.length > 0 ? 2 : 1;
-  const phases = buildCohbyDeliveryPhases(config, rows);
+  const phases = buildCohbyDeliveryPhases(config, rows, contact);
   parts.push(
     `<h3 style="color: #EA7C01;">${deliverySection}. COHBY GLOBAL DELIVERY PLAN</h3>`,
     `<p><i>${eligible ? "Delivery steps after the advisor verifies the applicant’s answers." : "Use these delivery steps if the advisor confirms this pathway is viable."}</i></p>`
@@ -1935,19 +2277,23 @@ export const buildAdvisorCaseBriefHtml = (
   checklist.forEach((item) => {
     parts.push(`<li>&#9744; ${escapeHtml(item)}</li>`);
   });
+  parts.push(`</ul>`);
+
+  // Origin-specific documents (UK / Ghana / other), from passport + residence
+  const originNotes = buildOriginNotes(contact);
   parts.push(
-    `<li>&#9744; <b>Name-Consistency Check:</b> Confirm identical spelling across passport, birth certificate, WAEC, and university degrees (statutory declaration if mismatched).</li>`,
-    `<li>&#9744; <b>Biometrics:</b> Book Canada Visa Application Centre (VFS Global Accra, relocated Sep 2026; verify current address before booking).</li>`,
-    `</ul>`
+    `<h4 style="color: #0B1E36;">Origin-Specific Document Notes (${escapeHtml(originNotes.label)})</h4>`,
+    `<ul>${originNotes.checklist.map((item) => `<li>&#9744; ${item}</li>`).join("")}</ul>`
   );
 
   // Recommended Alternative / Parallel Pathways
-  if (eligible && config.alternatives.length > 0) {
+  const briefAlternatives = alternativesFor(config, contact);
+  if (eligible && briefAlternatives.length > 0) {
     parts.push(
       `<h4 style="color: #EA7C01;">Recommended Backup / Parallel Pathways</h4>`,
       `<ul>`
     );
-    config.alternatives.forEach((altId) => {
+    briefAlternatives.forEach((altId) => {
       const alt = PATHWAY_CHECKERS[altId];
       parts.push(
         `<li><b>${escapeHtml(alt.internalTitle)}</b> <i>(${escapeHtml(alt.shortTitle)})</i></li>`

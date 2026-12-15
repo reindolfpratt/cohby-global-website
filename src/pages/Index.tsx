@@ -134,7 +134,7 @@ const Index = () => {
       <Hero onOpenForm={() => setIsFormOpen(true)} />
       <FormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
 
-      {/* Flagship Hot Package: Moving to Canada from Ghana (2027 Pathways) */}
+      {/* Flagship Hot Package: Moving to Canada (2027 Pathways) */}
       <CanadaPathwaysSpotlight />
 
       {/* Study Destinations Section */}
@@ -326,7 +326,7 @@ const Index = () => {
             </h2>
             <p className="text-lg md:text-xl text-white/80 mb-10 max-w-2xl mx-auto leading-relaxed">
               Whether you are applying for the 2026–2027 study intake or mapping
-              your 2027 Canada pathway from Ghana, our advisors are ready to
+              your 2027 Canada pathway from the UK, Ghana or anywhere else, our advisors are ready to
               guide your next step.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

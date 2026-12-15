@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Mail,
+  Globe2,
   Phone,
   RotateCcw,
   ShieldCheck,
@@ -18,12 +19,19 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
+  PASSPORT_OPTIONS,
   PATHWAY_CHECKERS,
   PATHWAY_ORDER,
+  RESIDENCE_OPTIONS,
+  alternativesFor,
   buildAdvisorCaseBriefHtml,
   buildCommentsSummaryHtml,
   buildCustomerChecklist,
   evaluateAnswers,
+  isUkCitizen,
+  visiblePathways,
+  type ApplicantProfile,
+  type PassportCitizenship,
   type PathwayCheckerConfig,
   type PathwayId,
 } from "@/data/canadaEligibility";
@@ -32,6 +40,12 @@ export type { PathwayId } from "@/data/canadaEligibility";
 
 /** Salesforce Lead Rich Text Area field "Advisor Case Brief (Internal)". */
 const SF_ADVISOR_BRIEF_FIELD = "00NSj0000052f5p";
+
+/** Salesforce Lead picklist "Passport / Citizenship" (Passport_Citizenship__c). */
+const SF_PASSPORT_FIELD = "00NSj0000054eYf";
+
+/** Route offered instead when a non-British passport holder opens the UK Working Holiday check. */
+const NON_UK_FALLBACK_PATHWAY: PathwayId = "skilled-ee";
 
 // Replace with the live Calendly event URL when booking is ready.
 const CONSULTATION_BOOKING_URL = "https://calendly.com/your-calendly-handle/free-10-minute-consultation";
@@ -54,6 +68,10 @@ const CanadaEligibilityChecker = ({
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [citizenship, setCitizenship] = useState<PassportCitizenship | "">("");
+  const [residenceChoice, setResidenceChoice] = useState<string>("");
+  const [residenceOther, setResidenceOther] = useState("");
+  const [routeNotice, setRouteNotice] = useState("");
   const [contactError, setContactError] = useState("");
   const [contactCaptured, setContactCaptured] = useState(false);
 
@@ -62,6 +80,14 @@ const CanadaEligibilityChecker = ({
   const [leadSent, setLeadSent] = useState(false);
 
   const sfFormRef = useRef<HTMLFormElement>(null);
+
+  const residence =
+    residenceChoice === "Other" ? residenceOther.trim() : residenceChoice;
+  const profile: ApplicantProfile = { citizenship, residence };
+
+  // Before the passport is chosen every route is shown; afterwards the UK
+  // Working Holiday is only offered to British citizens.
+  const tabPathways = citizenship ? visiblePathways(profile) : PATHWAY_ORDER;
 
   const config = PATHWAY_CHECKERS[pathwayId];
   const currentQuestion = config.questions[questionIndex];
@@ -79,6 +105,7 @@ const CanadaEligibilityChecker = ({
       setAnswers({});
       setLeadSent(false);
       setContactError("");
+      setRouteNotice("");
       setPhase(contactCapturedRef.current ? "questions" : "contact");
     }
   }, [open, initialPathwayId]);
@@ -113,11 +140,14 @@ const CanadaEligibilityChecker = ({
       form.appendChild(textarea);
     };
 
-    const rows = evaluateAnswers(targetConfig, finalAnswers);
+    const rows = evaluateAnswers(targetConfig, finalAnswers, profile);
     appendField("first_name", firstName.trim());
     appendField("last_name", lastName.trim());
     appendField("email", email.trim());
     appendField("mobile", phone.trim());
+    appendField("phone", phone.trim());
+    appendField("country", residence);
+    appendField(SF_PASSPORT_FIELD, citizenship);
     appendField("company", "Canada 2027 Eligibility Check");
     appendField("lead_source", "Canada 2027 Eligibility Checker");
     appendField("00NSj000002uvld", "Canada");
@@ -131,6 +161,8 @@ const CanadaEligibilityChecker = ({
       buildAdvisorCaseBriefHtml(targetConfig, rows, {
         email: email.trim(),
         phone: phone.trim(),
+        citizenship,
+        residence,
       })
     );
     appendField("recordType", "012Sj000002A1o6");
@@ -159,6 +191,23 @@ const CanadaEligibilityChecker = ({
       setContactError("Please enter a valid phone or WhatsApp number (include country code).");
       return;
     }
+    if (!citizenship) {
+      setContactError("Please choose your passport / citizenship.");
+      return;
+    }
+    if (!residence) {
+      setContactError("Please tell us which country you live in.");
+      return;
+    }
+
+    if (pathwayId === "uk-iec" && !isUkCitizen(profile)) {
+      setPathwayId(NON_UK_FALLBACK_PATHWAY);
+      setRouteNotice(
+        "The UK Working Holiday is only for British citizens, so we have opened the skilled worker check for you instead."
+      );
+    } else {
+      setRouteNotice("");
+    }
 
     setContactError("");
     setContactCaptured(true);
@@ -186,13 +235,15 @@ const CanadaEligibilityChecker = ({
 
   const switchPathway = (nextId: PathwayId) => {
     setPathwayId(nextId);
+    setRouteNotice("");
     setQuestionIndex(0);
     setAnswers({});
     setLeadSent(false);
     setPhase(contactCaptured ? "questions" : "contact");
   };
 
-  const evaluationRows = evaluateAnswers(config, answers);
+  const evaluationRows = evaluateAnswers(config, answers, profile);
+  const resultAlternatives = alternativesFor(config, profile);
   const gapRows = evaluationRows.filter((r) => r.status === "gap");
   const totalCount = config.questions.length;
   const isEligible = gapRows.length === 0;
@@ -231,7 +282,7 @@ const CanadaEligibilityChecker = ({
 
           {/* Pathway Quick-Switcher Tabs */}
           <div className="flex flex-wrap gap-1.5 pt-3">
-            {PATHWAY_ORDER.map((id) => {
+            {tabPathways.map((id) => {
               const active = id === pathwayId;
               return (
                 <button
@@ -340,11 +391,86 @@ const CanadaEligibilityChecker = ({
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+233 24 000 0000"
+                      placeholder="+44 7700 900000"
                       className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-lg text-sm text-foreground focus:ring-2 focus:ring-primary/25 focus:border-primary outline-none transition-all"
                     />
                   </div>
                 </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label htmlFor="eligibility-citizenship" className="block text-sm font-semibold text-foreground">
+                      Passport / Citizenship <span className="text-[#EA7C01]">*</span>
+                    </label>
+                    <select
+                      id="eligibility-citizenship"
+                      required
+                      value={citizenship}
+                      onChange={(e) => setCitizenship(e.target.value as PassportCitizenship | "")}
+                      className="w-full px-4 py-3 bg-background border border-border rounded-lg text-sm text-foreground focus:ring-2 focus:ring-primary/25 focus:border-primary outline-none transition-all"
+                    >
+                      <option value="" disabled>
+                        Select your passport
+                      </option>
+                      {PASSPORT_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt === "Other" ? "Other country" : opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="eligibility-residence" className="block text-sm font-semibold text-foreground">
+                      Country you live in <span className="text-[#EA7C01]">*</span>
+                    </label>
+                    <div className="relative">
+                      <Globe2 className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <select
+                        id="eligibility-residence"
+                        required
+                        value={residenceChoice}
+                        onChange={(e) => setResidenceChoice(e.target.value)}
+                        className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-lg text-sm text-foreground focus:ring-2 focus:ring-primary/25 focus:border-primary outline-none transition-all"
+                      >
+                        <option value="" disabled>
+                          Select your country
+                        </option>
+                        {RESIDENCE_OPTIONS.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt === "Other" ? "Other country" : opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {residenceChoice === "Other" && (
+                  <div className="space-y-1.5">
+                    <label htmlFor="eligibility-residence-other" className="block text-sm font-semibold text-foreground">
+                      Which country do you live in? <span className="text-[#EA7C01]">*</span>
+                    </label>
+                    <input
+                      id="eligibility-residence-other"
+                      type="text"
+                      autoComplete="country-name"
+                      maxLength={80}
+                      required
+                      value={residenceOther}
+                      onChange={(e) => setResidenceOther(e.target.value)}
+                      placeholder="For example: Nigeria"
+                      className="w-full px-4 py-3 bg-background border border-border rounded-lg text-sm text-foreground focus:ring-2 focus:ring-primary/25 focus:border-primary outline-none transition-all"
+                    />
+                  </div>
+                )}
+
+                {citizenship === "United Kingdom" && (
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    British citizens aged 18 to 35 can also check the{" "}
+                    <strong className="text-foreground">UK Working Holiday</strong> route: up to 2 years in
+                    Canada with no job offer needed.
+                  </p>
+                )}
               </div>
 
               {contactError && (
@@ -375,6 +501,11 @@ const CanadaEligibilityChecker = ({
           {/* PHASE 2: PATHWAY-SPECIFIC QUESTIONS */}
           {phase === "questions" && currentQuestion && (
             <div className="space-y-6">
+              {routeNotice && (
+                <p role="status" className="text-sm rounded-lg border border-[#EA7C01]/40 bg-[#EA7C01]/5 px-4 py-3 text-foreground">
+                  {routeNotice}
+                </p>
+              )}
               {/* Top status & progress bar */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
@@ -568,13 +699,13 @@ const CanadaEligibilityChecker = ({
               )}
 
               {/* Alternative Pathways */}
-              {!isEligible && config.alternatives.length > 0 && (
+              {resultAlternatives.length > 0 && (!isEligible || isUkCitizen(profile)) && (
                 <div className="space-y-2.5">
                   <p className="text-xs font-heading font-semibold uppercase tracking-wider text-muted-foreground">
                     Or check another 2027 route
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {config.alternatives.map((altId) => (
+                    {resultAlternatives.map((altId) => (
                       <button
                         key={altId}
                         type="button"

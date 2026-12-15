@@ -14,7 +14,8 @@ interface Occupation {
   /** How this occupation reaches Express Entry, if at all (TEER 0–3 only) */
   expressEntry?: ExpressEntryRoute;
   licence: string;
-  ghanaPrep: string;
+  /** Documents to gather before applying (Ghana and UK examples where they differ) */
+  documentPrep: string;
 }
 
 interface Sector {
@@ -39,8 +40,8 @@ const SECTORS: Sector[] = [
         expressEntry: "education",
         licence:
           "Provincial teacher certification (e.g., Ontario College of Teachers, BC Teacher Certification Branch, Nova Scotia Teacher Certification). Not needed for the Express Entry invitation; required before you can be hired to teach.",
-        ghanaPrep:
-          "B.Ed (or degree + PGDE) transcripts sent by your university, NTC licence and letter of good standing, GES appointment and posting letters, SSNIT records.",
+        documentPrep:
+          "B.Ed, PGDE or PGCE transcripts sent by your university, teaching licence and letter of good standing (Ghana: NTC licence, GES appointment and posting letters, SSNIT records; UK: QTS/TRN record or GTC Scotland registration, enhanced DBS).",
       },
       {
         title: "Elementary & kindergarten teacher",
@@ -50,8 +51,8 @@ const SECTORS: Sector[] = [
         expressEntry: "education",
         licence:
           "Provincial teacher certification, as for secondary teachers. Some provinces ask for extra coursework (e.g., a provincial curriculum or language course) before full certification.",
-        ghanaPrep:
-          "Diploma in Basic Education or B.Ed transcripts, NTC licence, GES or private-school letters listing class levels taught, hours and salary.",
+        documentPrep:
+          "Teaching diploma (e.g. Diploma in Basic Education), B.Ed or PGCE transcripts, teaching licence (Ghana: NTC; UK: QTS/TRN), and school letters listing class levels taught, hours and salary.",
       },
       {
         title: "Early childhood educator & assistant",
@@ -61,7 +62,7 @@ const SECTORS: Sector[] = [
         expressEntry: "education",
         licence:
           "Provincial ECE certification or registration (e.g., Ontario College of Early Childhood Educators, BC ECE Registry, Alberta ECE certification). Assistant levels usually have lighter requirements.",
-        ghanaPrep:
+        documentPrep:
           "Early Childhood Education diploma or degree transcripts, letters showing work with children aged 0–6, duties, hours and pay.",
       },
       {
@@ -72,7 +73,7 @@ const SECTORS: Sector[] = [
         expressEntry: "education",
         licence:
           "Usually not licensed; employers often look for special-education training or certification.",
-        ghanaPrep:
+        documentPrep:
           "Special education diploma or degree, letters detailing your work with learners with disabilities (e.g., sign language, braille, adapted instruction).",
       },
       {
@@ -83,7 +84,7 @@ const SECTORS: Sector[] = [
         expressEntry: "education",
         licence:
           "Not regulated. Some school boards prefer an Educational Assistant certificate, which can be completed in Canada.",
-        ghanaPrep:
+        documentPrep:
           "Letters showing classroom support duties (not lead teaching), hours per week and salary, plus any teaching or childcare certificates.",
       },
     ],
@@ -102,8 +103,8 @@ const SECTORS: Sector[] = [
         expressEntry: "healthcare",
         licence:
           "NNAS application first, then the provincial nursing college (e.g., CNO in Ontario, NSCN in Nova Scotia, BCCNM in BC) and the NCLEX-RN exam.",
-        ghanaPrep:
-          "Nursing degree or diploma transcripts sent directly by your school, Nursing & Midwifery Council of Ghana licence verification, clinical and employer letters.",
+        documentPrep:
+          "Nursing degree or diploma transcripts sent directly by your school, nursing licence verification (Ghana: Nursing & Midwifery Council of Ghana; UK: NMC), clinical and employer letters.",
       },
       {
         title: "Licensed / registered practical nurse",
@@ -112,9 +113,9 @@ const SECTORS: Sector[] = [
         pathways: ["pnp", "aip", "rcip"],
         expressEntry: "healthcare",
         licence:
-          "NNAS, then the provincial practical nursing regulator and the REx-PN or provincial practical nurse exam. Some Ghana diploma nurses are first licensed at this level.",
-        ghanaPrep:
-          "Transcripts sent by your school, NMC Ghana licence verification, employer letters listing patient-care duties and hours.",
+          "NNAS, then the provincial practical nursing regulator and the REx-PN or provincial practical nurse exam. Some internationally educated diploma nurses (for example from Ghana) are first licensed at this level.",
+        documentPrep:
+          "Transcripts sent by your school, nursing licence verification (NMC Ghana or NMC UK), employer letters listing patient-care duties and hours.",
       },
       {
         title: "Midwife",
@@ -124,8 +125,8 @@ const SECTORS: Sector[] = [
         expressEntry: "healthcare",
         licence:
           "Regulated separately from nursing by the provincial midwifery college. Internationally educated midwives usually complete an assessment and bridging program.",
-        ghanaPrep:
-          "Midwifery transcripts, NMC Ghana midwifery licence, records of births attended and employer letters.",
+        documentPrep:
+          "Midwifery transcripts, midwifery licence (NMC Ghana or NMC UK), records of births attended and employer letters.",
       },
       {
         title: "Nurse aide, orderly & patient service associate (care aide / PSW)",
@@ -135,7 +136,7 @@ const SECTORS: Sector[] = [
         expressEntry: "healthcare",
         licence:
           "Not licensed in most provinces. BC requires registration with the BC Care Aide & Community Health Worker Registry, and many employers want a recognised PSW or health care aide certificate.",
-        ghanaPrep:
+        documentPrep:
           "Nurse Assistant or caregiving certificate, hospital or care-home letters listing patient-care duties, hours and pay.",
       },
       {
@@ -145,7 +146,7 @@ const SECTORS: Sector[] = [
         pathways: ["aip", "rcip", "pnp"],
         licence:
           "Generally not regulated. First aid/CPR and a caregiver certificate strengthen your profile. TEER 4, so not eligible for Express Entry.",
-        ghanaPrep:
+        documentPrep:
           "Letters listing personal-care and household support duties, hours and pay, plus any caregiving or first-aid certificates.",
       },
       {
@@ -156,8 +157,8 @@ const SECTORS: Sector[] = [
         expressEntry: "healthcare",
         licence:
           "CSMLS prior learning assessment and certification exam, then provincial registration where required (e.g., CMLTO in Ontario).",
-        ghanaPrep:
-          "BSc Medical Laboratory Science transcripts, Allied Health Professions Council (Ghana) registration letter, employer letters.",
+        documentPrep:
+          "BSc Medical Laboratory Science transcripts, registration letter (Ghana: Allied Health Professions Council; UK: HCPC), employer letters.",
       },
       {
         title: "Pharmacist",
@@ -167,8 +168,8 @@ const SECTORS: Sector[] = [
         expressEntry: "healthcare",
         licence:
           "PEBC document evaluation, Evaluating and Qualifying exams, then the provincial pharmacy college.",
-        ghanaPrep:
-          "BPharm/PharmD transcripts, Pharmacy Council of Ghana letter of good standing, internship and employer letters.",
+        documentPrep:
+          "BPharm, MPharm or PharmD transcripts, letter of good standing (Ghana: Pharmacy Council; UK: GPhC), internship and employer letters.",
       },
       {
         title: "Physician (family / general practice)",
@@ -178,8 +179,8 @@ const SECTORS: Sector[] = [
         expressEntry: "healthcare",
         licence:
           "Medical Council of Canada credential verification (physiciansapply.ca) and exams, then the provincial college. Many provinces run practice-ready assessment programs.",
-        ghanaPrep:
-          "MBChB transcripts, Medical and Dental Council of Ghana certificate of good standing, housemanship and employment records.",
+        documentPrep:
+          "MBChB or MBBS transcripts, certificate of good standing (Ghana: Medical and Dental Council; UK: GMC), housemanship or foundation-year and employment records.",
       },
       {
         title: "Social worker",
@@ -189,8 +190,8 @@ const SECTORS: Sector[] = [
         expressEntry: "general",
         licence:
           "Regulated by each province (the title 'social worker' is protected). Apply to the provincial social work regulator for assessment.",
-        ghanaPrep:
-          "BA or MSW transcripts, supervised practice and placement records, employer letters listing casework duties.",
+        documentPrep:
+          "BA or MSW transcripts, supervised practice and placement records, registration if held (e.g. UK: Social Work England or SSSC), employer letters listing casework duties.",
       },
     ],
   },
@@ -208,8 +209,8 @@ const SECTORS: Sector[] = [
         expressEntry: "trades",
         licence:
           "Compulsory trade in most provinces: provincial trade-equivalency assessment, then the Red Seal or provincial certificate of qualification exam (e.g., via Skilled Trades Ontario).",
-        ghanaPrep:
-          "CTVET/NVTI or technical university certificates, Energy Commission electrical wiring licence if held, letters showing hours by task.",
+        documentPrep:
+          "Trade certificates (Ghana: CTVET/NVTI or technical university, Energy Commission wiring licence; UK: NVQ Level 3, AM2, ECS card), letters showing hours by task.",
       },
       {
         title: "Plumber",
@@ -219,8 +220,8 @@ const SECTORS: Sector[] = [
         expressEntry: "trades",
         licence:
           "Compulsory trade in most provinces: trade-equivalency assessment, then the Red Seal or provincial exam.",
-        ghanaPrep:
-          "CTVET/NVTI or technical certificates, employer or contractor letters listing installations and hours.",
+        documentPrep:
+          "Trade certificates (Ghana: CTVET/NVTI; UK: NVQ or City & Guilds), employer or contractor letters listing installations and hours.",
       },
       {
         title: "Welder",
@@ -230,7 +231,7 @@ const SECTORS: Sector[] = [
         expressEntry: "trades",
         licence:
           "Certification rules vary by province; employers commonly require Canadian Welding Bureau (CWB) welding tickets.",
-        ghanaPrep:
+        documentPrep:
           "Welding certificates, letters listing processes (SMAW, MIG, TIG), materials and hours.",
       },
       {
@@ -241,7 +242,7 @@ const SECTORS: Sector[] = [
         expressEntry: "trades",
         licence:
           "Voluntary in most provinces; Red Seal certification improves hiring and pay.",
-        ghanaPrep:
+        documentPrep:
           "Trade certificates, letters and photos of projects, contractor references with hours.",
       },
       {
@@ -252,7 +253,7 @@ const SECTORS: Sector[] = [
         expressEntry: "trades",
         licence:
           "Certification is required in some provinces; Red Seal trade.",
-        ghanaPrep:
+        documentPrep:
           "Technical certificates, letters from mining, construction or haulage employers listing equipment serviced.",
       },
       {
@@ -263,8 +264,8 @@ const SECTORS: Sector[] = [
         expressEntry: "general",
         licence:
           "Compulsory in several provinces (e.g., Ontario, Alberta); Red Seal trade.",
-        ghanaPrep:
-          "Auto-mechanic certificates, workshop letters with duties and hours, SSNIT or salary records.",
+        documentPrep:
+          "Auto-mechanic certificates, workshop letters with duties and hours, salary or pension records (e.g. SSNIT statements or UK P60s).",
       },
       {
         title: "Construction trades helper & labourer",
@@ -273,7 +274,7 @@ const SECTORS: Sector[] = [
         pathways: ["rcip", "pnp"],
         licence:
           "Not regulated; site-safety training (e.g., WHMIS) is done in Canada. TEER 5, so not eligible for Express Entry or AIP.",
-        ghanaPrep:
+        documentPrep:
           "Contractor letters with site duties, dates and pay; any safety certificates.",
       },
     ],
@@ -292,7 +293,7 @@ const SECTORS: Sector[] = [
         expressEntry: "general",
         licence:
           "Not regulated; Red Seal cook is voluntary. Food-handler certification is completed in Canada.",
-        ghanaPrep:
+        documentPrep:
           "Catering or hospitality certificates, hotel or restaurant letters listing menu-preparation duties, hours and pay.",
       },
       {
@@ -302,7 +303,7 @@ const SECTORS: Sector[] = [
         pathways: ["rcip", "aip", "pnp"],
         expressEntry: "general",
         licence: "Not regulated.",
-        ghanaPrep:
+        documentPrep:
           "Letters showing supervision of staff, scheduling and stock control, with hours and salary.",
       },
       {
@@ -311,7 +312,7 @@ const SECTORS: Sector[] = [
         teer: 4,
         pathways: ["rcip", "aip", "pnp"],
         licence: "Not regulated. TEER 4, so not eligible for Express Entry.",
-        ghanaPrep:
+        documentPrep:
           "Factory letters (e.g., cocoa, beverage or food plants) listing machines operated, shifts and pay.",
       },
       {
@@ -320,7 +321,7 @@ const SECTORS: Sector[] = [
         teer: 4,
         pathways: ["rcip", "aip", "pnp"],
         licence: "Not regulated. TEER 4, so not eligible for Express Entry.",
-        ghanaPrep:
+        documentPrep:
           "Processing plant or abattoir letters with duties, hours and pay.",
       },
       {
@@ -330,7 +331,7 @@ const SECTORS: Sector[] = [
         pathways: ["rcip", "pnp"],
         licence:
           "Not regulated. TEER 5, so not eligible for Express Entry or AIP.",
-        ghanaPrep: "Employer letters with duties, shifts and pay records.",
+        documentPrep: "Employer letters with duties, shifts and pay records.",
       },
     ],
   },
@@ -338,7 +339,7 @@ const SECTORS: Sector[] = [
     id: "agri-transport",
     label: "Agriculture & Transport",
     summary:
-      "Rural towns and prairie provinces recruit farm and transport workers through employer-driven streams. Driving jobs depend on getting a Canadian commercial licence, since a Ghana licence cannot simply be exchanged.",
+      "Rural towns and prairie provinces recruit farm and transport workers through employer-driven streams. Driving jobs depend on getting a Canadian commercial licence, since overseas commercial licences (from Ghana, the UK or elsewhere) cannot simply be exchanged.",
     occupations: [
       {
         title: "Farm supervisor / agricultural service contractor",
@@ -347,7 +348,7 @@ const SECTORS: Sector[] = [
         pathways: ["rcip", "aip", "pnp"],
         expressEntry: "general",
         licence: "Not regulated.",
-        ghanaPrep:
+        documentPrep:
           "Letters from farms or agribusinesses showing supervision, crop or livestock duties, hours and pay.",
       },
       {
@@ -357,7 +358,7 @@ const SECTORS: Sector[] = [
         pathways: ["rcip", "pnp"],
         licence:
           "Not regulated. TEER 5, so not eligible for Express Entry or AIP.",
-        ghanaPrep: "Farm employer letters with duties, seasons worked and pay.",
+        documentPrep: "Farm employer letters with duties, seasons worked and pay.",
       },
       {
         title: "Transport truck driver",
@@ -367,8 +368,8 @@ const SECTORS: Sector[] = [
         expressEntry: "general",
         licence:
           "Provincial commercial licence (Class 1 / AZ) with mandatory entry-level training, taken in Canada.",
-        ghanaPrep:
-          "DVLA licence history, haulage employer letters listing routes and vehicle types, hours and pay.",
+        documentPrep:
+          "Driving licence history (Ghana DVLA or UK DVLA record), haulage employer letters listing routes and vehicle types, hours and pay.",
       },
     ],
   },
@@ -386,7 +387,7 @@ const SECTORS: Sector[] = [
         expressEntry: "general",
         licence:
           "Not regulated, but the title 'engineer' is protected in some provinces.",
-        ghanaPrep:
+        documentPrep:
           "Degree transcripts, letters listing systems built and technologies used, salary records.",
       },
       {
@@ -396,7 +397,7 @@ const SECTORS: Sector[] = [
         pathways: ["pnp"],
         expressEntry: "general",
         licence: "Not regulated.",
-        ghanaPrep:
+        documentPrep:
           "Letters with duties and tech stack, contracts, salary or bank records (freelance work needs strong proof).",
       },
       {
@@ -406,7 +407,7 @@ const SECTORS: Sector[] = [
         pathways: ["pnp"],
         expressEntry: "general",
         licence: "Not regulated.",
-        ghanaPrep:
+        documentPrep:
           "Degree transcripts, letters listing modelling and analytics duties, salary records.",
       },
       {
@@ -417,8 +418,8 @@ const SECTORS: Sector[] = [
         expressEntry: "general",
         licence:
           "P.Eng licence from the provincial association (e.g., PEO in Ontario, APEGA in Alberta). You can work as an Engineer-in-Training while completing it.",
-        ghanaPrep:
-          "Engineering transcripts, Ghana Institution of Engineering membership, project and experience records.",
+        documentPrep:
+          "Engineering transcripts, professional membership (Ghana Institution of Engineering; UK: ICE or Engineering Council), project and experience records.",
       },
       {
         title: "Accountant / auditor",
@@ -428,8 +429,8 @@ const SECTORS: Sector[] = [
         expressEntry: "general",
         licence:
           "CPA designation required for public accounting and signing audits; many industry roles hire before CPA.",
-        ghanaPrep:
-          "Degree transcripts, ICAG or ACCA membership evidence, employer letters and salary records.",
+        documentPrep:
+          "Degree transcripts, professional body membership (ICAG, ACCA, ICAEW or CIMA), employer letters and salary records.",
       },
     ],
   },
@@ -443,6 +444,7 @@ const PATHWAY_LABELS: Record<PathwayId, string> = {
   "skilled-ee": "Healthcare & Trades",
   "french-ee": "French speakers",
   "study-pr": "Study-to-PR",
+  "uk-iec": "UK Working Holiday",
 };
 
 const EE_ROUTE_LABELS: Record<ExpressEntryRoute, { label: string; target: PathwayId }> = {
@@ -476,7 +478,7 @@ const CanadaOccupationsGuide = ({ onCheckPathway }: CanadaOccupationsGuideProps)
         <p className="text-sm text-muted-foreground max-w-xl lg:text-right leading-relaxed">
           For each role: its NOC 2021 code and TEER level, the 2027 pathways
           that recruit it, the Canadian licence you need to work in it, and the
-          documents to gather in Ghana.
+          documents to gather before you apply, with Ghana and UK examples.
         </p>
       </div>
 
@@ -551,7 +553,7 @@ const CanadaOccupationsGuide = ({ onCheckPathway }: CanadaOccupationsGuideProps)
             <div className="col-span-3">Occupation</div>
             <div className="col-span-3">Eligible 2027 pathways</div>
             <div className="col-span-3">Canadian licence / certification</div>
-            <div className="col-span-3">Prepare in Ghana</div>
+            <div className="col-span-3">How to prepare</div>
           </div>
 
           <div className="border-b border-border mt-4 lg:mt-0">
@@ -607,9 +609,9 @@ const CanadaOccupationsGuide = ({ onCheckPathway }: CanadaOccupationsGuideProps)
                     <FileText className="w-4 h-4 text-[#EA7C01] flex-shrink-0 mt-px" />
                     <span>
                       <strong className="lg:hidden text-foreground font-semibold">
-                        Prepare in Ghana:{" "}
+                        How to prepare:{" "}
                       </strong>
-                      {occ.ghanaPrep}
+                      {occ.documentPrep}
                     </span>
                   </div>
                 </div>
