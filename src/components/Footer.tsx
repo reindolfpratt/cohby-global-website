@@ -24,6 +24,7 @@ const Footer = () => {
               <li><a href="/" className="text-primary-foreground/80 hover:text-secondary transition-colors">Home</a></li>
               <li><a href="/#destinations" className="text-primary-foreground/80 hover:text-secondary transition-colors">Study Destinations</a></li>
               <li><a href="/programs" className="text-primary-foreground/80 hover:text-secondary transition-colors">Programs</a></li>
+              <li><Link to="/uk-skilled-worker-visa" className="text-primary-foreground/80 hover:text-secondary transition-colors">UK Skilled Worker Visa</Link></li>
               <li><a href="/about-us" className="text-primary-foreground/80 hover:text-secondary transition-colors">About Us</a></li>
               <li><Link to="/give-us-feedback" className="text-primary-foreground/80 hover:text-secondary transition-colors">Give Us Feedback</Link></li>
               <li><Link to="/terms-of-service" className="text-primary-foreground/80 hover:text-secondary transition-colors">Terms of Service</Link></li>

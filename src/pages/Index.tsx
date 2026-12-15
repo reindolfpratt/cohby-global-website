@@ -137,6 +137,39 @@ const Index = () => {
       {/* Flagship Hot Package: Moving to Canada (2027 Pathways) */}
       <CanadaPathwaysSpotlight />
 
+      {/* UK Skilled Worker sponsorship band */}
+      <section className="py-14 md:py-16 bg-[#0B1E36] text-white border-b border-white/10">
+        <div className="container mx-auto px-4">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-8">
+              <p className="text-[#EA7C01] font-heading font-semibold text-xs uppercase tracking-[0.16em] mb-3">
+                Graduating in the UK?
+              </p>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold tracking-tight leading-tight">
+                From Graduate visa to a sponsored UK job
+              </h2>
+              <p className="text-white/75 mt-3 leading-relaxed max-w-2xl">
+                Check the salary your job must pay as a new entrant (from £33,400) or at the standard
+                rate (from £41,700), see who pays what, and let Cohby Global shortlist licensed
+                sponsors for you from 127,000+ UK employers.
+              </p>
+            </div>
+            <div className="lg:col-span-4 flex lg:justify-end">
+              <Button
+                asChild
+                size="lg"
+                className="bg-[#EA7C01] hover:bg-[#D16E00] text-white font-heading font-semibold rounded-xl px-6"
+              >
+                <Link to="/uk-skilled-worker-visa">
+                  Check my UK salary & sponsors
+                  <ArrowRight className="ml-2 w-4 h-4" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Study Destinations Section */}
       <section
         id="destinations"
