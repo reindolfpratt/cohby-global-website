@@ -35,6 +35,7 @@ import {
   type PathwayCheckerConfig,
   type PathwayId,
 } from "@/data/canadaEligibility";
+import { consultationLink } from "@/data/booking";
 
 export type { PathwayId } from "@/data/canadaEligibility";
 
@@ -47,8 +48,6 @@ const SF_PASSPORT_FIELD = "00NSj0000054eYf";
 /** Route offered instead when a non-British passport holder opens the UK Working Holiday check. */
 const NON_UK_FALLBACK_PATHWAY: PathwayId = "skilled-ee";
 
-// Replace with the live Calendly event URL when booking is ready.
-const CONSULTATION_BOOKING_URL = "https://calendly.com/your-calendly-handle/free-10-minute-consultation";
 
 interface CanadaEligibilityCheckerProps {
   open: boolean;
@@ -690,7 +689,16 @@ const CanadaEligibilityChecker = ({
                     size="lg"
                     className="h-auto min-h-11 w-full whitespace-normal rounded-xl px-4 text-center font-heading font-semibold sm:w-auto"
                   >
-                    <a href={CONSULTATION_BOOKING_URL} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={consultationLink({
+                        name: `${firstName} ${lastName}`,
+                        email,
+                        topic: "Canada 2027 pathways",
+                        notes: `Eligibility check: ${config.shortTitle} (${isEligible ? "eligible" : "not yet eligible"})`,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       <CalendarDays aria-hidden="true" />
                       Book a Free 10-Minute Consultation
                     </a>

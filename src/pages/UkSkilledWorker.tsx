@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BadgeCheck,
   Briefcase,
+  CalendarDays,
   CheckCircle2,
   Clock,
   FileSearch,
@@ -24,6 +25,7 @@ import {
   RATES_EFFECTIVE,
   type GoingRate,
 } from "@/data/ukGoingRates";
+import { consultationLink } from "@/data/booking";
 
 /* ------------------------------------------------------------------ */
 /* Salesforce Web-to-Lead                                              */
@@ -701,6 +703,15 @@ const UkSkilledWorker = () => {
                     </li>
                   ))}
                 </ul>
+                <a
+                  href={consultationLink({ topic: "UK Skilled Worker sponsorship" })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-8 inline-flex items-center gap-2 rounded-xl border border-white/30 px-5 py-3 text-sm font-heading font-semibold text-white hover:bg-white/10 transition-colors"
+                >
+                  <CalendarDays className="w-4 h-4 text-[#EA7C01]" aria-hidden="true" />
+                  Prefer to talk? Book a free 10-minute call
+                </a>
               </div>
 
               <div className="lg:col-span-7">
@@ -728,6 +739,25 @@ const UkSkilledWorker = () => {
                         Cohby Global has your details. Our team will be in touch at {email.trim()} to
                         start your sponsor shortlist.
                       </p>
+                      <Button
+                        asChild
+                        size="lg"
+                        className="bg-[#EA7C01] hover:bg-[#D16E00] text-white font-heading font-semibold rounded-xl"
+                      >
+                        <a
+                          href={consultationLink({
+                            name: `${firstName} ${lastName}`,
+                            email,
+                            topic: "UK Skilled Worker sponsorship",
+                            notes: targetJob ? `Target job: ${targetJob}` : undefined,
+                          })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <CalendarDays className="mr-2 w-4 h-4" aria-hidden="true" />
+                          Book a free 10-minute call now
+                        </a>
+                      </Button>
                     </div>
                   ) : (
                     <form onSubmit={submitLead} className="space-y-4" noValidate>
