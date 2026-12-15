@@ -18,6 +18,7 @@ import ContactUs from "./pages/ContactUs";
 import TermsOfService from "./pages/TermsOfService";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import GiveUsFeedback from "./pages/GiveUsFeedback";
+import UkSkilledWorker from "./pages/UkSkilledWorker";
 import ScrollToTop from "./components/ScrollToTop";
 
 const queryClient = new QueryClient();
@@ -42,6 +43,7 @@ const App = () => (
           <Route path="/study-in-canada" element={<StudyInCanada />} />
           <Route path="/study-in-finland" element={<StudyInFinland />} />
           <Route path="/programs" element={<Programs />} />
+          <Route path="/uk-skilled-worker-visa" element={<UkSkilledWorker />} />
           <Route path="/terms-of-service" element={<TermsOfService />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
