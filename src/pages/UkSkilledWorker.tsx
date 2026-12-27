@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -183,10 +183,6 @@ const UkSkilledWorker = () => {
   const [formError, setFormError] = useState("");
   const [sent, setSent] = useState(false);
   const sfFormRef = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    document.title = "UK Skilled Worker Visa: Graduate to Sponsored Job | Cohby Global";
-  }, []);
 
   const chooseRate = (r: GoingRate) => {
     setSelected(r);
