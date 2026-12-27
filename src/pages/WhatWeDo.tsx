@@ -2,8 +2,10 @@ import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FormDialog from "@/components/FormDialog";
-import { Button } from "@/components/ui/button";
-import { GraduationCap, Briefcase, Globe, Users } from "lucide-react";
+import PageHero from "@/components/PageHero";
+import PageCta from "@/components/PageCta";
+import Icon3D from "@/components/Icon3D";
+import heroPicture from "@/assets/pages/services.webp";
 
 const WhatWeDo = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -13,24 +15,16 @@ const WhatWeDo = () => {
       <Navbar onOpenForm={() => setIsFormOpen(true)} />
       <FormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
       
-      {/* Hero Section */}
-      <section className="pt-32 pb-16 bg-gradient-to-br from-primary/10 via-background to-secondary/10">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-5xl md:text-6xl font-heading font-bold mb-6 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-              What We Do
-            </h1>
-            <p className="text-xl text-muted-foreground leading-relaxed">
-              Our highly trained team provide a wide range of services. We offer professional service to all students and professionals. Our main goal is to become a point of reference for our students, a safe space where they can discuss any issues or concerns they are having.
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        title="What We Do"
+        lead="Our highly trained team provide a wide range of services. We offer professional service to all students and professionals. Our main goal is to become a point of reference for our students, a safe space where they can discuss any issues or concerns they are having."
+        picture={{ src: heroPicture, width: 880, height: 677 }}
+      />
 
       {/* Main Content */}
       <section className="py-16">
         <div className="container mx-auto px-4">
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-6xl mx-auto">
             <div className="prose prose-lg max-w-none mb-16">
               <p className="text-lg text-foreground/90 leading-relaxed">
                 We are happy to find a solution for every prospective student and professional. Using questionnaires and interviews, we analyse a range of career paths. Depending on our applicants' preferences, our staff recommends a range of study programs and career moves to suit your needs.
@@ -42,9 +36,7 @@ const WhatWeDo = () => {
               {/* Students Section */}
               <div className="bg-card border border-border rounded-xl p-8 shadow-custom-sm hover:shadow-custom-md transition-all duration-300">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="p-3 bg-primary/10 rounded-lg">
-                    <GraduationCap className="w-8 h-8 text-primary" />
-                  </div>
+                  <Icon3D name="cap" className="w-16 h-16" />
                   <h2 className="text-3xl font-heading font-bold text-foreground">Students</h2>
                 </div>
                 <p className="text-foreground/80 leading-relaxed mb-4">
@@ -58,9 +50,7 @@ const WhatWeDo = () => {
               {/* Professionals Section */}
               <div className="bg-card border border-border rounded-xl p-8 shadow-custom-sm hover:shadow-custom-md transition-all duration-300">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="p-3 bg-secondary/10 rounded-lg">
-                    <Briefcase className="w-8 h-8 text-secondary" />
-                  </div>
+                  <Icon3D name="briefcase" className="w-16 h-16" />
                   <h2 className="text-3xl font-heading font-bold text-foreground">Professionals</h2>
                 </div>
                 <p className="text-foreground/80 leading-relaxed mb-4">
@@ -74,30 +64,24 @@ const WhatWeDo = () => {
 
             {/* Features */}
             <div className="grid md:grid-cols-3 gap-6 mb-12">
-              <div className="text-center p-6 bg-gradient-to-br from-primary/5 to-primary/10 rounded-xl">
-                <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Globe className="w-8 h-8 text-primary" />
-                </div>
+              <div className="text-center p-6 bg-muted/50 border border-border rounded-xl">
+                <Icon3D name="globe" className="w-24 h-24 mx-auto mb-3" />
                 <h3 className="text-xl font-heading font-semibold mb-2">Global Network</h3>
                 <p className="text-sm text-muted-foreground">
                   Access to universities and opportunities across North America, Europe, and Asia
                 </p>
               </div>
 
-              <div className="text-center p-6 bg-gradient-to-br from-secondary/5 to-secondary/10 rounded-xl">
-                <div className="w-16 h-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Users className="w-8 h-8 text-secondary" />
-                </div>
+              <div className="text-center p-6 bg-muted/50 border border-border rounded-xl">
+                <Icon3D name="team" className="w-24 h-24 mx-auto mb-3" />
                 <h3 className="text-xl font-heading font-semibold mb-2">Expert Guidance</h3>
                 <p className="text-sm text-muted-foreground">
                   Professional consultants ready to help you make informed decisions
                 </p>
               </div>
 
-              <div className="text-center p-6 bg-gradient-to-br from-primary/5 to-secondary/10 rounded-xl">
-                <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <GraduationCap className="w-8 h-8 text-primary" />
-                </div>
+              <div className="text-center p-6 bg-muted/50 border border-border rounded-xl">
+                <Icon3D name="target" className="w-24 h-24 mx-auto mb-3" />
                 <h3 className="text-xl font-heading font-semibold mb-2">Tailored Solutions</h3>
                 <p className="text-sm text-muted-foreground">
                   Personalized recommendations based on your goals and preferences
@@ -106,19 +90,12 @@ const WhatWeDo = () => {
             </div>
 
             {/* CTA */}
-            <div className="text-center py-12 px-6 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-2xl">
-              <h3 className="text-3xl font-heading font-bold mb-4">Ready to Get Started?</h3>
-              <p className="text-lg text-muted-foreground mb-6 max-w-2xl mx-auto">
-                Let us help you find the perfect educational path or career opportunity
-              </p>
-              <Button
-                onClick={() => setIsFormOpen(true)}
-                size="lg"
-                className="bg-[#EA7C01] hover:bg-[#D16E00] hover:shadow-custom-glow transition-all duration-300 font-heading font-semibold"
-              >
-                Apply Now
-              </Button>
-            </div>
+            <PageCta
+              title="Ready to Get Started?"
+              text="Let us help you find the perfect educational path or career opportunity"
+              button="Apply Now"
+              onClick={() => setIsFormOpen(true)}
+            />
           </div>
         </div>
       </section>

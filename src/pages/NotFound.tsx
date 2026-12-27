@@ -1,22 +1,39 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import FormDialog from "@/components/FormDialog";
+import PageHero from "@/components/PageHero";
+import { Button } from "@/components/ui/button";
+import globePicture from "@/assets/hero/still.webp";
 
 const NotFound = () => {
   const location = useLocation();
+  const [isFormOpen, setIsFormOpen] = useState(false);
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-gray-600">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 underline hover:text-blue-700">
-          Return to Home
-        </a>
-      </div>
+    <div className="min-h-screen bg-background">
+      <Navbar onOpenForm={() => setIsFormOpen(true)} />
+      <FormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
+      <PageHero
+        eyebrow="404"
+        title="Oops! Page not found"
+        picture={{ src: globePicture, width: 900, height: 900 }}
+        actions={
+          <Button
+            asChild
+            size="lg"
+            className="bg-[#EA7C01] hover:bg-[#D16E00] text-white font-heading font-semibold rounded-xl px-6"
+          >
+            <Link to="/">Return to Home</Link>
+          </Button>
+        }
+      />
+      <Footer />
     </div>
   );
 };

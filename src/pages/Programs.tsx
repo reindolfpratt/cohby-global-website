@@ -2,8 +2,11 @@ import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FormDialog from "@/components/FormDialog";
-import { Button } from "@/components/ui/button";
-import { BookOpen, Briefcase, GraduationCap } from "lucide-react";
+import PageHero from "@/components/PageHero";
+import PageCta from "@/components/PageCta";
+import Icon3D from "@/components/Icon3D";
+import heroPicture from "@/assets/pages/programs.webp";
+import { Briefcase, GraduationCap } from "lucide-react";
 
 const Programs = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -11,48 +14,56 @@ const Programs = () => {
   const programs = [
     {
       id: "business-administration",
+      icon: "business" as const,
       title: "Business Administration",
       career: "A degree in Business Administration can open doors to careers in management, finance, marketing, and entrepreneurship. Graduates often become business analysts, managers, consultants, and entrepreneurs.",
       admission: "Typical requirements include a high school diploma or equivalent. For master's: transcripts, GMAT (if applicable) and letters of recommendation."
     },
     {
       id: "engineering-programs",
+      icon: "engineering" as const,
       title: "Engineering Programs",
       career: "Engineering graduates work in a variety of industries, from aerospace to civil engineering. Opportunities include roles as mechanical engineers, electrical engineers, and software developers.",
       admission: "High school diploma with strong math and science background. For master's: Bachelor's in engineering or related field."
     },
     {
       id: "nursing-midwifery",
+      icon: "healthcare" as const,
       title: "Nursing & Midwifery",
       career: "Nursing professionals are in high demand globally. Career paths include registered nurse, nurse practitioner, midwife, healthcare administrator, and specialized clinical roles.",
       admission: "High school diploma with biology and chemistry. For advanced programs: RN license and relevant experience may be required."
     },
     {
       id: "health-social-care",
+      icon: "care" as const,
       title: "Health and Social Care",
       career: "Graduates work in healthcare settings, social services, community health, and policy development. Roles include healthcare coordinator, social worker, and public health specialist.",
       admission: "High school diploma. For master's: Bachelor's degree in health sciences or related field."
     },
     {
       id: "software-ai-ml",
+      icon: "technology" as const,
       title: "Software Development, AI & Machine Learning",
       career: "Tech professionals work in software companies, startups, research institutions, and tech giants. Roles include software developer, AI engineer, data scientist, and machine learning specialist.",
       admission: "Strong background in mathematics and computer science. For master's: Bachelor's in computer science or related field."
     },
     {
       id: "events-project-management",
+      icon: "operations" as const,
       title: "Business Events Management and Project Management",
       career: "Graduates manage events, conferences, and projects across various industries. Career paths include event coordinator, project manager, operations manager, and business consultant.",
       admission: "High school diploma. For master's: Bachelor's degree and relevant work experience preferred."
     },
     {
       id: "law-psychology-police",
+      icon: "law" as const,
       title: "Business Law, Paralegal, Law, Psychology and Police Studies",
       career: "Diverse career paths in legal services, law enforcement, counseling, and criminal justice. Roles include paralegal, lawyer, psychologist, law enforcement officer, and legal consultant.",
       admission: "High school diploma. Specific programs may require additional testing. For law school: Bachelor's degree and entrance exams."
     },
     {
       id: "architecture-engineering",
+      icon: "built" as const,
       title: "Architecture, Building Technician and Engineers",
       career: "Professionals work in architecture firms, construction companies, and engineering consultancies. Roles include architect, building technician, structural engineer, and urban planner.",
       admission: "High school diploma with strong math and design skills. Portfolio may be required. For master's: Bachelor's in architecture or engineering."
@@ -64,20 +75,11 @@ const Programs = () => {
       <Navbar onOpenForm={() => setIsFormOpen(true)} />
       <FormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
       
-      {/* Hero Section */}
-      <section className="relative py-20 bg-gradient-hero overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDE4YzMuMzEzIDAgNiAyLjY4NyA2IDZzLTIuNjg3IDYtNiA2LTYtMi42ODctNi02IDIuNjg3LTYgNi02eiIvPjwvZz48L2c+PC9zdmc+')] opacity-30" />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-primary-foreground mb-6 animate-fade-in">
-              Programs & <span className="text-secondary">Admission</span>
-            </h1>
-            <p className="text-lg md:text-xl text-primary-foreground/90 mb-8 animate-fade-in-up">
-              Exploring Career Prospects and Admission Requirements
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        title={<>Programs & <span className="text-[#FF9A2E]">Admission</span></>}
+        lead="Exploring Career Prospects and Admission Requirements"
+        picture={{ src: heroPicture, width: 880, height: 728 }}
+      />
 
       {/* Main Content */}
       <section className="py-16 bg-background">
@@ -108,8 +110,8 @@ const Programs = () => {
                   style={{ animationDelay: `${index * 0.1}s` }}
                 >
                   <div className="p-8">
-                    <h3 className="text-2xl md:text-3xl font-heading font-bold text-foreground mb-6 flex items-center gap-3">
-                      <BookOpen className="text-secondary w-8 h-8 flex-shrink-0" />
+                    <h3 className="text-2xl md:text-3xl font-heading font-bold text-foreground mb-6 flex items-center gap-4">
+                      <Icon3D name={program.icon} className="w-16 h-16 md:w-20 md:h-20" />
                       {program.title}
                     </h3>
                     
@@ -142,37 +144,26 @@ const Programs = () => {
             </div>
 
             {/* Important Note */}
-            <div className="mt-16 animate-fade-in">
-              <div className="bg-gradient-hero rounded-2xl p-8 relative overflow-hidden">
-                <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDE4YzMuMzEzIDAgNiAyLjY4NyA2IDZzLTIuNjg3IDYtNiA2LTYtMi42ODctNi02IDIuNjg3LTYgNi02eiIvPjwvZz48L2c+PC9zdmc+')] opacity-30" />
-                <div className="relative z-10">
-                  <h3 className="text-xl md:text-2xl font-heading font-bold text-primary-foreground mb-4 text-center">
-                    Important Note
-                  </h3>
-                  <p className="text-primary-foreground/90 text-center mb-6 max-w-3xl mx-auto">
-                    Remember that specific admission requirements may vary by university and program. We recommend consulting with our advisors at Cohby Global to get personalized guidance for your specific situation and goals.
-                  </p>
-                </div>
+            <div className="mt-16 flex flex-col sm:flex-row sm:items-center gap-5 rounded-2xl border border-border bg-gradient-card p-8">
+              <Icon3D name="idea" className="w-20 h-20" />
+              <div>
+                <h3 className="text-xl md:text-2xl font-heading font-bold text-foreground mb-2">
+                  Important Note
+                </h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  Remember that specific admission requirements may vary by university and program. We recommend consulting with our advisors at Cohby Global to get personalized guidance for your specific situation and goals.
+                </p>
               </div>
             </div>
 
             {/* CTA */}
-            <div className="mt-12 text-center animate-fade-in">
-              <div className="bg-gradient-card rounded-2xl p-12 border border-border">
-                <h3 className="text-2xl md:text-3xl font-heading font-bold text-foreground mb-4">
-                  Ready to Start Your Journey?
-                </h3>
-                <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-                  Let Cohby Global help you find the perfect program and guide you through the admission process.
-                </p>
-                <Button 
-                  onClick={() => setIsFormOpen(true)}
-                  size="lg" 
-                  className="bg-[#EA7C01] hover:bg-[#D16E00] hover:shadow-custom-glow transition-all duration-300 font-heading font-bold text-base md:text-lg px-10 py-6"
-                >
-                  Apply Now
-                </Button>
-              </div>
+            <div className="mt-12">
+              <PageCta
+                title="Ready to Start Your Journey?"
+                text="Let Cohby Global help you find the perfect program and guide you through the admission process."
+                button="Apply Now"
+                onClick={() => setIsFormOpen(true)}
+              />
             </div>
           </div>
         </div>

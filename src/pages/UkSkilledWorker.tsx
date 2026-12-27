@@ -17,6 +17,8 @@ import {
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FormDialog from "@/components/FormDialog";
+import PageHero from "@/components/PageHero";
+import heroPicture from "@/assets/home/uk.webp";
 import { Button } from "@/components/ui/button";
 import {
   GENERAL_THRESHOLD,
@@ -290,58 +292,45 @@ const UkSkilledWorker = () => {
       <FormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
 
       {/* HERO */}
-      <section className="pt-32 pb-16 md:pt-40 md:pb-20 bg-[#0B1E36] text-white">
-        <div className="container mx-auto px-4">
-          <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-end">
-            <div className="lg:col-span-7">
-              <p className="text-[#EA7C01] font-heading font-semibold text-xs uppercase tracking-[0.16em] mb-4">
-                UK Skilled Worker Visa | Updated December 2026
-              </p>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold tracking-tight leading-[1.12]">
-                From Graduate visa to a{" "}
-                <span className="text-[#EA7C01]">sponsored UK job</span>
-              </h1>
-              <p className="text-base md:text-lg text-white/80 mt-5 leading-relaxed max-w-2xl">
-                Everything you need to switch to a Skilled Worker visa: the salary rules, who pays
-                what, how long the visa lasts, and how Cohby Global helps you land a job with a
-                licensed sponsor.
-              </p>
+      <PageHero
+        eyebrow="UK Skilled Worker Visa | Updated December 2026"
+        title={<>From Graduate visa to a <span className="text-[#FF9A2E]">sponsored UK job</span></>}
+        lead="Everything you need to switch to a Skilled Worker visa: the salary rules, who pays what, how long the visa lasts, and how Cohby Global helps you land a job with a licensed sponsor."
+        picture={{ src: heroPicture, width: 680, height: 949 }}
+        actions={
+          <>
+            <Button
+              onClick={() => scrollToId("uk-salary-checker")}
+              size="lg"
+              className="bg-[#EA7C01] hover:bg-[#D16E00] text-white font-heading font-semibold rounded-xl px-6"
+            >
+              Check my salary
+            </Button>
+            <Button
+              onClick={() => scrollToId("uk-sponsor-shortlist")}
+              size="lg"
+              variant="outline"
+              className="bg-transparent border-white/30 text-white hover:bg-white/10 hover:text-white rounded-xl font-heading font-medium"
+            >
+              Get my sponsor shortlist
+            </Button>
+          </>
+        }
+      >
+        <div className="grid grid-cols-2 lg:grid-cols-4 mt-8 border-t border-white/15">
+          {KEY_FIGURES.map((f, i) => (
+            <div
+              key={f.label}
+              className={`py-6 pr-4 ${i % 2 === 1 ? "pl-4 border-l border-white/15" : ""} ${
+                i >= 2 ? "border-t lg:border-t-0 lg:pl-4 lg:border-l border-white/15" : ""
+              }`}
+            >
+              <div className="text-2xl sm:text-3xl font-heading font-bold">{f.value}</div>
+              <div className="text-xs sm:text-sm text-white/70 mt-1">{f.label}</div>
             </div>
-            <div className="lg:col-span-5 flex flex-wrap gap-3 lg:justify-end">
-              <Button
-                onClick={() => scrollToId("uk-salary-checker")}
-                size="lg"
-                className="bg-[#EA7C01] hover:bg-[#D16E00] text-white font-heading font-semibold rounded-xl px-6"
-              >
-                Check my salary
-                <ArrowRight className="ml-2 w-4 h-4" />
-              </Button>
-              <Button
-                onClick={() => scrollToId("uk-sponsor-shortlist")}
-                size="lg"
-                variant="outline"
-                className="bg-transparent border-white/30 text-white hover:bg-white/10 hover:text-white rounded-xl font-heading font-medium"
-              >
-                Get my sponsor shortlist
-              </Button>
-            </div>
-          </div>
-
-          <div className="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 mt-12 border-t border-white/15">
-            {KEY_FIGURES.map((f, i) => (
-              <div
-                key={f.label}
-                className={`py-6 pr-4 ${i % 2 === 1 ? "pl-4 border-l border-white/15" : ""} ${
-                  i >= 2 ? "border-t lg:border-t-0 lg:pl-4 lg:border-l border-white/15" : ""
-                }`}
-              >
-                <div className="text-2xl sm:text-3xl font-heading font-bold">{f.value}</div>
-                <div className="text-xs sm:text-sm text-white/70 mt-1">{f.label}</div>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
-      </section>
+      </PageHero>
 
       <main className="container mx-auto px-4">
         <div className="max-w-6xl mx-auto">
@@ -414,7 +403,6 @@ const UkSkilledWorker = () => {
                                 {via ? ` · includes "${via}"` : ""}
                               </span>
                             </span>
-                            <ArrowRight className="w-4 h-4 text-[#EA7C01] flex-shrink-0" />
                           </button>
                         </li>
                       );
@@ -807,7 +795,6 @@ const UkSkilledWorker = () => {
                       {formError && <p role="alert" className="text-sm font-medium text-destructive">{formError}</p>}
                       <Button type="submit" size="lg" className="w-full bg-[#EA7C01] hover:bg-[#D16E00] text-white font-heading font-semibold rounded-xl">
                         Send to Cohby Global
-                        <ArrowRight className="ml-2 w-4 h-4" />
                       </Button>
                     </form>
                   )}

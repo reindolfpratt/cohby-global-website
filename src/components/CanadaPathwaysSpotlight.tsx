@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, CheckCircle2, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import CanadaEligibilityChecker, {
   type PathwayId,
 } from "@/components/CanadaEligibilityChecker";
+import Picture3D from "@/components/Picture3D";
+import filePicture from "@/assets/home/file.webp";
 import CanadaOccupationsGuide from "@/components/CanadaOccupationsGuide";
 
 interface PathwayItem {
@@ -29,7 +31,7 @@ const PATHWAYS: PathwayItem[] = [
     title: "Rural Community Immigration Program",
     tag: "Permanent Jan 2027",
     seats: "5,500 places (2027) · 14 towns",
-    language: "CLB 4–5",
+    language: "CLB 4–6 by job level",
     fundsSingle: "CAD 10,507",
     fundsFamily: "CAD 19,524",
     summary:
@@ -61,15 +63,15 @@ const PATHWAYS: PathwayItem[] = [
   {
     id: "pnp",
     title: "Provincial Nominee Programs",
-    tag: "Largest Allocation",
+    tag: "95,000 Places a Year",
     seats: "95,000 places / yr from 2027",
     language: "CLB 5–7",
     fundsSingle: "Varies by province",
     fundsFamily: "Waived with valid work permit",
     summary:
-      "Provinces now hold the largest share of economic permanent residence seats, prioritizing local employers in healthcare, skilled trades, construction, education, and tech.",
+      "Each province picks the workers it needs, with healthcare, skilled trades, construction, education, and tech at the front of the queue. Most streams start with a job offer.",
     fitFor:
-      "Teachers & early childhood educators, Saskatchewan Health & Tech Talent, New Brunswick recruitment missions, Manitoba Skilled Worker Overseas (with close relative), and Ontario & Alberta trades.",
+      "Teachers & early childhood educators, Saskatchewan Health & Tech Talent, New Brunswick recruitment missions, Manitoba Skilled Worker Overseas (with close relative), and Ontario Workforce Priority or Alberta streams with a job offer.",
     keyFact:
       "An Express Entry-aligned provincial nomination adds +600 CRS points, effectively guaranteeing an invitation.",
     alsoRequired:
@@ -84,7 +86,7 @@ const PATHWAYS: PathwayItem[] = [
     fundsSingle: "CAD 15,263",
     fundsFamily: "CAD 28,362",
     summary:
-      "IRCC's dedicated Express Entry Education category invites qualified teachers, early childhood educators, special-needs instructors, and teacher assistants with overseas experience, with no Canadian job offer required.",
+      "Express Entry has an Education category for teachers, early childhood educators, special-needs instructors, and teacher assistants, with no Canadian job offer required. The last education round was in September 2025, so we plan a job-offer route alongside it.",
     fitFor:
       "Secondary teachers (NOC 41220), elementary & kindergarten teachers (41221), early childhood educators (42202), instructors of persons with disabilities (42203), and teacher assistants (43100) with 12+ months paid work in the last 3 years.",
     keyFact:
@@ -118,7 +120,7 @@ const PATHWAYS: PathwayItem[] = [
     fundsSingle: "CAD 15,263",
     fundsFamily: "CAD 28,362",
     summary:
-      "Federal Express Entry seats tighten to 100,000/yr from 2027, making French-language draws (~400 CRS cut-off) and the Francophone Community Pilot the strongest doors without Canadian experience.",
+      "Federal Express Entry seats tighten to 100,000/yr from 2027, making French-language draws (2026 cut-offs from 382 to 435) and the Francophone Community Pilot the strongest doors without Canadian experience.",
     fitFor:
       "Applicants ready to sit TEF Canada or TCF Canada at an approved test centre (available in Ghana, the UK and many other countries), in any skilled occupation.",
     keyFact:
@@ -133,7 +135,7 @@ const PATHWAYS: PathwayItem[] = [
     seats: "Public Universities · Master's & Degrees",
     language: "IELTS Academic per school",
     fundsSingle: "Tuition + provincial living funds",
-    fundsFamily: "Spousal open work permit eligible",
+    fundsFamily: "Spouse work permit with most master's, PhD & some professional degrees",
     summary:
       "With new student permits capped at 150,000/yr from 2027, choosing the right public university in a smaller province directly aligned with post-study provincial PR streams matters more than ever.",
     fitFor:
@@ -188,7 +190,7 @@ const READINESS_STEPS = [
   },
   {
     title: "Licensing & Certification",
-    detail: "NNAS for nurses, provincial teacher and ECE certification, Red Seal trade assessments, P.Eng and other regulators.",
+    detail: "Nursing credential assessment (NNAS or the province's own), provincial teacher and ECE certification, Red Seal trade assessments, P.Eng and other regulators.",
   },
   {
     title: "Proof of Work",
@@ -251,7 +253,6 @@ const CanadaPathwaysSpotlight = () => {
                   className="bg-[#EA7C01] hover:bg-[#D16E00] text-white hover:shadow-custom-glow transition-all duration-300 font-heading font-semibold rounded-xl px-6"
                 >
                   Check My Canada Eligibility
-                  <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>
                 <Button
                   asChild
@@ -261,7 +262,6 @@ const CanadaPathwaysSpotlight = () => {
                 >
                   <Link to="/study-in-canada">
                     Study in Canada
-                    <ArrowUpRight className="ml-1.5 w-4 h-4" />
                   </Link>
                 </Button>
               </div>
@@ -311,7 +311,6 @@ const CanadaPathwaysSpotlight = () => {
                   className="inline-flex items-center gap-1.5 text-xs font-heading font-semibold text-[#EA7C01] hover:text-primary transition-colors"
                 >
                   Run Eligibility Checker
-                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -499,7 +498,6 @@ const CanadaPathwaysSpotlight = () => {
                                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EA7C01] hover:bg-[#D16E00] text-white text-xs font-heading font-semibold transition-colors"
                                 >
                                   Check my eligibility
-                                  <ArrowRight className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             </div>
@@ -517,8 +515,15 @@ const CanadaPathwaysSpotlight = () => {
           <CanadaOccupationsGuide onCheckPathway={openChecker} />
 
           {/* File-Readiness Band + Legal Safeguard */}
-          <div className="mt-12 rounded-2xl bg-[#0B1E36] text-white p-7 md:p-9 border border-white/10">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-7 border-b border-white/15">
+          <div className="relative mt-12 lg:mt-24 rounded-2xl bg-[#0B1E36] text-white p-7 md:p-9 border border-white/10">
+            <Picture3D
+              src={filePicture}
+              width={680}
+              height={614}
+              delay={3}
+              className="h-auto w-44 mb-5 lg:mb-0 lg:absolute lg:w-64 lg:right-8 lg:-top-16"
+            />
+            <div className="flex flex-col items-start gap-6 pb-7 border-b border-white/15 lg:pr-80">
               <div>
                 <h3 className="font-heading font-bold text-xl md:text-2xl text-white">
                   How Cohby Global Prepares Your Canada File
@@ -532,10 +537,9 @@ const CanadaPathwaysSpotlight = () => {
               </div>
               <Button
                 onClick={() => openChecker("rcip")}
-                className="bg-[#EA7C01] hover:bg-[#D16E00] text-white hover:shadow-custom-glow font-heading font-semibold rounded-xl px-6 py-5 self-start lg:self-center flex-shrink-0"
+                className="bg-[#EA7C01] hover:bg-[#D16E00] text-white hover:shadow-custom-glow font-heading font-semibold rounded-xl px-6 py-5"
               >
                 Start My Action Plan
-                <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
             </div>
 

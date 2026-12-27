@@ -2,40 +2,42 @@ import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FormDialog from "@/components/FormDialog";
-import { Button } from "@/components/ui/button";
-import { Target, Heart, Zap, Shield, Award, Users } from "lucide-react";
+import PageHero from "@/components/PageHero";
+import PageCta from "@/components/PageCta";
+import Icon3D from "@/components/Icon3D";
+import heroPicture from "@/assets/pages/about.webp";
 
 const AboutUs = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const values = [
     {
-      icon: Target,
+      icon: "target" as const,
       title: "Strive",
       description: "We deliver the best possible outcomes for our clients and take pride in our work built on quality and integrity"
     },
     {
-      icon: Heart,
+      icon: "care" as const,
       title: "Integrity",
       description: "We communicate openly, honestly and respectfully"
     },
     {
-      icon: Zap,
+      icon: "bold" as const,
       title: "Bold",
       description: "We embrace change to help our clients and colleagues"
     },
     {
-      icon: Shield,
+      icon: "shield" as const,
       title: "Responsibility",
       description: "We are committed to our communities"
     },
     {
-      icon: Award,
+      icon: "medal" as const,
       title: "Professionalism",
       description: "Pursue excellence for our clients and colleagues"
     },
     {
-      icon: Users,
+      icon: "team" as const,
       title: "Team Work",
       description: "Take initiative and ownership, be ambitious, work smart, collaborate, and be part of the solution"
     }
@@ -46,24 +48,16 @@ const AboutUs = () => {
       <Navbar onOpenForm={() => setIsFormOpen(true)} />
       <FormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
       
-      {/* Hero Section */}
-      <section className="pt-32 pb-16 bg-gradient-to-br from-primary/10 via-background to-secondary/10">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-5xl md:text-6xl font-heading font-bold mb-6 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-              About Us
-            </h1>
-            <p className="text-xl text-muted-foreground leading-relaxed">
-              Your trusted partner in education and professional recruitment
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        title="About Us"
+        lead="Your trusted partner in education and professional recruitment"
+        picture={{ src: heroPicture, width: 880, height: 677 }}
+      />
 
       {/* Main Content */}
       <section className="py-16">
         <div className="container mx-auto px-4">
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-6xl mx-auto">
             {/* Introduction */}
             <div className="bg-card border border-border rounded-2xl p-8 md:p-12 shadow-custom-md mb-16">
               <p className="text-lg text-foreground/90 leading-relaxed mb-6">
@@ -88,15 +82,12 @@ const AboutUs = () => {
 
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {values.map((value, index) => {
-                  const Icon = value.icon;
                   return (
                     <div 
                       key={index}
                       className="bg-card border border-border rounded-xl p-6 shadow-custom-sm hover:shadow-custom-md transition-all duration-300 hover:-translate-y-1"
                     >
-                      <div className="w-14 h-14 bg-[#EA7C01] hover:bg-[#D16E00] rounded-lg flex items-center justify-center mb-4">
-                        <Icon className="w-7 h-7 text-white" />
-                      </div>
+                      <Icon3D name={value.icon} className="w-20 h-20 mb-3" />
                       <h3 className="text-xl font-heading font-bold mb-3">{value.title}</h3>
                       <p className="text-foreground/80 leading-relaxed">{value.description}</p>
                     </div>
@@ -105,20 +96,13 @@ const AboutUs = () => {
               </div>
             </div>
 
-            {/* CTA Section */}
-            <div className="text-center py-12 px-6 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-2xl">
-              <h3 className="text-3xl font-heading font-bold mb-4">Join Our Success Story</h3>
-              <p className="text-lg text-muted-foreground mb-6 max-w-2xl mx-auto">
-                Let us help you achieve your educational and professional goals
-              </p>
-              <Button
-                onClick={() => setIsFormOpen(true)}
-                size="lg"
-                className="bg-[#EA7C01] hover:bg-[#D16E00] hover:shadow-custom-glow transition-all duration-300 font-heading font-semibold"
-              >
-                Get Started Today
-              </Button>
-            </div>
+            {/* CTA */}
+            <PageCta
+              title="Join Our Success Story"
+              text="Let us help you achieve your educational and professional goals"
+              button="Get Started Today"
+              onClick={() => setIsFormOpen(true)}
+            />
           </div>
         </div>
       </section>

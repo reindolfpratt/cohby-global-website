@@ -4,6 +4,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useState } from "react";
 import FormDialog from "@/components/FormDialog";
+import PageHero from "@/components/PageHero";
+import heroPicture from "@/assets/home/file.webp";
 
 const TermsOfService = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -13,7 +15,12 @@ const TermsOfService = () => {
       <Navbar onOpenForm={() => setIsFormOpen(true)} />
       <FormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
 
-      <main className="container mx-auto px-4 py-24 md:py-32">
+      <PageHero
+        title="Terms of Service"
+        picture={{ src: heroPicture, width: 680, height: 614 }}
+      />
+
+      <main className="container mx-auto px-4 py-12 md:py-16">
         <Link
           to="/"
           className="inline-flex items-center text-primary hover:text-secondary mb-8 transition-colors group"
@@ -23,9 +30,6 @@ const TermsOfService = () => {
         </Link>
 
         <article className="prose prose-lg dark:prose-invert max-w-4xl mx-auto">
-          <h1 className="text-4xl md:text-5xl font-heading font-bold text-foreground mb-8">
-            Terms of Service
-          </h1>
 
 
           <div className="space-y-8 text-foreground/90">

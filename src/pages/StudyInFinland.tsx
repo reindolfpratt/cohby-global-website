@@ -2,8 +2,10 @@ import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FormDialog from "@/components/FormDialog";
-import { Button } from "@/components/ui/button";
-import { GraduationCap, Globe, Lightbulb, Calendar } from "lucide-react";
+import PageHero from "@/components/PageHero";
+import PageCta from "@/components/PageCta";
+import Icon3D from "@/components/Icon3D";
+import heroPicture from "@/assets/pages/study-finland.webp";
 
 const StudyInFinland = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -13,25 +15,16 @@ const StudyInFinland = () => {
       <Navbar onOpenForm={() => setIsFormOpen(true)} />
       <FormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
       
-      {/* Hero Section */}
-      <section className="relative py-20 bg-gradient-hero overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDE4YzMuMzEzIDAgNiAyLjY4NyA2IDZzLTIuNjg3IDYtNiA2LTYtMi42ODctNi02IDIuNjg3LTYgNi02eiIvPjwvZz48L2c+PC9zdmc+')] opacity-30" />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-primary-foreground mb-6 animate-fade-in">
-              Study in <span className="text-secondary">Finland</span>
-            </h1>
-            <p className="text-lg md:text-xl text-primary-foreground/90 mb-8 animate-fade-in-up">
-              Home to Prestigious Universities - Transform Your Aspirations into Reality
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        title={<>Study in <span className="text-[#FF9A2E]">Finland</span></>}
+        lead="Home to Prestigious Universities - Transform Your Aspirations into Reality"
+        picture={{ src: heroPicture, width: 880, height: 728 }}
+      />
 
       {/* Main Content */}
       <section className="py-16 bg-background">
         <div className="container mx-auto px-4">
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-6xl mx-auto">
             {/* Introduction */}
             <div className="mb-16 animate-fade-in">
               <div className="bg-gradient-card rounded-2xl p-8 border border-border shadow-custom-md">
@@ -47,7 +40,7 @@ const StudyInFinland = () => {
             {/* Programs */}
             <div className="mb-16 animate-fade-in-up">
               <h2 className="text-3xl font-heading font-bold text-foreground mb-6 flex items-center gap-3">
-                <GraduationCap className="text-primary w-8 h-8" />
+                <Icon3D name="cap" />
                 Programs
               </h2>
               <div className="bg-gradient-card rounded-xl p-8 border border-border">
@@ -60,7 +53,7 @@ const StudyInFinland = () => {
             {/* Admission Terms */}
             <div className="mb-16 animate-scale-in">
               <h2 className="text-3xl font-heading font-bold text-foreground mb-6 flex items-center gap-3">
-                <Lightbulb className="text-secondary w-8 h-8" />
+                <Icon3D name="idea" />
                 Admission Terms
               </h2>
               <div className="grid md:grid-cols-3 gap-6">
@@ -98,7 +91,7 @@ const StudyInFinland = () => {
             {/* Application Timeline */}
             <div className="mb-16 animate-fade-in">
               <h2 className="text-3xl font-heading font-bold text-foreground mb-6 flex items-center gap-3">
-                <Calendar className="text-primary w-8 h-8" />
+                <Icon3D name="operations" />
                 Application Timeline
               </h2>
               <div className="bg-muted/30 rounded-xl p-8">
@@ -122,7 +115,7 @@ const StudyInFinland = () => {
             {/* Why Finland */}
             <div className="mb-16 animate-scale-in">
               <h2 className="text-3xl font-heading font-bold text-foreground mb-6 flex items-center gap-3">
-                <Globe className="text-secondary w-8 h-8" />
+                <Icon3D name="globe" />
                 Why Choose Finland?
               </h2>
               <div className="grid md:grid-cols-3 gap-6">
@@ -143,26 +136,12 @@ const StudyInFinland = () => {
             </div>
 
             {/* CTA */}
-            <div className="text-center animate-fade-in">
-              <div className="bg-gradient-hero rounded-2xl p-12 relative overflow-hidden">
-                <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDE4YzMuMzEzIDAgNiAyLjY4NyA2IDZzLTIuNjg3IDYtNiA2LTYtMi42ODctNi02IDIuNjg3LTYgNi02eiIvPjwvZz48L2c+PC9zdmc+')] opacity-30" />
-                <div className="relative z-10">
-                  <h3 className="text-2xl md:text-3xl font-heading font-bold text-primary-foreground mb-4">
-                    Ready to Experience Finland?
-                  </h3>
-                  <p className="text-primary-foreground/90 mb-8 max-w-2xl mx-auto">
-                    Let Cohby Global help you transform your aspirations into reality in Finland.
-                  </p>
-                  <Button 
-                    onClick={() => setIsFormOpen(true)}
-                    size="lg" 
-                    className="bg-[#EA7C01] hover:bg-[#D16E00] hover:shadow-custom-glow transition-all duration-300 font-heading font-bold text-base md:text-lg px-10 py-6"
-                  >
-                    Apply Now
-                  </Button>
-                </div>
-              </div>
-            </div>
+            <PageCta
+              title="Ready to Experience Finland?"
+              text="Let Cohby Global help you transform your aspirations into reality in Finland."
+              button="Apply Now"
+              onClick={() => setIsFormOpen(true)}
+            />
           </div>
         </div>
       </section>

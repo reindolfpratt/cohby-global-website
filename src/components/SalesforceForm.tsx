@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { ChevronRight, ChevronLeft, CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -610,7 +610,6 @@ const SalesforceForm = ({ onClose }: { onClose?: () => void }) => {
           <div className="sf-nav">
             {step > 0 && (
               <button type="button" className="sf-btn-ghost" onClick={back}>
-                <ChevronLeft size={16} />
                 Back
               </button>
             )}
@@ -624,7 +623,6 @@ const SalesforceForm = ({ onClose }: { onClose?: () => void }) => {
                 disabled={isChangingStep}
               >
                 Save & Continue
-                <ChevronRight size={16} />
               </button>
             ) : (
               <button 

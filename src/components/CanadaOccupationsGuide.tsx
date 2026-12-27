@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, BadgeCheck, FileText } from "lucide-react";
+import { BadgeCheck, FileText } from "lucide-react";
 import type { PathwayId } from "@/components/CanadaEligibilityChecker";
 
 type ExpressEntryRoute = "education" | "healthcare" | "trades" | "general";
@@ -30,7 +30,7 @@ const SECTORS: Sector[] = [
     id: "education",
     label: "Education",
     summary:
-      "IRCC runs dedicated Express Entry Education draws for these 5 occupations, with no Canadian job offer needed. RCIP towns, Atlantic employers and provinces also recruit them. Teaching itself is regulated by each province.",
+      "These 5 occupations are in Express Entry's Education category, with no Canadian job offer needed (last round: September 2025). RCIP towns, Atlantic employers and provinces also recruit them. Teaching itself is regulated by each province.",
     occupations: [
       {
         title: "Secondary school teacher",
@@ -102,7 +102,7 @@ const SECTORS: Sector[] = [
         pathways: ["pnp", "aip", "rcip"],
         expressEntry: "healthcare",
         licence:
-          "NNAS application first, then the provincial nursing college (e.g., CNO in Ontario, NSCN in Nova Scotia, BCCNM in BC) and the NCLEX-RN exam.",
+          "A credential assessment first (NNAS in Saskatchewan and New Brunswick; Ontario, Alberta, Manitoba and BC use other services), then the province's nursing regulator and the NCLEX-RN exam. Ontario needs a nursing degree for this level.",
         documentPrep:
           "Nursing degree or diploma transcripts sent directly by your school, nursing licence verification (Ghana: Nursing & Midwifery Council of Ghana; UK: NMC), clinical and employer letters.",
       },
@@ -113,7 +113,7 @@ const SECTORS: Sector[] = [
         pathways: ["pnp", "aip", "rcip"],
         expressEntry: "healthcare",
         licence:
-          "NNAS, then the provincial practical nursing regulator and the REx-PN or provincial practical nurse exam. Some internationally educated diploma nurses (for example from Ghana) are first licensed at this level.",
+          "A credential assessment (NNAS or the province's own), then the practical nursing regulator and the REx-PN (Ontario, BC) or CPNRE exam. Some internationally educated diploma nurses (for example from Ghana) are first licensed at this level.",
         documentPrep:
           "Transcripts sent by your school, nursing licence verification (NMC Ghana or NMC UK), employer letters listing patient-care duties and hours.",
       },
@@ -635,7 +635,6 @@ const CanadaOccupationsGuide = ({ onCheckPathway }: CanadaOccupationsGuideProps)
           className="inline-flex items-center gap-1.5 font-heading font-semibold text-[#EA7C01] hover:text-primary transition-colors flex-shrink-0"
         >
           Check my eligibility
-          <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
     </div>

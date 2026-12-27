@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import EditorialLayerStack from "./EditorialLayerStack";
+import HeroScene from "./hero/HeroScene";
+import CanadaPathwayBar from "./hero/CanadaPathwayBar";
 
 interface HeroProps {
   onOpenForm: () => void;
@@ -26,34 +26,24 @@ const Hero = ({ onOpenForm }: HeroProps) => {
   return (
     <section
       id="home"
-      className="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-x-clip bg-gradient-to-b from-[#0B1E36] via-[#102A4C] to-[#1E3A5F]"
+      className="relative pt-20 overflow-hidden bg-[#0B1E36] bg-[radial-gradient(90%_110%_at_72%_42%,#1F4A78_0%,#133257_38%,#0B1E36_78%)]"
     >
-      {/* Subtle architectural brand atmosphere strictly in #2B618C and #EA7C01 */}
-      <div
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-        aria-hidden="true"
-      >
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[960px] h-[420px] rounded-full bg-[#2B618C]/25 blur-[120px]" />
-        <div className="absolute bottom-12 right-1/4 w-[480px] h-[260px] rounded-full bg-[#EA7C01]/10 blur-[120px]" />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-white/15" />
-      </div>
-
       <div className="container mx-auto px-4 relative z-10">
-        {/* Centered Editorial Hero Copy */}
-        <div className="max-w-4xl mx-auto text-center">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] items-center lg:min-h-[min(calc(100dvh-13.5rem),46rem)]">
+        <div className="pb-9 lg:py-10 text-center lg:text-left relative z-10">
           {/* Clean Plain Editorial Eyebrow */}
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="text-[#EA7C01] font-heading font-semibold text-xs md:text-sm uppercase tracking-[0.18em] mb-6"
+            className="text-[#EA7C01] font-heading font-semibold text-xs md:text-sm uppercase tracking-[0.12em] sm:tracking-[0.18em] mb-3 lg:mb-6"
           >
             2026–2027 Intake Open | Canada 2027 Pathways Live
           </motion.p>
 
           {/* Large Centered Masked Word-by-Word Kinetic Headline + Cycling Italic Word */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-heading font-bold text-white tracking-tight leading-[1.08] mb-6">
-            <span className="inline-flex flex-wrap items-baseline justify-center gap-x-[0.28em]">
+          <h1 className="text-[2.25rem] sm:text-5xl md:text-6xl lg:text-[2.6rem] xl:text-[3.2rem] font-heading font-bold text-white tracking-tight leading-[1.08] mb-4 lg:mb-6">
+            <span className="inline-flex flex-wrap items-baseline justify-center lg:justify-start gap-x-[0.28em]">
               {HEADLINE_TOP_WORDS.map((word, idx) => (
                 <span
                   key={word}
@@ -79,9 +69,9 @@ const Hero = ({ onOpenForm }: HeroProps) => {
               ))}
             </span>
 
-            <span className="mt-1.5 flex flex-wrap items-baseline justify-center gap-x-[0.26em]">
+            <span className="mt-1.5 flex flex-wrap items-baseline justify-center lg:justify-start gap-x-[0.26em]">
               {/* Smoothly cycling italic focus word strictly in primary white text color */}
-              <span className="relative inline-flex justify-center overflow-hidden align-bottom py-[0.06em] min-w-[5.8ch]">
+              <span className="relative inline-flex justify-center lg:justify-start overflow-hidden align-bottom py-[0.06em] min-w-[5.8ch] lg:min-w-0">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
                     key={FOCUS_WORDS[wordIndex]}
@@ -131,7 +121,7 @@ const Hero = ({ onOpenForm }: HeroProps) => {
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="text-base md:text-lg text-white/80 max-w-2xl mx-auto mb-9 leading-relaxed font-normal"
+            className="text-base md:text-lg text-white/80 max-w-xl mx-auto lg:mx-0 mb-6 lg:mb-8 text-pretty leading-relaxed font-normal"
           >
             International study admissions and verified 2027 Canada relocation
             guidance for students and families across USA, UK, Canada, Austria,
@@ -143,21 +133,20 @@ const Hero = ({ onOpenForm }: HeroProps) => {
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10"
+            className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 mb-7 lg:mb-9"
           >
             <Button
               onClick={onOpenForm}
               size="lg"
-              className="bg-[#EA7C01] hover:bg-[#D16E00] text-white hover:shadow-custom-glow hover:scale-[1.02] transition-all duration-300 font-heading font-semibold text-base px-8 py-6 rounded-xl"
+              className="bg-[#EA7C01] hover:bg-[#D16E00] text-white hover:shadow-custom-glow active:scale-[0.97] transition-[background-color,box-shadow,transform] duration-200 font-heading font-semibold text-base px-8 py-6 rounded-xl"
             >
               Register Online
-              <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
             <Button
               asChild
               size="lg"
               variant="outline"
-              className="bg-white/5 border border-white/30 text-white hover:bg-white/15 hover:text-white transition-all duration-300 font-heading font-semibold text-base px-8 py-6 rounded-xl"
+              className="bg-white/5 border border-white/30 text-white hover:bg-white/15 hover:text-white active:scale-[0.97] transition-[background-color,transform] duration-200 font-heading font-semibold text-base px-8 py-6 rounded-xl"
             >
               <a href="#canada-pathways">Explore Canada 2027</a>
             </Button>
@@ -168,18 +157,18 @@ const Hero = ({ onOpenForm }: HeroProps) => {
             initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.48 }}
-            className="inline-flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs md:text-sm text-white/75 mb-8 md:mb-10"
+            className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs md:text-sm text-white/80"
           >
             <span className="flex items-center gap-2">
               <strong className="font-heading font-semibold text-white">20+</strong>
               Partner Universities
             </span>
-            <span className="h-3.5 w-px bg-white/25" aria-hidden="true" />
+            <span className="hidden sm:block lg:hidden xl:block h-3.5 w-px bg-white/25" aria-hidden="true" />
             <span className="flex items-center gap-2">
               <strong className="font-heading font-semibold text-white">6</strong>
               Destinations
             </span>
-            <span className="h-3.5 w-px bg-white/25" aria-hidden="true" />
+            <span className="hidden sm:block lg:hidden xl:block h-3.5 w-px bg-white/25" aria-hidden="true" />
             <span className="flex items-center gap-2">
               <strong className="font-heading font-semibold text-white">100+</strong>
               Successful Placements
@@ -187,11 +176,11 @@ const Hero = ({ onOpenForm }: HeroProps) => {
           </motion.div>
         </div>
 
-        {/* Dedicated Full-Width 3D Fanned Editorial Card Stage Beneath Hero Copy */}
-        <div className="w-full max-w-6xl mx-auto pt-2 md:pt-4">
-          <EditorialLayerStack />
+        <HeroScene className="w-full max-w-[18rem] sm:max-w-[26rem] mx-auto order-first lg:order-none lg:max-w-none lg:w-[105%] lg:-ml-[6%] mt-1 -mb-3 lg:my-0" />
         </div>
       </div>
+
+      <CanadaPathwayBar />
     </section>
   );
 };

@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
-  ArrowRight,
   CalendarDays,
   CheckCircle2,
   Mail,
@@ -9,7 +7,6 @@ import {
   Phone,
   RotateCcw,
   ShieldCheck,
-  XCircle,
 } from "lucide-react";
 import {
   Dialog,
@@ -24,17 +21,21 @@ import {
   PATHWAY_ORDER,
   RESIDENCE_OPTIONS,
   alternativesFor,
-  buildAdvisorCaseBriefHtml,
-  buildCommentsSummaryHtml,
   buildCustomerChecklist,
   evaluateAnswers,
   isUkCitizen,
   visiblePathways,
+  visibleQuestions,
   type ApplicantProfile,
   type PassportCitizenship,
   type PathwayCheckerConfig,
   type PathwayId,
 } from "@/data/canadaEligibility";
+import {
+  buildAdvisorCaseBriefHtml,
+  buildCommentsSummaryHtml,
+  buildLeadFields,
+} from "@/data/canadaCaseBrief";
 import { consultationLink } from "@/data/booking";
 
 export type { PathwayId } from "@/data/canadaEligibility";
@@ -44,6 +45,10 @@ const SF_ADVISOR_BRIEF_FIELD = "00NSj0000052f5p";
 
 /** Salesforce Lead picklist "Passport / Citizenship" (Passport_Citizenship__c). */
 const SF_PASSPORT_FIELD = "00NSj0000054eYf";
+
+/** Salesforce Lead picklists "Level of Education" and "Do You Have Valid English Language Test". */
+const SF_EDUCATION_FIELD = "00NSj000002uvYj";
+const SF_ENGLISH_TEST_FIELD = "00NSj000002uvgn";
 
 /** Route offered instead when a non-British passport holder opens the UK Working Holiday check. */
 const NON_UK_FALLBACK_PATHWAY: PathwayId = "skilled-ee";
@@ -76,6 +81,7 @@ const CanadaEligibilityChecker = ({
 
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [textDraft, setTextDraft] = useState("");
   const [leadSent, setLeadSent] = useState(false);
 
   const sfFormRef = useRef<HTMLFormElement>(null);
@@ -89,7 +95,8 @@ const CanadaEligibilityChecker = ({
   const tabPathways = citizenship ? visiblePathways(profile) : PATHWAY_ORDER;
 
   const config = PATHWAY_CHECKERS[pathwayId];
-  const currentQuestion = config.questions[questionIndex];
+  const questions = visibleQuestions(config, answers);
+  const currentQuestion = questions[questionIndex];
 
   // Read contact status without re-running the reset below when it changes,
   // otherwise submitting contact details would undo a pathway tab switch.
@@ -140,6 +147,8 @@ const CanadaEligibilityChecker = ({
     };
 
     const rows = evaluateAnswers(targetConfig, finalAnswers, profile);
+    const contact = { email: email.trim(), phone: phone.trim(), citizenship, residence };
+    const leadFields = buildLeadFields(rows);
     appendField("first_name", firstName.trim());
     appendField("last_name", lastName.trim());
     appendField("email", email.trim());
@@ -153,17 +162,14 @@ const CanadaEligibilityChecker = ({
     appendField("00NSj000002uvor", targetConfig.internalTitle);
     appendMultiline(
       "00NSj000002uvyXMAQ",
-      buildCommentsSummaryHtml(targetConfig, rows)
+      buildCommentsSummaryHtml(targetConfig, rows, contact)
     );
     appendMultiline(
       SF_ADVISOR_BRIEF_FIELD,
-      buildAdvisorCaseBriefHtml(targetConfig, rows, {
-        email: email.trim(),
-        phone: phone.trim(),
-        citizenship,
-        residence,
-      })
+      buildAdvisorCaseBriefHtml(targetConfig, rows, contact)
     );
+    if (leadFields.education) appendField(SF_EDUCATION_FIELD, leadFields.education);
+    if (leadFields.englishTest) appendField(SF_ENGLISH_TEST_FIELD, leadFields.englishTest);
     appendField("recordType", "012Sj000002A1o6");
     appendField("RecordTypeId", "012Sj000002A1o6");
 
@@ -224,7 +230,11 @@ const CanadaEligibilityChecker = ({
     const updatedAnswers = { ...answers, [questionId]: optionValue };
     setAnswers(updatedAnswers);
 
-    if (questionIndex < config.questions.length - 1) {
+    // Follow-up questions appear after the answer that triggers them, so the
+    // list is worked out again from the updated answers.
+    const nextQuestions = visibleQuestions(config, updatedAnswers);
+    if (questionIndex < nextQuestions.length - 1) {
+      setTextDraft(updatedAnswers[nextQuestions[questionIndex + 1].id] ?? "");
       setQuestionIndex((prev) => prev + 1);
     } else {
       setPhase("result");
@@ -243,8 +253,8 @@ const CanadaEligibilityChecker = ({
 
   const evaluationRows = evaluateAnswers(config, answers, profile);
   const resultAlternatives = alternativesFor(config, profile);
-  const gapRows = evaluationRows.filter((r) => r.status === "gap");
-  const totalCount = config.questions.length;
+  const gapRows = evaluationRows.filter((r) => !r.passes);
+  const totalCount = questions.length;
   const isEligible = gapRows.length === 0;
   const requirements = buildCustomerChecklist(evaluationRows);
 
@@ -479,8 +489,8 @@ const CanadaEligibilityChecker = ({
               <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
                 <ShieldCheck className="w-4 h-4 text-[#EA7C01] flex-shrink-0" />
                 <span>
-                  {totalCount} quick multiple-choice questions, no documents
-                  needed. Instant result with your personal requirements list.
+                  About 3 minutes, no documents needed. We use your answers to
+                  prepare for your call.
                 </span>
               </div>
 
@@ -491,7 +501,6 @@ const CanadaEligibilityChecker = ({
                   className="w-full sm:w-auto bg-[#EA7C01] hover:bg-[#D16E00] text-white font-heading font-semibold rounded-xl px-7"
                 >
                   Continue to Eligibility Check
-                  <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>
               </div>
             </form>
@@ -540,6 +549,35 @@ const CanadaEligibilityChecker = ({
                 </p>
               </div>
 
+              {/* Short typed answer */}
+              {currentQuestion.text && (
+                <form
+                  className="space-y-3"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleSelectOption(currentQuestion.id, textDraft.trim());
+                  }}
+                >
+                  <input
+                    key={currentQuestion.id}
+                    type="text"
+                    autoFocus
+                    aria-label={currentQuestion.prompt}
+                    maxLength={currentQuestion.text.maxLength}
+                    placeholder={currentQuestion.text.placeholder}
+                    value={textDraft}
+                    onChange={(e) => setTextDraft(e.target.value)}
+                    className="w-full px-4 py-3.5 bg-background border border-border rounded-xl text-sm text-foreground focus:ring-2 focus:ring-primary/25 focus:border-primary outline-none transition-all"
+                  />
+                  <Button
+                    type="submit"
+                    className="w-full sm:w-auto bg-[#C25F00] hover:bg-[#A85200] text-white font-heading font-semibold rounded-xl px-6"
+                  >
+                    {textDraft.trim() ? "Continue" : "Skip"}
+                  </Button>
+                </form>
+              )}
+
               {/* Selectable Answer Options */}
               <div className="space-y-3">
                 {currentQuestion.options.map((opt) => {
@@ -558,7 +596,6 @@ const CanadaEligibilityChecker = ({
                       <span className="text-sm font-medium text-foreground leading-snug">
                         {opt.label}
                       </span>
-                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-[#EA7C01] group-hover:translate-x-0.5 transition-all flex-shrink-0" />
                     </button>
                   );
                 })}
@@ -569,16 +606,17 @@ const CanadaEligibilityChecker = ({
                 <button
                   type="button"
                   onClick={() => {
-                    if (questionIndex > 0) setQuestionIndex((prev) => prev - 1);
-                    else editContact();
+                    if (questionIndex > 0) {
+                      setTextDraft(answers[questions[questionIndex - 1].id] ?? "");
+                      setQuestionIndex((prev) => prev - 1);
+                    } else editContact();
                   }}
                   className="inline-flex items-center gap-1.5 text-sm font-heading font-medium text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  <ArrowLeft className="w-4 h-4" />
                   Back
                 </button>
                 <span className="text-xs text-muted-foreground">
-                  Select an option to continue
+                  {currentQuestion.text ? "Type your answer or skip" : "Select an option to continue"}
                 </span>
               </div>
             </div>
@@ -607,7 +645,7 @@ const CanadaEligibilityChecker = ({
                         isEligible ? "text-[#EA7C01]" : "text-primary"
                       }`}
                     >
-                      {isEligible ? "You qualify" : "Not eligible yet"}
+                      {isEligible ? "Great news" : "Let's find your route"}
                     </span>
                     <h3
                       className={`font-heading font-bold text-xl sm:text-2xl leading-snug ${
@@ -615,8 +653,8 @@ const CanadaEligibilityChecker = ({
                       }`}
                     >
                       {isEligible
-                        ? `Good news: you qualify for ${config.shortTitle}`
-                        : `You are not eligible for ${config.shortTitle} yet`}
+                        ? `You look like a strong match for ${config.shortTitle}`
+                        : `${config.shortTitle} may not be your best way in, but another route could be`}
                     </h3>
                     <p
                       className={`text-sm leading-relaxed ${
@@ -629,15 +667,44 @@ const CanadaEligibilityChecker = ({
                 </div>
               </div>
 
+              {/* Booking comes first: the call is the goal of this screen */}
+              {leadSent && (
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    We have your answers and will bring a plan for your exact situation to the
+                    call. Final eligibility is confirmed once we have seen your documents.
+                  </p>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="h-auto min-h-11 w-full whitespace-normal rounded-xl px-4 text-center font-heading font-semibold sm:w-auto"
+                  >
+                    <a
+                      href={consultationLink({
+                        name: `${firstName} ${lastName}`,
+                        email,
+                        topic: "Canada 2027 pathways",
+                        notes: `Eligibility check: ${config.shortTitle} (${isEligible ? "strong match" : "find another route"})`,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <CalendarDays aria-hidden="true" />
+                      Book a Free 10-Minute Consultation
+                    </a>
+                  </Button>
+                </div>
+              )}
+
               {/* Eligible: concise plain-English next-steps summary */}
               {isEligible && requirements.length > 0 && (
                 <div className="space-y-3">
                   <div>
                     <h4 className="font-heading font-bold text-base text-foreground">
-                      What you will need next
+                      What to start getting ready
                     </h4>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Our team checks and prepares every item with you step by step.
+                      On your call we will go through each one and tell you what to do first.
                     </p>
                   </div>
                   <ul className="border-t border-border">
@@ -654,11 +721,11 @@ const CanadaEligibilityChecker = ({
                 </div>
               )}
 
-              {/* Not eligible: what is holding them back */}
+              {/* This route is closed today: say why, kindly */}
               {!isEligible && (
                 <div className="space-y-3">
                   <h4 className="font-heading font-bold text-base text-foreground">
-                    What is holding you back on this route
+                    What to talk through on your call
                   </h4>
                   <ul className="border-t border-border">
                     {gapRows.map((row) => (
@@ -666,7 +733,7 @@ const CanadaEligibilityChecker = ({
                         key={row.id}
                         className="py-2.5 border-b border-border flex items-start gap-2.5 text-sm leading-snug"
                       >
-                        <XCircle className="w-4 h-4 text-destructive flex-shrink-0 mt-0.5" />
+                        <ShieldCheck className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                         <span className="text-foreground">
                           <strong className="font-semibold">{row.criterion}:</strong>{" "}
                           <span className="text-muted-foreground">
@@ -676,33 +743,6 @@ const CanadaEligibilityChecker = ({
                       </li>
                     ))}
                   </ul>
-                </div>
-              )}
-
-              {leadSent && (
-                <div className="space-y-3">
-                  <p className="text-sm text-muted-foreground">
-                    Our team can reach you at {email.trim()}.
-                  </p>
-                  <Button
-                    asChild
-                    size="lg"
-                    className="h-auto min-h-11 w-full whitespace-normal rounded-xl px-4 text-center font-heading font-semibold sm:w-auto"
-                  >
-                    <a
-                      href={consultationLink({
-                        name: `${firstName} ${lastName}`,
-                        email,
-                        topic: "Canada 2027 pathways",
-                        notes: `Eligibility check: ${config.shortTitle} (${isEligible ? "eligible" : "not yet eligible"})`,
-                      })}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <CalendarDays aria-hidden="true" />
-                      Book a Free 10-Minute Consultation
-                    </a>
-                  </Button>
                 </div>
               )}
 
@@ -728,7 +768,6 @@ const CanadaEligibilityChecker = ({
                             Run instant check
                           </div>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-[#EA7C01] flex-shrink-0" />
                       </button>
                     ))}
                   </div>

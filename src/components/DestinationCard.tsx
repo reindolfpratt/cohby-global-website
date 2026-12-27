@@ -37,7 +37,7 @@ const DestinationCard = ({
         <div className="absolute inset-0 bg-gradient-to-t from-[#0B1E36]/85 via-[#0B1E36]/25 to-transparent" />
 
         {highlight && (
-          <span className="absolute top-4 left-5 text-xs font-heading font-semibold uppercase tracking-[0.14em] text-[#EA7C01] drop-shadow-[0_2px_6px_rgba(11,30,54,0.85)]">
+          <span className="absolute top-4 left-4 rounded-full bg-[#0B1E36]/85 px-3 py-1.5 text-xs font-heading font-semibold uppercase tracking-[0.12em] text-[#FFA94D]">
             {highlight}
           </span>
         )}

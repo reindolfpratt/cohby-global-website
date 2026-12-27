@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { ChevronRight, ChevronLeft, CheckCircle2, Star, Loader2 } from "lucide-react";
+import { CheckCircle2, Star, Loader2 } from "lucide-react";
 
 interface FeedbackFormData {
   // Step 1: Basic Info
@@ -238,7 +238,7 @@ export default function FeedbackForm({ onClose }: FeedbackFormProps) {
 
       <div className="w-full max-w-3xl mx-auto bg-card rounded-2xl border border-border shadow-xl overflow-hidden my-4">
       {/* Header */}
-      <div className="bg-gradient-to-r from-primary to-secondary p-6 text-white text-center">
+      <div className="bg-[radial-gradient(90%_140%_at_50%_0%,#24507F_0%,#16365F_45%,#0B1E36_100%)] p-6 text-white text-center">
         <h2 className="text-2xl font-heading font-bold mb-1">Client Feedback Survey</h2>
         <p className="text-white/80 text-sm">Help us refine our service and deliver excellence.</p>
       </div>
@@ -572,7 +572,7 @@ export default function FeedbackForm({ onClose }: FeedbackFormProps) {
               disabled={stepLocked}
               className="flex items-center gap-1 px-4 py-2 rounded-lg border border-input text-foreground font-medium hover:bg-muted transition-colors disabled:opacity-50"
             >
-              <ChevronLeft size={16} /> Back
+              Back
             </button>
           ) : <div />}
 
@@ -583,14 +583,14 @@ export default function FeedbackForm({ onClose }: FeedbackFormProps) {
               disabled={stepLocked}
               className="flex items-center gap-1 px-6 py-2 rounded-lg bg-primary text-white font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
             >
-              Next <ChevronRight size={16} />
+              Next
             </button>
           ) : (
             <button
               type="button"
               onClick={handleActualSubmit}
               disabled={isSubmitting || stepLocked}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-gradient-to-r from-primary to-secondary text-white font-bold shadow-md hover:shadow-lg hover:opacity-95 transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#EA7C01] hover:bg-[#D16E00] text-white font-bold shadow-md hover:shadow-lg hover:opacity-95 transition-all disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

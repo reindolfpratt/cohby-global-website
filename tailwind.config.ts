@@ -72,6 +72,10 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       keyframes: {
+        drift: {
+          "0%, 100%": { transform: "translateY(5px) rotate(-0.6deg)" },
+          "50%": { transform: "translateY(-7px) rotate(0.8deg)" },
+        },
         "accordion-down": {
           from: { height: "0" },
           to: { height: "var(--radix-accordion-content-height)" },
@@ -102,6 +106,7 @@ export default {
         },
       },
       animation: {
+        drift: "drift 8s ease-in-out infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in": "fade-in 0.6s ease-out",

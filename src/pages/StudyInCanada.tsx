@@ -2,8 +2,10 @@ import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FormDialog from "@/components/FormDialog";
-import { Button } from "@/components/ui/button";
-import { GraduationCap, Globe, MapPin, Heart } from "lucide-react";
+import PageHero from "@/components/PageHero";
+import PageCta from "@/components/PageCta";
+import Icon3D from "@/components/Icon3D";
+import heroPicture from "@/assets/pages/study-canada.webp";
 
 const StudyInCanada = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -13,25 +15,16 @@ const StudyInCanada = () => {
       <Navbar onOpenForm={() => setIsFormOpen(true)} />
       <FormDialog open={isFormOpen} onOpenChange={setIsFormOpen} />
       
-      {/* Hero Section */}
-      <section className="relative py-20 bg-gradient-hero overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDE4YzMuMzEzIDAgNiAyLjY4NyA2IDZzLTIuNjg3IDYtNiA2LTYtMi42ODctNi02IDIuNjg3LTYgNi02eiIvPjwvZz48L2c+PC9zdmc+')] opacity-30" />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-primary-foreground mb-6 animate-fade-in">
-              Study in <span className="text-secondary">Canada</span>
-            </h1>
-            <p className="text-lg md:text-xl text-primary-foreground/90 mb-8 animate-fade-in-up">
-              Your Path to Excellence - Make Your Canadian Dream A Reality
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        title={<>Study in <span className="text-[#FF9A2E]">Canada</span></>}
+        lead="Your Path to Excellence - Make Your Canadian Dream A Reality"
+        picture={{ src: heroPicture, width: 880, height: 813 }}
+      />
 
       {/* Main Content */}
       <section className="py-16 bg-background">
         <div className="container mx-auto px-4">
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-6xl mx-auto">
             {/* Introduction */}
             <div className="mb-16 animate-fade-in">
               <div className="bg-gradient-card rounded-2xl p-8 border border-border shadow-custom-md">
@@ -50,7 +43,7 @@ const StudyInCanada = () => {
             {/* Partner Universities */}
             <div className="mb-16 animate-fade-in-up">
               <h2 className="text-3xl font-heading font-bold text-foreground mb-6 flex items-center gap-3">
-                <MapPin className="text-primary w-8 h-8" />
+                <Icon3D name="pin" />
                 Over 20 Top Universities
               </h2>
               <div className="bg-muted/30 rounded-xl p-8">
@@ -63,7 +56,7 @@ const StudyInCanada = () => {
             {/* Postgraduate Options */}
             <div className="mb-16 animate-scale-in">
               <h2 className="text-3xl font-heading font-bold text-foreground mb-6 flex items-center gap-3">
-                <GraduationCap className="text-secondary w-8 h-8" />
+                <Icon3D name="cap" />
                 Exploring Canadian Postgraduate Options
               </h2>
               <div className="grid md:grid-cols-2 gap-6">
@@ -103,7 +96,7 @@ const StudyInCanada = () => {
             {/* The Canadian Advantage */}
             <div className="mb-16 animate-fade-in">
               <h2 className="text-3xl font-heading font-bold text-foreground mb-6 flex items-center gap-3">
-                <Heart className="text-secondary w-8 h-8" />
+                <Icon3D name="care" />
                 The Canadian Advantage
               </h2>
               <div className="grid md:grid-cols-2 gap-6">
@@ -137,7 +130,7 @@ const StudyInCanada = () => {
             {/* Why Canada */}
             <div className="mb-16 animate-scale-in">
               <h2 className="text-3xl font-heading font-bold text-foreground mb-6 flex items-center gap-3">
-                <Globe className="text-primary w-8 h-8" />
+                <Icon3D name="globe" />
                 Why Choose Canada?
               </h2>
               <div className="grid md:grid-cols-3 gap-6">
@@ -158,26 +151,12 @@ const StudyInCanada = () => {
             </div>
 
             {/* CTA */}
-            <div className="text-center animate-fade-in">
-              <div className="bg-gradient-hero rounded-2xl p-12 relative overflow-hidden">
-                <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDE4YzMuMzEzIDAgNiAyLjY4NyA2IDZzLTIuNjg3IDYtNiA2LTYtMi42ODctNi02IDIuNjg3LTYgNi02eiIvPjwvZz48L2c+PC9zdmc+')] opacity-30" />
-                <div className="relative z-10">
-                  <h3 className="text-2xl md:text-3xl font-heading font-bold text-primary-foreground mb-4">
-                    Ready to Make Your Canadian Dream Reality?
-                  </h3>
-                  <p className="text-primary-foreground/90 mb-8 max-w-2xl mx-auto">
-                    Join thousands of international students who have chosen Canada with Cohby Global.
-                  </p>
-                  <Button 
-                    onClick={() => setIsFormOpen(true)}
-                    size="lg" 
-                    className="bg-[#EA7C01] hover:bg-[#D16E00] hover:shadow-custom-glow transition-all duration-300 font-heading font-bold text-base md:text-lg px-10 py-6"
-                  >
-                    Apply Now
-                  </Button>
-                </div>
-              </div>
-            </div>
+            <PageCta
+              title="Ready to Make Your Canadian Dream Reality?"
+              text="Join thousands of international students who have chosen Canada with Cohby Global."
+              button="Apply Now"
+              onClick={() => setIsFormOpen(true)}
+            />
           </div>
         </div>
       </section>

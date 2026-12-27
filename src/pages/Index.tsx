@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
@@ -8,7 +8,17 @@ import CanadaPathwaysSpotlight from "@/components/CanadaPathwaysSpotlight";
 import DestinationCard from "@/components/DestinationCard";
 import Footer from "@/components/Footer";
 import FormDialog from "@/components/FormDialog";
+import Picture3D from "@/components/Picture3D";
 import { Button } from "@/components/ui/button";
+import ukPicture from "@/assets/home/uk.webp";
+import suitcasePicture from "@/assets/home/suitcase.webp";
+import businessPicture from "@/assets/icons/business.webp";
+import healthcarePicture from "@/assets/icons/healthcare.webp";
+import carePicture from "@/assets/icons/care.webp";
+import technologyPicture from "@/assets/icons/technology.webp";
+import operationsPicture from "@/assets/icons/operations.webp";
+import lawPicture from "@/assets/icons/law.webp";
+import builtPicture from "@/assets/icons/built.webp";
 
 const DESTINATIONS = [
   {
@@ -69,56 +79,49 @@ const COURSES = [
     category: "Business",
     title: "Business Administration and Management",
     focus: "Management, finance, marketing & leadership",
-    imageUrl:
-      "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400&q=80",
+    picture: businessPicture,
     link: "/programs#business-administration",
   },
   {
     category: "Healthcare",
     title: "Nursing & Midwifery",
     focus: "High-demand global clinical & provincial PR routes",
-    imageUrl:
-      "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=400&q=80",
+    picture: healthcarePicture,
     link: "/programs#nursing-midwifery",
   },
   {
     category: "Care & Policy",
     title: "Health and Social Care",
     focus: "Community health, support work & public care",
-    imageUrl:
-      "https://images.unsplash.com/photo-1559757175-5700dde675bc?w=400&q=80",
+    picture: carePicture,
     link: "/programs#health-social-care",
   },
   {
     category: "Technology",
     title: "Software Development, AI & Machine Learning",
     focus: "Full-stack engineering, applied AI & data science",
-    imageUrl:
-      "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=400&q=80",
+    picture: technologyPicture,
     link: "/programs#software-ai-ml",
   },
   {
     category: "Operations",
     title: "Business Events Management and Project Management",
     focus: "Global operations, delivery & enterprise events",
-    imageUrl:
-      "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&q=80",
+    picture: operationsPicture,
     link: "/programs#events-project-management",
   },
   {
     category: "Law & Society",
     title: "Business Law, Paralegal, Law, Psychology and Police Studies",
     focus: "Legal practice, counselling & criminal justice",
-    imageUrl:
-      "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=400&q=80",
+    picture: lawPicture,
     link: "/programs#law-psychology-police",
   },
   {
     category: "Built Environment",
     title: "Architecture, Building Technician and Engineers",
     focus: "Structural design, construction & urban planning",
-    imageUrl:
-      "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=400&q=80",
+    picture: builtPicture,
     link: "/programs#architecture-engineering",
   },
 ];
@@ -138,7 +141,7 @@ const Index = () => {
       <CanadaPathwaysSpotlight />
 
       {/* UK Skilled Worker sponsorship band */}
-      <section className="py-14 md:py-16 bg-[#0B1E36] text-white border-b border-white/10">
+      <section className="py-14 md:py-16 bg-[radial-gradient(90%_140%_at_80%_40%,#1E3A5F_0%,#102A4C_45%,#0B1E36_100%)] text-white border-b border-white/10">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8">
@@ -153,18 +156,24 @@ const Index = () => {
                 rate (from £41,700), see who pays what, and let Cohby Global shortlist licensed
                 sponsors for you from 127,000+ UK employers.
               </p>
-            </div>
-            <div className="lg:col-span-4 flex lg:justify-end">
               <Button
                 asChild
                 size="lg"
-                className="bg-[#EA7C01] hover:bg-[#D16E00] text-white font-heading font-semibold rounded-xl px-6"
+                className="mt-7 bg-[#EA7C01] hover:bg-[#D16E00] text-white font-heading font-semibold rounded-xl px-6"
               >
                 <Link to="/uk-skilled-worker-visa">
                   Check my UK salary & sponsors
-                  <ArrowRight className="ml-2 w-4 h-4" />
                 </Link>
               </Button>
+            </div>
+            <div className="lg:col-span-4 order-first lg:order-none">
+              <Picture3D
+                src={ukPicture}
+                width={680}
+                height={949}
+                delay={2}
+                className="h-auto w-44 sm:w-52 lg:w-64 mx-auto lg:mr-4"
+              />
             </div>
           </div>
         </div>
@@ -258,7 +267,7 @@ const Index = () => {
                     key={course.title}
                     to={course.link}
                     onMouseEnter={() => setHoveredCourse(course.title)}
-                    className={`relative block border-t border-border py-6 md:py-7 transition-opacity duration-300 group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                    className={`relative block border-t border-border py-5 md:py-4 transition-opacity duration-300 group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                       isDimmed ? "opacity-40" : "opacity-100"
                     }`}
                   >
@@ -322,14 +331,14 @@ const Index = () => {
 
                       {/* Editorial Thumbnail & Arrow */}
                       <div className="md:col-span-4 flex items-center justify-between md:justify-end gap-5">
-                        <div className="w-24 h-14 rounded-lg overflow-hidden border border-border flex-shrink-0">
-                          <img
-                            src={course.imageUrl}
-                            alt={course.title}
-                            loading="lazy"
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                          />
-                        </div>
+                        <img
+                          src={course.picture}
+                          alt=""
+                          width={256}
+                          height={256}
+                          loading="lazy"
+                          className="w-20 h-20 md:w-24 md:h-24 flex-shrink-0 transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-3"
+                        />
                         <span className="h-10 w-10 rounded-full border border-border flex items-center justify-center text-foreground group-hover:bg-primary group-hover:border-primary group-hover:text-white transition-colors duration-300 flex-shrink-0">
                           <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                         </span>
@@ -352,6 +361,12 @@ const Index = () => {
           <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[320px] rounded-full bg-[#2B618C]/25 blur-[120px]" />
           <div className="absolute bottom-0 right-1/4 w-[420px] h-[220px] rounded-full bg-[#EA7C01]/10 blur-[110px]" />
         </div>
+        <Picture3D
+          src={suitcasePicture}
+          width={560}
+          height={705}
+          className="h-auto hidden xl:block absolute z-10 w-48 min-[1400px]:w-56 left-[4%] min-[1400px]:left-[7%] bottom-10"
+        />
         <div className="container mx-auto px-4 text-center relative z-10">
           <div className="max-w-3xl mx-auto">
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-white tracking-tight mb-5">
@@ -369,7 +384,6 @@ const Index = () => {
                 className="bg-[#EA7C01] hover:bg-[#D16E00] text-white hover:shadow-custom-glow hover:scale-[1.02] transition-all duration-300 font-heading font-bold text-base md:text-lg px-9 py-6 rounded-xl"
               >
                 Apply Now
-                <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
               <Button
                 asChild
