@@ -34,7 +34,7 @@ const pageHtml = (home: string, page: PageMeta) => {
  */
 const staticPages = (): Plugin => ({
   name: "static-pages",
-  apply: "build",
+  apply: (config, { command }) => command === "build" && !config.build?.ssr,
   enforce: "post",
   generateBundle: {
     order: "post",
@@ -60,6 +60,8 @@ const staticPages = (): Plugin => ({
 export default defineConfig({
   base: "/",  // Use "/" if using custom domain, or "/repo-name/" if using github.io
   plugins: [react(), staticPages()],
+  // The build-time copy of the site bundles its libraries, so Node can run it as one file.
+  ssr: { noExternal: true },
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
   },

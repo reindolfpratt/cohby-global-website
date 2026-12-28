@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import HeroScene from "./hero/HeroScene";
@@ -45,10 +45,8 @@ const Hero = ({ onOpenForm }: HeroProps) => {
           <h1 className="text-[2.25rem] sm:text-5xl md:text-6xl lg:text-[2.6rem] xl:text-[3.2rem] font-heading font-bold text-white tracking-tight leading-[1.08] mb-4 lg:mb-6">
             <span className="inline-flex flex-wrap items-baseline justify-center lg:justify-start gap-x-[0.28em]">
               {HEADLINE_TOP_WORDS.map((word, idx) => (
-                <span
-                  key={word}
-                  className="inline-block overflow-hidden align-bottom py-[0.06em]"
-                >
+                <Fragment key={word}>
+                <span className="inline-block overflow-hidden align-bottom py-[0.06em]">
                   <motion.span
                     className="inline-block"
                     initial={
@@ -65,7 +63,8 @@ const Hero = ({ onOpenForm }: HeroProps) => {
                   >
                     {word}
                   </motion.span>
-                </span>
+                </span>{" "}
+                </Fragment>
               ))}
             </span>
 
@@ -95,7 +94,7 @@ const Hero = ({ onOpenForm }: HeroProps) => {
                     {FOCUS_WORDS[wordIndex]}
                   </motion.span>
                 </AnimatePresence>
-              </span>
+              </span>{" "}
 
               <span className="inline-block overflow-hidden align-bottom py-[0.06em]">
                 <motion.span

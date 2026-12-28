@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FormDialog from "@/components/FormDialog";
@@ -148,6 +149,22 @@ const StudyInCanada = () => {
                   </div>
                 ))}
               </div>
+            </div>
+
+            {/* After your studies */}
+            <div className="mb-16">
+              <h2 className="text-3xl font-heading font-bold text-foreground mb-4">Thinking of staying after you graduate?</h2>
+              <p className="text-foreground/80 text-lg leading-relaxed max-w-3xl">
+                Read our guide to{" "}
+                <Link to="/study-to-stay-in-canada" className="text-primary font-medium underline underline-offset-4 decoration-primary/40 hover:decoration-primary">
+                  studying, working and staying in Canada
+                </Link>
+                , or{" "}
+                <Link to="/move-to-canada" className="text-primary font-medium underline underline-offset-4 decoration-primary/40 hover:decoration-primary">
+                  compare every route to Canada
+                </Link>
+                .
+              </p>
             </div>
 
             {/* CTA */}

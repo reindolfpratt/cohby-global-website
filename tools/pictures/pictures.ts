@@ -678,6 +678,108 @@ Object.assign(pictures, {
   } },
 } satisfies typeof pictures);
 
+/** Three small wooden houses between pine trees. */
+const town = () => {
+  const g = new THREE.Group();
+  const pine = (x: number, y: number, z: number, k: number) => {
+    const t = new THREE.Group();
+    const m = gloss(0x2b6ba6, { roughness: 0.4 });
+    t.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.4, 16), gold()), 0, 0.1));
+    for (const [r, h, cy] of [[0.56, 0.8, 0.6], [0.45, 0.72, 1.02], [0.32, 0.62, 1.42]]) t.add(at(new THREE.Mesh(new THREE.ConeGeometry(r, h, 40), m), 0, cy));
+    t.scale.setScalar(k);
+    g.add(at(t, x, y, z));
+  };
+  const house = (x: number, z: number, w: number, h: number, wall: THREE.Material, roof: THREE.Material) => {
+    const n = new THREE.Group();
+    n.add(at(slab(w, h, 1, 0.04, wall), 0, h / 2), at(extrude(poly([[-w / 2, 0], [w / 2, 0], [0, 0.55]]), 1, wall, 0.02), 0, h - 0.02));
+    for (const s of [-1, 1]) {
+      const q = slab(Math.hypot(w / 2, 0.55) + 0.16, 1.2, 0.1, 0.03, roof);
+      q.rotation.x = -Math.PI / 2;
+      const r = new THREE.Group();
+      r.add(q);
+      r.rotation.z = -s * Math.atan2(0.55, w / 2);
+      n.add(at(r, (s * w) / 4, h + 0.29, 0));
+    }
+    n.add(at(slab(0.28, 0.52, 0.06, 0.03, roof), 0, 0.28, 0.52));
+    for (const s of [-1, 1]) n.add(at(slab(0.24, 0.26, 0.05, 0.03, gloss(0xffd592, { emissive: 0xffb347, emissiveIntensity: 0.5 })), s * w * 0.32, h * 0.66, 0.51));
+    g.add(at(n, x, 0, z));
+  };
+  g.add(at(slab(4.1, 0.2, 2.2, 0.08, gloss(0xdfe9f4)), 0, -0.1, 0));
+  house(-1.15, 0.2, 1.15, 0.9, orange(), deep());
+  house(0.25, -0.2, 1.3, 1.15, white(), navy());
+  pine(-1.85, 0, -0.55, 0.95);
+  pine(-0.5, 0, -0.7, 1.2);
+  pine(1.3, 0, -0.5, 1.25);
+  pine(1.75, 0, 0.35, 0.8);
+  return g;
+};
+/** The maple leaf, with room in front for whatever the page is about. */
+const leafBehind = (g: THREE.Group) => g.add(turned(leafOf(), -0.08, 0.3, 1.42, -0.18, 0.28, -0.6, 0.1));
+const recolour = (o: THREE.Object3D, from: number, to: number) => {
+  o.traverse((m) => {
+    if (m instanceof THREE.Mesh && m.material.color?.getHex() === from) m.material = gloss(to, { roughness: 0.3 });
+  });
+  return o;
+};
+const CANADA = { ...HERO, h: 4.6, cx: 0.25 };
+Object.assign(pictures, {
+  "canada-move": { ...CANADA, build(g) {
+    leafBehind(g);
+    g.add(turned(pinOf(gloss(0x2b6ba6, { roughness: 0.28 }), white()), 0.05, 0.1, 1.5, 1.35, -0.55, 1.2));
+  } },
+  "canada-towns": { ...HERO, h: 4, cx: 0.05, cy: 0.1, build(g) {
+    g.add(turned(town(), 0.2, -0.42, 1.05, -0.05, -0.95, 0));
+    g.add(turned(leafOf(), -0.05, -0.25, 0.62, 1.35, -0.75, 1.7, -0.1));
+  } },
+  "canada-atlantic": { ...HERO, h: 4.1, build(g) {
+    g.add(turned(harbour(), 0.12, -0.42, 1.1, -0.1, 0, -0.4));
+    g.add(turned(leafOf(), -0.05, -0.25, 0.62, 1.5, -0.85, 1.7, -0.1));
+  } },
+  "canada-provinces": { ...CANADA, build(g) {
+    leafBehind(g);
+    g.add(turned(recolour(briefcase(), ORANGE, 0x2b6ba6), 0.1, -0.38, 0.92, 1.25, -1, 1.3, -0.04));
+  } },
+  "canada-health-trades": { ...CANADA, build(g) {
+    leafBehind(g);
+    const hat = new THREE.Group();
+    icons.built(hat);
+    g.add(turned(recolour(hat, AMBER, 0x3a86c8), -0.34, 0.1, 1.35, 1.25, -0.95, 1.4));
+    const cross = new THREE.Group();
+    icons.healthcare(cross);
+    g.add(turned(recolour(cross, AMBER, 0xf2f6fb), 0.06, 0.34, 0.95, -1.35, -1, 1.3));
+  } },
+  "canada-nurses": { ...CANADA, build(g) {
+    leafBehind(g);
+    const c = new THREE.Group();
+    icons.healthcare(c);
+    g.add(turned(recolour(c, AMBER, 0xf2f6fb), 0.06, -0.38, 1.35, 1.3, -0.95, 1.3));
+  } },
+  "canada-teachers": { ...CANADA, build(g) {
+    leafBehind(g);
+    const pile = new THREE.Group();
+    const add = (w: number, h: number, y: number, turn: number, m: THREE.Material) => {
+      const b = book(w, w * 0.72, h, m);
+      b.rotation.y = turn;
+      pile.add(at(b, 0, y));
+    };
+    add(1.9, 0.36, -0.4, 0.05, gloss(0x2b6ba6, { roughness: 0.32 }));
+    add(1.7, 0.32, -0.05, -0.2, white());
+    add(1.55, 0.3, 0.27, 0.14, navy());
+    pile.rotation.set(0.32, -0.45, 0);
+    g.add(at(pile, 1.25, -1.15, 1.3));
+  } },
+  "canada-french": { ...CANADA, build(g) {
+    leafBehind(g);
+    const b = bubble(1.7, 1.15, white());
+    [0x2b6ba6, 0xea7c01, 0x2b6ba6].forEach((c, i) => b.add(at(ball(0.13, gloss(c)), -0.42 + i * 0.42, 0, 0.17)));
+    g.add(turned(b, 0, -0.32, 1, 1.35, -0.75, 1.2, -0.03));
+  } },
+  "canada-holiday": { ...CANADA, h: 4.9, build(g) {
+    leafBehind(g);
+    g.add(turned(recolour(suitcase(), ORANGE, 0x2b6ba6), 0.1, -0.42, 0.78, 1.35, -0.85, 1.3, -0.05));
+  } },
+} satisfies typeof pictures);
+
 for (const name of Object.keys(icons)) pictures[name] = { build: tile(name), w: 2.55, h: 2.55, cy: -0.05, shadow: [2.3, -1.16, 0.4] };
 
 const shadowMap = draw(256, 256, (c) => {

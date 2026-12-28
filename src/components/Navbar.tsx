@@ -13,6 +13,7 @@ const Navbar = ({ onOpenForm }: NavbarProps) => {
 
   const navLinks = [
     { name: "Home", href: "/" },
+    { name: "Move to Canada", href: "/move-to-canada" },
     { name: "What We Do", href: "/what-we-do" },
     { name: "Programs", href: "/programs" },
     { name: "UK Sponsorship", href: "/uk-skilled-worker-visa" },

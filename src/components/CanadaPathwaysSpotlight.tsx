@@ -8,6 +8,7 @@ import CanadaEligibilityChecker, {
 } from "@/components/CanadaEligibilityChecker";
 import Picture3D from "@/components/Picture3D";
 import filePicture from "@/assets/home/file.webp";
+import { CANADA_GUIDE_PATH, CANADA_HUB } from "@/data/canadaRoutes";
 import CanadaOccupationsGuide from "@/components/CanadaOccupationsGuide";
 
 interface PathwayItem {
@@ -260,8 +261,8 @@ const CanadaPathwaysSpotlight = () => {
                   variant="outline"
                   className="border-border text-foreground hover:border-primary hover:text-primary rounded-xl font-heading font-medium"
                 >
-                  <Link to="/study-in-canada">
-                    Study in Canada
+                  <Link to={CANADA_HUB.path}>
+                    Compare all routes
                   </Link>
                 </Button>
               </div>
@@ -464,6 +465,12 @@ const CanadaPathwaysSpotlight = () => {
                                   {pathway.alsoRequired}
                                 </span>
                               </p>
+                              <Link
+                                to={CANADA_GUIDE_PATH[pathway.id]}
+                                className="inline-block pt-1 text-sm font-heading font-semibold text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary"
+                              >
+                                Read the full guide, with steps and costs
+                              </Link>
                             </div>
 
                             <div className="lg:col-span-5 bg-muted/50 border border-border rounded-xl p-5 flex flex-col justify-between gap-4">

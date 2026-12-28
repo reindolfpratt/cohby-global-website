@@ -1,12 +1,22 @@
 import { Mail, Phone, MapPin, Facebook, Instagram, Linkedin } from "lucide-react";
 import { Link } from "react-router-dom";
+import { CANADA_HUB, CANADA_ROUTES } from "@/data/canadaRoutes";
 import logo from "@/assets/cohby-logo.png";
+
+const STUDY_PAGES = [
+  ["USA", "/study-in-usa"],
+  ["United Kingdom", "/study-in-uk"],
+  ["Austria", "/study-in-austria"],
+  ["Denmark", "/study-in-denmark"],
+  ["Canada", "/study-in-canada"],
+  ["Finland", "/study-in-finland"],
+];
 
 const Footer = () => {
   return (
     <footer className="bg-[#0B1E36] text-white border-t border-white/10">
       <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 mb-8">
           {/* Brand */}
           <div>
             <div className="inline-block bg-white rounded-xl px-3.5 py-2 mb-4 shadow-custom-sm">
@@ -32,16 +42,28 @@ const Footer = () => {
             </ul>
           </div>
 
+          {/* Move to Canada */}
+          <div>
+            <h4 className="font-heading font-bold text-lg mb-4">Move to Canada</h4>
+            <ul className="space-y-2 text-sm">
+              <li><Link to={CANADA_HUB.path} className="text-primary-foreground/80 hover:text-secondary transition-colors">Compare all routes</Link></li>
+              {CANADA_ROUTES.map((route) => (
+                <li key={route.path}>
+                  <Link to={route.path} className="text-primary-foreground/80 hover:text-secondary transition-colors">{route.name}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           {/* Study Destinations */}
           <div>
             <h4 className="font-heading font-bold text-lg mb-4">Study Destinations</h4>
             <ul className="space-y-2 text-sm">
-              <li className="text-primary-foreground/80">USA</li>
-              <li className="text-primary-foreground/80">United Kingdom</li>
-              <li className="text-primary-foreground/80">Austria</li>
-              <li className="text-primary-foreground/80">Denmark</li>
-              <li className="text-primary-foreground/80">Canada</li>
-              <li className="text-primary-foreground/80">Finland</li>
+              {STUDY_PAGES.map(([name, path]) => (
+                <li key={path}>
+                  <Link to={path} className="text-primary-foreground/80 hover:text-secondary transition-colors">{name}</Link>
+                </li>
+              ))}
             </ul>
           </div>
 

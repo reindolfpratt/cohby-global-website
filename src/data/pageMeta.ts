@@ -1,7 +1,9 @@
+import { CANADA_HUB, CANADA_ROUTES } from "./canadaRoutes";
+
 /**
  * One entry per public page. The build writes a real HTML file and a sitemap
  * line for each, so search engines get a proper page instead of a 404.
- * Add a page here whenever you add a route in App.tsx.
+ * Add a page here whenever you add a route in AppContent.tsx. The Canada pages come from canadaRoutes.ts.
  */
 export interface PageMeta {
   path: string;
@@ -12,9 +14,10 @@ export interface PageMeta {
 export const SITE_URL = "https://www.cohbyglobal.com";
 
 /** The home page's title and description live in index.html. */
-export const HOME_TITLE = "Cohby Global - Your Gateway to Global Education Excellence";
+export const HOME_TITLE = "Cohby Global | Move to Canada, Study Abroad & UK Work Visas";
 
 export const PAGES: PageMeta[] = [
+  ...[CANADA_HUB, ...CANADA_ROUTES].map(({ path, title, description }) => ({ path, title, description })),
   {
     path: "/study-in-canada",
     title: "Study in Canada | Cohby Global",
