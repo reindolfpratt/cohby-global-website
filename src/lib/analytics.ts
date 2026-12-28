@@ -1,15 +1,13 @@
 /**
- * Google Analytics, loaded only after the visitor accepts it.
+ * Google Analytics for every visitor. There is no cookie notice.
  *
- * Never pass names, emails, phone numbers or checker answers to track(). In the
- * Google Analytics stream settings, "Outbound clicks" and "Form interactions"
- * must stay off: booking links carry the visitor's name and email.
+ * Never pass names, emails, phone numbers or checker answers to track(): Google
+ * can close the account for it. Those details go to Salesforce. In the Google
+ * Analytics stream settings, "Outbound clicks" and "Form interactions" must stay
+ * off, because booking links carry the visitor's name and email.
  */
 const MEASUREMENT_ID = "G-DHKG6NMZ21";
-const STORAGE_KEY = "cohby-analytics-consent";
 const LIVE_HOSTS = ["www.cohbyglobal.com", "cohbyglobal.com"];
-
-export type Consent = "granted" | "denied";
 
 type AnalyticsEvent =
   | { name: "checker_open"; route: string }
@@ -25,39 +23,17 @@ declare global {
   }
 }
 
-let started = false;
-let memoryConsent: Consent | null = null;
-
-export const readConsent = (): Consent | null => {
+/** A cookie notice was live briefly on 28 December 2026. Anyone who pressed Decline then stays uncounted. */
+const declinedEarlier = () => {
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    return saved === "granted" || saved === "denied" ? saved : memoryConsent;
+    return window.localStorage.getItem("cohby-analytics-consent") === "denied";
   } catch {
-    return memoryConsent;
+    return false;
   }
 };
 
-const setDisabled = (disabled: boolean) => {
-  (window as unknown as Record<string, unknown>)[`ga-disable-${MEASUREMENT_ID}`] = disabled;
-};
-
-const clearCookies = () => {
-  const host = window.location.hostname;
-  const domains = ["", host, `.${host.replace(/^www\./, "")}`];
-  document.cookie.split(";").forEach((cookie) => {
-    const name = cookie.split("=")[0].trim();
-    if (!/^_ga(_|$)/.test(name)) return;
-    domains.forEach((domain) => {
-      document.cookie = `${name}=; Max-Age=0; path=/${domain ? `; domain=${domain}` : ""}`;
-    });
-  });
-};
-
 export const startAnalytics = () => {
-  if (readConsent() !== "granted") return;
-  setDisabled(false);
-  if (started) return;
-  started = true;
+  if (window.gtag || declinedEarlier()) return;
 
   window.dataLayer = window.dataLayer ?? [];
   // Google's script expects the raw arguments object, not an array.
@@ -82,32 +58,6 @@ export const startAnalytics = () => {
   document.head.appendChild(script);
 };
 
-export const saveConsent = (consent: Consent) => {
-  memoryConsent = consent;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, consent);
-  } catch {
-    // Private browsing can block storage. The choice then lasts for this visit.
-  }
-  if (consent === "granted") {
-    startAnalytics();
-  } else {
-    setDisabled(true);
-    clearCookies();
-  }
-};
-
-export const track = (event: AnalyticsEvent) => {
-  if (readConsent() !== "granted") return;
-  const { name, ...details } = event;
+export const track = ({ name, ...details }: AnalyticsEvent) => {
   window.gtag?.("event", name, details);
-};
-
-const OPEN_EVENT = "cohby:cookie-settings";
-
-export const openCookieSettings = () => window.dispatchEvent(new Event(OPEN_EVENT));
-
-export const onOpenCookieSettings = (handler: () => void) => {
-  window.addEventListener(OPEN_EVENT, handler);
-  return () => window.removeEventListener(OPEN_EVENT, handler);
 };

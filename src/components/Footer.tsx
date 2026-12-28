@@ -1,6 +1,5 @@
 import { Mail, Phone, MapPin, Facebook, Instagram, Linkedin } from "lucide-react";
 import { Link } from "react-router-dom";
-import { openCookieSettings } from "@/lib/analytics";
 import logo from "@/assets/cohby-logo.png";
 
 const Footer = () => {
@@ -30,7 +29,6 @@ const Footer = () => {
               <li><Link to="/give-us-feedback" className="text-primary-foreground/80 hover:text-secondary transition-colors">Give Us Feedback</Link></li>
               <li><Link to="/terms-of-service" className="text-primary-foreground/80 hover:text-secondary transition-colors">Terms of Service</Link></li>
               <li><Link to="/privacy-policy" className="text-primary-foreground/80 hover:text-secondary transition-colors">Privacy Policy</Link></li>
-              <li><button type="button" onClick={openCookieSettings} className="text-primary-foreground/80 hover:text-secondary transition-colors">Cookie settings</button></li>
             </ul>
           </div>
 

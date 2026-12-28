@@ -21,7 +21,6 @@ import GiveUsFeedback from "./pages/GiveUsFeedback";
 import UkSkilledWorker from "./pages/UkSkilledWorker";
 import ScrollToTop from "./components/ScrollToTop";
 import PageTitle from "./components/PageTitle";
-import CookieNotice from "./components/CookieNotice";
 
 const queryClient = new QueryClient();
 
@@ -52,7 +51,6 @@ const App = () => (
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
-        <CookieNotice />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
