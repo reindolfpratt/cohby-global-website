@@ -27,9 +27,15 @@ const FUNDS = {
 /** Lowest recent invitation scores, December 2026. */
 const RECENT_CUTOFF = {
   health: { score: 467, text: "2026 health rounds needed 467 to 475" },
-  trade: { score: 476, text: "2026 trades rounds needed 476 to 477" },
+  trade: { score: 476, text: "2026 trades rounds needed 476 to 477 (470 to 477 for car, truck and bus mechanics)" },
   // No education round ran in 2026, so never rely on this one alone.
   education: { score: Infinity, text: "there was no education round in 2026" },
+  // These groups mix jobs with and without a round, so never rely on one.
+  professional: {
+    score: Infinity,
+    text: "social workers have health rounds (467 to 475 in 2026), civil, mechanical and electrical engineers a science round (547), and accountants none",
+  },
+  it: { score: Infinity, text: "cybersecurity has a science round (547 in 2026), but software and data jobs have none" },
   // Few general rounds reach people outside Canada, so never rely on one.
   general: { score: Infinity, text: "no priority round covers this job" },
 } as const;
@@ -264,19 +270,19 @@ const jobPlan = (p: Person): JobPlan => {
       return {
         job: title || "Professional role",
         teer: 1,
-        why: "There is no dedicated round for most of these jobs, so a province or employer is the stronger way in.",
+        why: "Social workers are in the health rounds. Civil, mechanical and electrical engineers have a science round, but it needed 547 in 2026. For most, a province or employer is the stronger way in.",
         employerLed: true,
         we: ["Check if the title is licensed. Many can start in a junior or support role while licensing"],
-        draw: "general",
+        draw: "professional",
       };
     case "it":
       return {
         job: title || "Tech role",
         teer: 1,
-        why: "Software and data jobs are not on Canada's current priority list, so a province that wants tech workers is the better bet.",
+        why: "Software and data jobs are not on Canada's current priority list (cybersecurity is, but it needed 547 in 2026), so a province that wants tech workers is the better bet.",
         employerLed: true,
         we: ["CV with projects and tools, aimed at Saskatchewan and Atlantic tech employers"],
-        draw: "general",
+        draw: "it",
       };
     case "driver":
       return {
@@ -415,7 +421,7 @@ const provinceRoute = (p: Person, job: JobPlan): RoutePlan => {
     };
   }
   if (p.a.occupation === "trade") {
-    return { id: "pnp", name: "Saskatchewan or Alberta nominee programme", why: "Both need a job offer, and both hire trades." };
+    return { id: "pnp", name: "Saskatchewan or Alberta nominee programme", why: "Both hire trades. Saskatchewan needs a job offer. Alberta can also invite people with construction experience without one." };
   }
   if (p.a.occupation === "it") {
     return { id: "pnp", name: "Saskatchewan tech stream", why: "That stream is for tech workers with a job offer there." };
