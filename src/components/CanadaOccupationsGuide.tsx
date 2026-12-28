@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BadgeCheck, FileText } from "lucide-react";
 import type { PathwayId } from "@/components/CanadaEligibilityChecker";
 
-type ExpressEntryRoute = "education" | "healthcare" | "trades" | "general";
+type ExpressEntryRoute = "education" | "healthcare" | "trades" | "stem" | "transport" | "general";
 
 interface Occupation {
   title: string;
@@ -187,7 +187,7 @@ const SECTORS: Sector[] = [
         noc: "41300",
         teer: 1,
         pathways: ["pnp", "aip"],
-        expressEntry: "general",
+        expressEntry: "healthcare",
         licence:
           "Regulated by each province (the title 'social worker' is protected). Apply to the provincial social work regulator for assessment.",
         documentPrep:
@@ -261,7 +261,7 @@ const SECTORS: Sector[] = [
         noc: "72410",
         teer: 2,
         pathways: ["pnp", "aip", "rcip"],
-        expressEntry: "general",
+        expressEntry: "transport",
         licence:
           "Compulsory in several provinces (e.g., Ontario, Alberta); Red Seal trade.",
         documentPrep:
@@ -415,7 +415,7 @@ const SECTORS: Sector[] = [
         noc: "21300",
         teer: 1,
         pathways: ["pnp", "aip"],
-        expressEntry: "general",
+        expressEntry: "stem",
         licence:
           "P.Eng licence from the provincial association (e.g., PEO in Ontario, APEGA in Alberta). You can work as an Engineer-in-Training while completing it.",
         documentPrep:
@@ -451,6 +451,8 @@ const EE_ROUTE_LABELS: Record<ExpressEntryRoute, { label: string; target: Pathwa
   education: { label: "EE Education draws", target: "education" },
   healthcare: { label: "EE Healthcare category", target: "skilled-ee" },
   trades: { label: "EE Trades category", target: "skilled-ee" },
+  stem: { label: "EE Science & Engineering category", target: "skilled-ee" },
+  transport: { label: "EE Transport category", target: "skilled-ee" },
   general: { label: "Express Entry (general)", target: "skilled-ee" },
 };
 
