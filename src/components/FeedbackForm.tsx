@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { useState, useRef } from "react";
 import { CheckCircle2, Star, Loader2 } from "lucide-react";
 
@@ -179,6 +180,7 @@ export default function FeedbackForm({ onClose }: FeedbackFormProps) {
 
       form.target = "sf_feedback_submission_frame";
       form.submit();
+      track({ name: "form_sent", form: "Feedback" });
 
       setTimeout(() => {
         setIsSubmitting(false);

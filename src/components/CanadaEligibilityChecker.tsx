@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
@@ -113,6 +114,7 @@ const CanadaEligibilityChecker = ({
       setContactError("");
       setRouteNotice("");
       setPhase(contactCapturedRef.current ? "questions" : "contact");
+      track({ name: "checker_open", route: PATHWAY_CHECKERS[initialPathwayId].shortTitle });
     }
   }, [open, initialPathwayId]);
 
@@ -176,6 +178,7 @@ const CanadaEligibilityChecker = ({
     form.target = "sf_eligibility_frame";
     form.submit();
     setLeadSent(true);
+    track({ name: "checker_complete", route: targetConfig.shortTitle });
   };
 
   const handleStartCheck = (e: React.FormEvent) => {
@@ -216,6 +219,7 @@ const CanadaEligibilityChecker = ({
 
     setContactError("");
     setContactCaptured(true);
+    track({ name: "checker_start", route: pathwayId === "uk-iec" && !isUkCitizen(profile) ? PATHWAY_CHECKERS[NON_UK_FALLBACK_PATHWAY].shortTitle : config.shortTitle });
     setQuestionIndex(0);
     setAnswers({});
     setPhase("questions");
@@ -680,6 +684,7 @@ const CanadaEligibilityChecker = ({
                     className="h-auto min-h-11 w-full whitespace-normal rounded-xl px-4 text-center font-heading font-semibold sm:w-auto"
                   >
                     <a
+                      onClick={() => track({ name: "consultation_click", source: "Canada checker" })}
                       href={consultationLink({
                         name: `${firstName} ${lastName}`,
                         email,

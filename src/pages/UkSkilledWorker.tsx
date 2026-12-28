@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -277,6 +278,7 @@ const UkSkilledWorker = () => {
     form.target = "sf_uk_sponsor_frame";
     form.submit();
     setSent(true);
+    track({ name: "form_sent", form: "UK sponsor shortlist" });
   };
 
   const inputClass =
@@ -688,6 +690,7 @@ const UkSkilledWorker = () => {
                   ))}
                 </ul>
                 <a
+                  onClick={() => track({ name: "consultation_click", source: "UK Skilled Worker page" })}
                   href={consultationLink({ topic: "UK Skilled Worker sponsorship" })}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -729,6 +732,7 @@ const UkSkilledWorker = () => {
                         className="bg-[#EA7C01] hover:bg-[#D16E00] text-white font-heading font-semibold rounded-xl"
                       >
                         <a
+                          onClick={() => track({ name: "consultation_click", source: "UK Skilled Worker page" })}
                           href={consultationLink({
                             name: `${firstName} ${lastName}`,
                             email,

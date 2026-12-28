@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { useState, useRef } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 
@@ -312,6 +313,7 @@ const SalesforceForm = ({ onClose }: { onClose?: () => void }) => {
       // 6. Submit via iframe
       form.target = "sf_submission_frame";
       form.submit();
+      track({ name: "form_sent", form: "Registration" });
       
       // Delay success message slightly to allow form to finish processing
       setTimeout(() => {

@@ -63,7 +63,7 @@ const PrivacyPolicy = () => {
               </p>
               <ul className="list-disc pl-6 space-y-2 mt-4">
                 <li><strong>Direct interactions:</strong> You may give us your Identity, Contact, and Academic Data by filling in forms or by corresponding with us by post, phone, email or otherwise. This includes personal data you provide when you apply for our services or request marketing to be sent to you.</li>
-                <li><strong>Automated technologies or interactions:</strong> As you interact with our website, we may automatically collect Technical Data about your equipment, browsing actions and patterns. We collect this personal data by using cookies and other similar technologies.</li>
+                <li><strong>Automated technologies or interactions:</strong> As you interact with our website, we may automatically collect Technical Data about your equipment, browsing actions and patterns. We only use cookies for this if you accept them (see section 8).</li>
               </ul>
             </section>
 
@@ -88,6 +88,7 @@ const PrivacyPolicy = () => {
               <ul className="list-disc pl-6 space-y-2 mt-4">
                 <li>Educational institutions and universities for the purpose of submitting your application.</li>
                 <li>Service providers who provide IT and system administration services.</li>
+                <li>Google, which provides our website statistics if you accept cookies.</li>
                 <li>Professional advisers acting as processors or joint controllers including lawyers, bankers, auditors and insurers.</li>
               </ul>
             </section>
@@ -107,7 +108,24 @@ const PrivacyPolicy = () => {
             </section>
 
             <section>
-              <h2 className="text-2xl font-bold text-foreground mb-4">8. Contact Us</h2>
+              <h2 className="text-2xl font-bold text-foreground mb-4">8. Cookies and Website Statistics</h2>
+              <p>
+                If you accept cookies, we use Google Analytics to understand how people use this website. It tells us things like which pages were visited, how long a visit lasted, the type of device, the approximate location (country or city), and whether someone started or finished our eligibility checker.
+              </p>
+              <ul className="list-disc pl-6 space-y-2 mt-4">
+                <li>Google Analytics does not load, and sets no cookies, unless you accept.</li>
+                <li>We do not send it your name, email address, phone number or checker answers.</li>
+                <li>We do not use it for advertising.</li>
+                <li>Its cookies, whose names start with "_ga", last for up to 2 years.</li>
+              </ul>
+              <p className="mt-4">
+                You can change your choice at any time with the "Cookie settings" link at the bottom of every page. Google explains how it uses this data at{" "}
+                <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">policies.google.com</a>.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-2xl font-bold text-foreground mb-4">9. Contact Us</h2>
               <p>
                 If you have any questions about this privacy policy or our privacy practices, please contact us at: <a href="mailto:info@cohbyglobal.com" className="text-primary hover:underline">info@cohbyglobal.com</a>.
               </p>
