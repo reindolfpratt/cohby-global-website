@@ -117,7 +117,7 @@ const CanadaPageShell = ({
               onClick={() => setCheckerOpen(true)}
             />
             <p className="mt-6 text-sm text-foreground/75 leading-relaxed max-w-3xl">
-              This page is general information, checked in {CANADA_CHECKED}. Canada can change its rules and fees at any
+              This page is general information, checked in {CANADA_CHECKED}. Canada can change its rules at any
               time and decides every application. No one can promise you a job, a visa or permanent residence.
             </p>
           </div>

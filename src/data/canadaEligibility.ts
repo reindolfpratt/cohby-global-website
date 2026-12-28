@@ -363,7 +363,7 @@ const householdQuestion = (): EligibilityQuestion => ({
   id: "household",
   criterion: "Who is moving",
   prompt: "Who would move to Canada with you?",
-  hint: "This sets the savings and fees to plan for.",
+  hint: "This sets the savings you would need to show.",
   options: [
     yes("solo", "Just me"),
     yes("partner", "Me and my husband, wife or partner"),

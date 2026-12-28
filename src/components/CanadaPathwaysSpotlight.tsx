@@ -142,7 +142,7 @@ const PATHWAYS: PathwayItem[] = [
     fitFor:
       "Graduates and families planning a master's or strategic degree with end-to-end admissions, WES/transcript verification, and proof-of-funds planning.",
     keyFact:
-      "IRCC PR application fee is CAD 1,590 per adult (CAD 270 per child); biometrics at your nearest VFS Global centre (CAD 85).",
+      "A master's or PhD at a public university does not need the provincial letter that most other courses ask for.",
     alsoRequired:
       "A letter of acceptance, a Provincial Attestation Letter for most college and undergraduate programs, an upfront IRCC medical if you live in a designated country such as Ghana (usually not needed from the UK), and proof of funds. Police certificates and medicals are needed again later for PR.",
   },
@@ -469,7 +469,7 @@ const CanadaPathwaysSpotlight = () => {
                                 to={CANADA_GUIDE_PATH[pathway.id]}
                                 className="inline-block pt-1 text-sm font-heading font-semibold text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary"
                               >
-                                Read the full guide, with steps and costs
+                                See if this route suits you
                               </Link>
                             </div>
 

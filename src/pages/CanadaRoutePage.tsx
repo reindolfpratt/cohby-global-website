@@ -3,14 +3,14 @@ import { Link } from "react-router-dom";
 import CanadaPageShell from "@/components/canada/CanadaPageShell";
 import FactTable from "@/components/canada/FactTable";
 import Faqs from "@/components/canada/Faqs";
-import { CANADA_ROUTES, type CanadaRoute } from "@/data/canadaRoutes";
+import HowWeHelp from "@/components/canada/HowWeHelp";
+import { CANADA_ROUTES, HELP, type CanadaRoute } from "@/data/canadaRoutes";
 
 const SECTIONS = [
   ["who", "Who it suits"],
   ["need", "What you need"],
-  ["steps", "Steps"],
-  ["documents", "Documents and costs"],
   ["watch", "Before you start"],
+  ["help", "How we help"],
   ["questions", "Questions"],
 ] as const;
 
@@ -93,53 +93,6 @@ const CanadaRoutePage = ({ route }: { route: CanadaRoute }) => (
           )}
         </section>
 
-        <section id="steps" className={SECTION}>
-          <h2 className={H2}>Your steps, in order</h2>
-          <ol className="mt-6">
-            {route.steps.map(([title, text], i) => (
-              <li key={title} className="relative flex gap-5 pb-7 last:pb-0">
-                {i < route.steps.length - 1 && (
-                  <span aria-hidden="true" className="absolute left-[1.0625rem] top-9 bottom-0 w-px bg-border" />
-                )}
-                <span
-                  aria-hidden="true"
-                  className="flex-shrink-0 w-9 h-9 rounded-full bg-[#16365F] text-white font-heading font-semibold text-sm flex items-center justify-center"
-                >
-                  {i + 1}
-                </span>
-                <div className="pt-1">
-                  <h3 className="font-heading font-semibold text-foreground text-lg leading-snug">{title}</h3>
-                  <p className="mt-1 text-foreground/80 leading-relaxed max-w-[62ch]">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section id="documents" className={SECTION}>
-          <h2 className={H2}>Documents and costs</h2>
-          <div className="mt-6 grid md:grid-cols-[1.15fr_1fr] gap-8 md:gap-10 items-start">
-            <div>
-              <h3 className="font-heading font-semibold text-foreground text-lg">What to gather</h3>
-              <ul className="mt-3 list-disc pl-5 space-y-2 marker:text-primary text-foreground/80 leading-relaxed">
-                {route.documents.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-            </div>
-            <div className="rounded-xl bg-[#0F2A4A] text-white p-6">
-              <h3 className="font-heading font-semibold text-lg">What it costs</h3>
-              <dl className="mt-3 divide-y divide-white/15">
-                {route.costs.map(([item, amount]) => (
-                  <div key={item} className="py-3">
-                    <dt className="text-sm text-white/80">{item}</dt>
-                    <dd className="font-heading font-semibold mt-0.5">{amount}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-3 text-sm text-white/80 leading-relaxed">{route.costNote}</p>
-            </div>
-          </div>
-        </section>
-
         <section id="watch" className={SECTION}>
           <h2 className={H2}>Know this before you start</h2>
           <ul className="mt-5 rounded-xl bg-[#FFF6EA] divide-y divide-[#F3DDBF] px-5 md:px-6">
@@ -155,46 +108,31 @@ const CanadaRoutePage = ({ route }: { route: CanadaRoute }) => (
           </ul>
         </section>
 
+        <section id="help" className={SECTION}>
+          <HowWeHelp items={route.help ?? HELP} source={route.path} />
+        </section>
+
         <section id="questions" className={SECTION}>
           <h2 className={`${H2} mb-5`}>Questions people ask</h2>
           <Faqs items={route.faqs} />
         </section>
 
-        <div className="grid md:grid-cols-2 gap-10">
-          <section>
-            <h2 className="text-xl font-heading font-semibold text-foreground">Other routes to compare</h2>
-            <ul className="mt-3 space-y-4">
-              {route.related.map((path) => {
-                const other = CANADA_ROUTES.find((entry) => entry.path === path) ?? STUDY_PAGE;
-                return (
-                  <li key={path}>
-                    <Link to={path} className="font-heading font-semibold text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary">
-                      {other.name}
-                    </Link>
-                    <p className="text-foreground/80 text-sm mt-1 leading-relaxed">{other.summary}</p>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-          <section>
-            <h2 className="text-xl font-heading font-semibold text-foreground">Official pages</h2>
-            <ul className="mt-3 space-y-2.5 text-sm">
-              {route.sources.map(([label, url]) => (
-                <li key={url}>
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-foreground/80 hover:text-primary underline underline-offset-4 decoration-border hover:decoration-primary"
-                  >
-                    {label}
-                  </a>
+        <section>
+          <h2 className="text-xl font-heading font-semibold text-foreground">Other routes to compare</h2>
+          <ul className="mt-4 grid sm:grid-cols-3 gap-x-10 gap-y-5">
+            {route.related.map((path) => {
+              const other = CANADA_ROUTES.find((entry) => entry.path === path) ?? STUDY_PAGE;
+              return (
+                <li key={path}>
+                  <Link to={path} className="font-heading font-semibold text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary">
+                    {other.name}
+                  </Link>
+                  <p className="text-foreground/80 text-sm mt-1 leading-relaxed">{other.summary}</p>
                 </li>
-              ))}
-            </ul>
-          </section>
-        </div>
+              );
+            })}
+          </ul>
+        </section>
       </div>
     </div>
   </CanadaPageShell>

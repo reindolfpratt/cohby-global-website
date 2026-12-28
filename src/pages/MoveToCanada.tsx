@@ -1,16 +1,10 @@
 import { Link } from "react-router-dom";
 import CanadaPageShell from "@/components/canada/CanadaPageShell";
 import Faqs from "@/components/canada/Faqs";
-import { CANADA_HUB, CANADA_ROUTES } from "@/data/canadaRoutes";
+import HowWeHelp from "@/components/canada/HowWeHelp";
+import { CANADA_HUB, CANADA_ROUTES, HELP } from "@/data/canadaRoutes";
 
 const H2 = "text-2xl md:text-3xl font-heading font-bold text-foreground tracking-tight text-balance";
-
-const START_HERE = [
-  ["Pass the English test", "Canada asks for IELTS General Training, PTE Core or CELPIP-General. People from the UK need it too."],
-  ["Get your education compared", "A service such as WES checks your certificates against Canada's system."],
-  ["Prove your work", "Ask each employer for a letter with your duties, hours, pay and dates, and keep your payslips."],
-  ["Build steady savings", "Canada looks at 6 months of statements, and the money must be your own."],
-];
 
 const groups = [
   { title: "With a job offer", text: "An approved employer in Canada hires you first.", match: ["/rural-community-immigration-program", "/atlantic-immigration-program", "/provincial-nominee-program"] },
@@ -76,18 +70,8 @@ const MoveToCanada = () => (
         </div>
       </section>
 
-      <section className="rounded-2xl bg-[#0F2A4A] text-white p-6 md:p-10">
-        <h2 className="text-2xl md:text-3xl font-heading font-bold tracking-tight text-balance">
-          What to start now, whichever route you choose
-        </h2>
-        <ol className="mt-7 grid sm:grid-cols-2 gap-x-12 gap-y-7">
-          {START_HERE.map(([title, text]) => (
-            <li key={title}>
-              <h3 className="font-heading font-semibold text-lg">{title}</h3>
-              <p className="mt-1 text-white/80 leading-relaxed">{text}</p>
-            </li>
-          ))}
-        </ol>
+      <section>
+        <HowWeHelp items={HELP} source={CANADA_HUB.path} />
       </section>
 
       <section className="grid lg:grid-cols-[15rem_minmax(0,1fr)] gap-x-12 gap-y-5">
