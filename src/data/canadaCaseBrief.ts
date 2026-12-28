@@ -74,6 +74,8 @@ interface JobPlan {
   client?: string[];
   we?: string[];
   alert?: string;
+  /** A step down from their past work, which Atlantic does not count. */
+  atlanticStepDown?: boolean;
   fees?: string;
   draw: keyof typeof RECENT_CUTOFF;
 }
@@ -140,12 +142,12 @@ const nursePlan = (p: Person): JobPlan => {
       };
     case "midwife":
       return {
-        job: "Care aide first",
-        teer: 3,
-        why: "Canada licenses midwives separately from nurses, and that takes time. A care aide job needs no licence in most provinces.",
+        job: "Nurse or midwife",
+        teer: 1,
+        why: "Canada licenses midwives separately from nurses. If their training also covers general nursing, nurse jobs open up too.",
         client: nurseRecords(p),
-        we: ["Check whether their training also covers general nursing. If yes, move them to the practical nurse plan"],
-        alert: "Rural Towns may not count midwife experience for a care aide offer. Atlantic does",
+        we: ["Check whether their training also covers general nursing, then pick the nurse or midwife licence"],
+        alert: "Do not aim for care aide jobs. Rural Towns and Atlantic do not count midwife experience for them",
         draw: "health",
       };
     case "certificate":
@@ -184,7 +186,8 @@ const teacherPlan = (p: Person): JobPlan => {
           ? "A training college diploma alone does not get a Canadian teaching licence, but early childhood jobs do not need a degree. A 1 to 2 year B.Ed top-up opens full teaching later."
           : "Without teacher training they cannot get a teaching licence, so early childhood work is the closest way in. A teaching qualification opens full teaching later.",
       we: ["Early childhood registration in the province that hires them"],
-      alert: "Teaching assistant offers fit Atlantic, but Rural Towns may not count teacher experience for them",
+      alert: "Atlantic does not count school teaching for early childhood or assistant jobs. Rural Towns counts it for early childhood educator, not assistant",
+      atlanticStepDown: true,
       draw: "education",
     };
   }
@@ -223,6 +226,7 @@ const jobPlan = (p: Person): JobPlan => {
         teer: 2,
         why: "Early childhood jobs are on most rural town lists, and Atlantic employers hire for them too.",
         we: ["Early childhood registration in the province that hires them (assistants usually do not need it)"],
+        alert: "Atlantic: the offer must match their past level. Educator work does not count for an assistant job there",
         draw: "education",
       };
     case "care":
@@ -389,6 +393,13 @@ const provinceRoute = (p: Person, job: JobPlan): RoutePlan => {
       why: `Their employer contact is in ${offered}. Check first if the job is in a Rural Towns community, which may be simpler.`,
     };
   }
+  if (p.a.nurse_training === "midwife") {
+    return {
+      id: "pnp",
+      name: "Saskatchewan Health Talent Pathway",
+      why: "Midwives are on Saskatchewan's health job list. It needs a job offer there, the licence and 1 year of the same work in the last 5 (CAD 500).",
+    };
+  }
   if (p.a.occupation === "nurse") {
     return {
       id: "pnp",
@@ -436,13 +447,21 @@ const STUDY_ROUTE: RoutePlan = {
 const employerRoute = (p: Person, job: JobPlan): RoutePlan => {
   const { a, config } = p;
   if (["written", "talking"].includes(a.job_offer) && a.offer_where === "atlantic") {
+    if (job.atlanticStepDown) {
+      return {
+        id: "pnp",
+        name: "the east coast province's own programme",
+        why: "Their employer contact is on the east coast, but the Atlantic route will not count school teaching for this job. Check if the province's own programme will take it.",
+      };
+    }
     return { ...AIP_ROUTE, why: "Their employer contact is on the east coast. Check the employer is approved." };
   }
   if (a.job_offer === "written" && OFFER_PROVINCE[a.offer_where]) return provinceRoute(p, job);
 
   const recent = a.recent_work === "now" || a.experience_years === "atlantic_grad";
+  // Rural Towns does not count midwife work for care aide jobs, so send midwives to a province that lists them.
   const rcipOpen = recent && a.nurse_training !== "midwife" && !(config.id === "rcip" && a.location === "no");
-  const aipOpen = job.teer !== 5 && !(config.id === "aip" && a.location === "no");
+  const aipOpen = job.teer !== 5 && !job.atlanticStepDown && !(config.id === "aip" && a.location === "no");
 
   // Only the western provinces license psychiatric nurses.
   if (a.nurse_training === "mental") return provinceRoute(p, job);
@@ -470,13 +489,21 @@ const planFor = (p: Person): Plan => {
   const frenchStrong = a.french === "strong";
   const score = scoreFor(p, frenchStrong);
   const employer = employerRoute(p, job);
-  const alternative =
-    employer.id === "rcip"
+  const ruralBackup = a.recent_work === "now" && a.location !== "no";
+  const alternative = job.atlanticStepDown
+    ? employer.id !== "rcip" && ruralBackup
+      ? "Rural Towns, with an early childhood educator offer"
+      : "Study in Canada, if they can fund it"
+    : a.nurse_training === "midwife"
+    ? employer.id === "aip"
+      ? "Saskatchewan Health Talent Pathway, with a job offer there"
+      : "Atlantic, but only with a nurse or midwife job offer"
+    : employer.id === "rcip"
       ? job.teer === 5
         ? "Study in Canada, if they can fund it"
         : "Atlantic, with an approved east coast employer"
       : employer.id === "aip"
-      ? a.nurse_training === "midwife" || a.recent_work !== "now"
+      ? a.recent_work !== "now"
         ? "Study in Canada, if they can fund it"
         : "Rural Towns, with an approved employer in one of the 14 towns"
       : job.teer === 1 && a.occupation === "nurse"
@@ -618,7 +645,7 @@ const payRecords = ({ ghana, uk, contact }: Person): string => {
   return `Employer letters, payslips and tax records${home}`;
 };
 
-const alertsFor = (p: Person, plan: Plan): string[] => {
+const alertsFor = (p: Person, plan: Plan, missed: string[]): string[] => {
   const { a, config } = p;
   const out: string[] = [];
   const add = (when: boolean, text: string) => when && out.push(text);
@@ -629,7 +656,7 @@ const alertsFor = (p: Person, plan: Plan): string[] => {
   add(a.job_offer === "written", "Job offer: check the employer is real and approved, and that nobody is charging for it");
   add(a.work_evidence === "none", "No work proof: this can sink the case. Ask who could write a letter");
   add(a.work_evidence === "partial", `Thin work proof: ask about contracts, ${(p.contact.residence ?? "").trim().toLowerCase() === "ghana" ? "SSNIT" : "pension"} or tax records and salary deposits`);
-  add(a.recent_work === "3to5", "Last worked 3 to 5 years ago: too old for Rural Towns, still fine for Atlantic");
+  add(a.recent_work === "3to5", `Last worked 3 to 5 years ago: too old for Rural Towns${plan.job.atlanticStepDown ? "" : ", still fine for Atlantic"}`);
   add(a.recent_work === "over5", "Last worked over 5 years ago: too old for most employer routes. Ask what they have done since");
   add(a.funds === "no" || a.iec_funds === "no", "Savings: they say the amount would be difficult. Ask what is realistic");
   add(a.funding === "planning", "Study money is only part ready. Agree the gap and a date");
@@ -643,8 +670,17 @@ const alertsFor = (p: Person, plan: Plan): string[] => {
   add(a.study_gap === "over5", "Long study gap: collect proof of what they did since");
   add(plan.route.id === "study" && ["bachelors", "diploma"].includes(a.study_level) && a.household !== "solo", "A partner usually cannot get an open work permit at this study level");
   add(["none", "secondary"].includes(p.edu) && config.id !== "study-pr" && config.id !== "uk-iec" && plan.job.teer === 1, "Their education looks low for this job. Check the certificate");
-  if (plan.job.alert && plan.route.id !== "study") out.push(plan.job.alert);
-  return out.slice(0, 5);
+  const jobAlert =
+    plan.route.id === "study"
+      ? undefined
+      : plan.job.alert ??
+        (plan.route.id === "aip" && a.occupation !== "nurse"
+          ? "Atlantic: the job offer cannot be a step down from their past work"
+          : undefined);
+  // The job warning is never crowded out by the general ones.
+  return jobAlert
+    ? [...[...missed, ...out.slice(0, 4)].slice(0, 5), jobAlert]
+    : [...missed, ...out.slice(0, 5)].slice(0, 6);
 };
 
 const checklists = (p: Person, plan: Plan): { client: string[]; we: string[] } => {
@@ -749,7 +785,7 @@ export const buildAdvisorCaseBriefHtml = (
   const p = personFrom(config, rows, contact);
   const plan = planFor(p);
   const { job, route, backup } = plan;
-  const alerts = [...missedOn(rows), ...alertsFor(p, plan)].slice(0, 6);
+  const alerts = alertsFor(p, plan, missedOn(rows));
   const { client, we } = checklists(p, plan);
   const score = scoreLine(plan);
   const studying = route.id === "study" || !p.a.occupation;
