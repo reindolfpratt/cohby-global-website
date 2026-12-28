@@ -62,7 +62,7 @@ const PrivacyPolicy = () => {
                 We use different methods to collect data from and about you including through:
               </p>
               <ul className="list-disc pl-6 space-y-2 mt-4">
-                <li><strong>Direct interactions:</strong> You may give us your Identity, Contact, and Academic Data by filling in forms or by corresponding with us by post, phone, email or otherwise. This includes personal data you provide when you apply for our services or request marketing to be sent to you.</li>
+                <li><strong>Direct interactions:</strong> You may give us your Identity, Contact, and Academic Data by filling in forms or by corresponding with us by post, phone, email or otherwise. This includes personal data you provide when you apply for our services or request marketing to be sent to you. If you start our Canada eligibility checker and do not finish it, we keep the contact details and answers you gave so we can offer to help.</li>
                 <li><strong>Automated technologies or interactions:</strong> As you interact with our website, we may automatically collect Technical Data about your equipment, browsing actions and patterns. We use cookies for this (see section 8).</li>
               </ul>
             </section>

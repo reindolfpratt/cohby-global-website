@@ -772,6 +772,23 @@ export const buildCommentsSummaryHtml = (
   ].join("");
 };
 
+/** Short note for someone who left their details but did not reach a result. */
+export const buildUnfinishedCheckHtml = (
+  config: PathwayCheckerConfig,
+  rows: EvaluatedCriterion[],
+  contact: ApplicantContact
+): string => {
+  const answered = rows.filter((r) => r.value.trim());
+  return [
+    `<p><b style="color: #C2410C;">DID NOT FINISH</b> the ${escapeHtml(config.shortTitle)} check. `,
+    `Answered ${answered.length} of ${rows.length} questions, so there is no result yet.</p>`,
+    `<p>${[
+      `<b>Passport:</b> ${escapeHtml(contact.citizenship || "Not stated")}, lives in ${escapeHtml(contact.residence?.trim() || "not stated")}`,
+      ...answered.map((r) => `<b>${escapeHtml(r.criterion)}:</b> ${escapeHtml(r.answer)}`),
+    ].join("<br/>")}</p>`,
+  ].join("");
+};
+
 /** Standard Lead fields we can fill from the answers. */
 export const buildLeadFields = (rows: EvaluatedCriterion[]) => {
   const a: Record<string, string> = Object.fromEntries(rows.map((r) => [r.id, r.value]));

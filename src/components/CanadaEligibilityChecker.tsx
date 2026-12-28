@@ -1,5 +1,5 @@
 import { track } from "@/lib/analytics";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
   CheckCircle2,
@@ -36,6 +36,7 @@ import {
   buildAdvisorCaseBriefHtml,
   buildCommentsSummaryHtml,
   buildLeadFields,
+  buildUnfinishedCheckHtml,
 } from "@/data/canadaCaseBrief";
 import { consultationLink } from "@/data/booking";
 
@@ -50,6 +51,34 @@ const SF_PASSPORT_FIELD = "00NSj0000054eYf";
 /** Salesforce Lead picklists "Level of Education" and "Do You Have Valid English Language Test". */
 const SF_EDUCATION_FIELD = "00NSj000002uvYj";
 const SF_ENGLISH_TEST_FIELD = "00NSj000002uvgn";
+
+const SF_ORG_ID = "00DgD000000GzkH";
+const SF_WEB_TO_LEAD_URL =
+  "https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8";
+
+/**
+ * Lead source for people who leave before the result. It must stay different
+ * from "Canada 2027 Eligibility Checker": that one makes Salesforce email the
+ * person a result, and these people do not have one.
+ */
+const UNFINISHED_LEAD_SOURCE = "Canada Checker - Did Not Finish";
+
+/** How long someone can step away before we save them as unfinished. */
+const STEP_AWAY_MS = 20_000;
+
+/** iPhones freeze background pages at once, so a timer would never run there. */
+const freezesInBackground = () =>
+  /iP(hone|ad|od)/.test(navigator.userAgent) ||
+  (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
+
+interface CapturedContact {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  citizenship: PassportCitizenship;
+  residence: string;
+}
 
 /** Route offered instead when a non-British passport holder opens the UK Working Holiday check. */
 const NON_UK_FALLBACK_PATHWAY: PathwayId = "skilled-ee";
@@ -118,6 +147,95 @@ const CanadaEligibilityChecker = ({
     }
   }, [open, initialPathwayId]);
 
+  /* ---- Save people who leave their details but do not finish ---- */
+
+  // Set when the contact step is accepted, cleared once the person is saved.
+  const unfinishedRef = useRef<CapturedContact | null>(null);
+  const savedEmailsRef = useRef(new Set<string>());
+  const openRef = useRef(open);
+  openRef.current = open;
+  // Reopening or switching route clears the answers, so keep the fullest set.
+  const furthestRef = useRef({ pathwayId, answers });
+  if (Object.keys(answers).length >= Object.keys(furthestRef.current.answers).length) {
+    furthestRef.current = { pathwayId, answers };
+  }
+
+  const saveUnfinishedRef = useRef(() => {});
+  saveUnfinishedRef.current = () => {
+    const person = unfinishedRef.current;
+    if (!person) return;
+    const { pathwayId: route, answers: given } = furthestRef.current;
+    const routeConfig = PATHWAY_CHECKERS[route];
+    const note = buildUnfinishedCheckHtml(
+      routeConfig,
+      evaluateAnswers(routeConfig, given, person),
+      person
+    );
+    // A beacon still gets through while the page is closing. A form would not.
+    const queued = navigator.sendBeacon(
+      SF_WEB_TO_LEAD_URL,
+      new URLSearchParams({
+        oid: SF_ORG_ID,
+        retURL: "https://www.cohbyglobal.com/",
+        first_name: person.firstName,
+        last_name: person.lastName,
+        email: person.email,
+        mobile: person.phone,
+        phone: person.phone,
+        country: person.residence,
+        [SF_PASSPORT_FIELD]: person.citizenship,
+        company: "Canada 2027 Eligibility Check (did not finish)",
+        lead_source: UNFINISHED_LEAD_SOURCE,
+        "00NSj000002uvld": "Canada",
+        "00NSj000002uvor": routeConfig.internalTitle,
+        "00NSj000002uvyXMAQ": note,
+        [SF_ADVISOR_BRIEF_FIELD]: note,
+        recordType: "012Sj000002A1o6",
+        RecordTypeId: "012Sj000002A1o6",
+      })
+    );
+    if (!queued) return;
+    unfinishedRef.current = null;
+    savedEmailsRef.current.add(person.email.toLowerCase());
+  };
+
+  const stepAwayTimerRef = useRef<number>();
+  const cancelStepAway = () => window.clearTimeout(stepAwayTimerRef.current);
+  const startStepAway = useCallback(() => {
+    window.clearTimeout(stepAwayTimerRef.current);
+    stepAwayTimerRef.current = window.setTimeout(
+      () => saveUnfinishedRef.current(),
+      STEP_AWAY_MS
+    );
+  }, []);
+
+  // Closing the checker counts as stepping away, reopening it does not.
+  useEffect(() => {
+    if (open) cancelStepAway();
+    else if (unfinishedRef.current) startStepAway();
+  }, [open, startStepAway]);
+
+  useEffect(() => {
+    const saveNow = () => saveUnfinishedRef.current();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        if (openRef.current) cancelStepAway();
+      } else if (freezesInBackground()) {
+        saveNow();
+      } else if (unfinishedRef.current) {
+        startStepAway();
+      }
+    };
+    window.addEventListener("pagehide", saveNow);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", saveNow);
+      document.removeEventListener("visibilitychange", onVisibility);
+      cancelStepAway();
+      saveNow();
+    };
+  }, [startStepAway]);
+
   const submitToSalesforce = (
     targetConfig: PathwayCheckerConfig,
     finalAnswers: Record<string, string>
@@ -178,6 +296,8 @@ const CanadaEligibilityChecker = ({
     form.target = "sf_eligibility_frame";
     form.submit();
     setLeadSent(true);
+    unfinishedRef.current = null;
+    savedEmailsRef.current.add(email.trim().toLowerCase());
     track({ name: "checker_complete", route: targetConfig.shortTitle });
   };
 
@@ -219,6 +339,17 @@ const CanadaEligibilityChecker = ({
 
     setContactError("");
     setContactCaptured(true);
+    if (!savedEmailsRef.current.has(cleanEmail.toLowerCase())) {
+      furthestRef.current = { pathwayId, answers: {} };
+      unfinishedRef.current = {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: cleanEmail,
+        phone: cleanPhone,
+        citizenship,
+        residence,
+      };
+    }
     track({ name: "checker_start", route: pathwayId === "uk-iec" && !isUkCitizen(profile) ? PATHWAY_CHECKERS[NON_UK_FALLBACK_PATHWAY].shortTitle : config.shortTitle });
     setQuestionIndex(0);
     setAnswers({});
@@ -273,11 +404,11 @@ const CanadaEligibilityChecker = ({
         />
         <form
           ref={sfFormRef}
-          action="https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8"
+          action={SF_WEB_TO_LEAD_URL}
           method="POST"
           style={{ position: "absolute", left: "-9999px" }}
         >
-          <input type="hidden" name="oid" value="00DgD000000GzkH" />
+          <input type="hidden" name="oid" value={SF_ORG_ID} />
           <input type="hidden" name="retURL" value="https://www.cohbyglobal.com/" />
         </form>
 
@@ -493,8 +624,9 @@ const CanadaEligibilityChecker = ({
               <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
                 <ShieldCheck className="w-4 h-4 text-[#EA7C01] flex-shrink-0" />
                 <span>
-                  About 3 minutes, no documents needed. We use your answers to
-                  prepare for your call.
+                  About 3 minutes, no documents needed. We save your details when
+                  you continue and may contact you to help, even if you do not
+                  finish.
                 </span>
               </div>
 
