@@ -69,6 +69,8 @@ interface JobPlan {
   /** Canadian skill level (TEER); null = depends on the exact job */
   teer: number | null;
   why: string;
+  /** `why` argues for an employer or province. Left out when they can go without one. */
+  employerLed?: boolean;
   client?: string[];
   we?: string[];
   alert?: string;
@@ -228,6 +230,7 @@ const jobPlan = (p: Person): JobPlan => {
         job: "Care aide or home support worker",
         teer: 3,
         why: "The old caregiver programmes are closed, so an approved employer is the way in. No nursing licence is needed in most provinces.",
+        employerLed: true,
         client: ["Care training certificate, if they have one"],
         we: ["Care-focused CV that lists daily patient duties"],
         draw: "health",
@@ -246,6 +249,7 @@ const jobPlan = (p: Person): JobPlan => {
         job: title || "Skilled tradesperson",
         teer: 2,
         why: "Trades are wanted in Saskatchewan, Alberta and the rural towns, and an employer offer is the quickest way in.",
+        employerLed: true,
         client: [
           p.ghana ? "Trade certificates (NVTI, CTVET) and apprenticeship records" : p.uk ? "Trade certificates (NVQ, City & Guilds) and cards" : "Trade certificates and apprenticeship records",
         ],
@@ -257,6 +261,7 @@ const jobPlan = (p: Person): JobPlan => {
         job: title || "Professional role",
         teer: 1,
         why: "There is no dedicated round for most of these jobs, so a province or employer is the stronger way in.",
+        employerLed: true,
         we: ["Check if the title is licensed. Many can start in a junior or support role while licensing"],
         draw: "general",
       };
@@ -265,6 +270,7 @@ const jobPlan = (p: Person): JobPlan => {
         job: title || "Tech role",
         teer: 1,
         why: "Software and data jobs are not on Canada's current priority list, so a province that wants tech workers is the better bet.",
+        employerLed: true,
         we: ["CV with projects and tools, aimed at Saskatchewan and Atlantic tech employers"],
         draw: "general",
       };
@@ -282,6 +288,7 @@ const jobPlan = (p: Person): JobPlan => {
         job: title || "Cook",
         teer: 3,
         why: "Cooks came off the priority list in 2026, so an approved employer is the way in.",
+        employerLed: true,
         we: ["CV that shows cooking duties, not only service work"],
         draw: "general",
       };
@@ -298,6 +305,7 @@ const jobPlan = (p: Person): JobPlan => {
         job: title || "Lecturer or administrator",
         teer: 1,
         why: "University and admin jobs are not in the teacher category, so a province or employer is the way in.",
+        employerLed: true,
         draw: "general",
       };
     default:
@@ -588,6 +596,28 @@ const feesFor = (route: RouteId, job: JobPlan): string => {
   return job.fees ?? BASE_FEES;
 };
 
+/** The answers that closed the route. Police and visa problems have their own alert below. */
+const missedOn = (rows: EvaluatedCriterion[]): string[] =>
+  rows
+    .filter((r) => !r.passes && r.id !== "police" && r.id !== "history")
+    .map(
+      (r) =>
+        `Why they did not pass. ${r.criterion}: "${r.answer}"${r.id === "location" ? ". Ask if they would be open to it" : ""}`
+    );
+
+/** Pay records come from where they work now, with the other country as a top-up. */
+const payRecords = ({ ghana, uk, contact }: Person): string => {
+  const livesIn = (contact.residence ?? "").trim().toLowerCase();
+  if (livesIn === "united kingdom") {
+    return `Employer letters, payslips and P60s${ghana ? ", plus SSNIT records for any work in Ghana" : ""}`;
+  }
+  if (livesIn === "ghana") {
+    return `Employer letters, payslips and SSNIT records${uk ? ", plus P60s for any work in the UK" : ""}`;
+  }
+  const home = ghana ? ", plus SSNIT records for any work in Ghana" : uk ? ", plus P60s for any work in the UK" : "";
+  return `Employer letters, payslips and tax records${home}`;
+};
+
 const alertsFor = (p: Person, plan: Plan): string[] => {
   const { a, config } = p;
   const out: string[] = [];
@@ -598,7 +628,7 @@ const alertsFor = (p: Person, plan: Plan): string[] => {
   add(a.history === "refused", "Past refusal or overstay: get every letter. It must be declared on every form");
   add(a.job_offer === "written", "Job offer: check the employer is real and approved, and that nobody is charging for it");
   add(a.work_evidence === "none", "No work proof: this can sink the case. Ask who could write a letter");
-  add(a.work_evidence === "partial", "Thin work proof: ask about contracts, SSNIT or tax records and salary deposits".replace("SSNIT or tax", p.ghana ? "SSNIT or tax" : "pension or tax"));
+  add(a.work_evidence === "partial", `Thin work proof: ask about contracts, ${(p.contact.residence ?? "").trim().toLowerCase() === "ghana" ? "SSNIT" : "pension"} or tax records and salary deposits`);
   add(a.recent_work === "3to5", "Last worked 3 to 5 years ago: too old for Rural Towns, still fine for Atlantic");
   add(a.recent_work === "over5", "Last worked over 5 years ago: too old for most employer routes. Ask what they have done since");
   add(a.funds === "no" || a.iec_funds === "no", "Savings: they say the amount would be difficult. Ask what is realistic");
@@ -644,7 +674,7 @@ const checklists = (p: Person, plan: Plan): { client: string[]; we: string[] } =
   if (a.occupation !== "nurse") client.push("School certificates, with transcripts sent straight from the school");
   client.push(...(job.client ?? []));
   client.push(
-    ghana ? "Employer letters, payslips and SSNIT records" : uk ? "Employer letters, payslips and P60s" : "Employer letters, payslips and tax records",
+    payRecords(p),
     `${passport}, 6 months of bank statements, ${policeLine}`
   );
 
@@ -719,13 +749,15 @@ export const buildAdvisorCaseBriefHtml = (
   const p = personFrom(config, rows, contact);
   const plan = planFor(p);
   const { job, route, backup } = plan;
-  const alerts = alertsFor(p, plan);
+  const alerts = [...missedOn(rows), ...alertsFor(p, plan)].slice(0, 6);
   const { client, we } = checklists(p, plan);
   const score = scoreLine(plan);
   const studying = route.id === "study" || !p.a.occupation;
 
   const bestBet = bestBetFor(config, plan);
-  const why = studying || route.id === "iec" ? route.why : `${job.why} ${route.why}`;
+  const noEmployerNeeded = route.id === "french" || route.id === "ee";
+  const routeReasonOnly = studying || route.id === "iec" || (job.employerLed && noEmployerNeeded);
+  const why = routeReasonOnly ? route.why : `${job.why} ${route.why}`;
   const ukTip =
     isUkCitizen(contact) && config.id !== "uk-iec" && ["18_29", "30_34", "35_39"].includes(p.a.age)
       ? " Also check the UK Working Holiday if they are 35 or under."
